@@ -10,7 +10,7 @@
 > ② 想看界面 → [界面一览](#界面一览)
 > ③ 想看过程真实性和演进链路 → [RECONSTRUCTION.md](RECONSTRUCTION.md)
 > ④ 想看与 AI 的完整对话（逐轮原文） → [AI-PROMPTS/](AI-PROMPTS/README.md)
-> ⑤ 想看设计与取舍 → [技术文档.pdf](技术文档.pdf)
+> ⑤ 想看设计与取舍 → [技术文档.md](技术文档.md)
 
 ---
 
@@ -200,12 +200,17 @@ Copy-Item env.example.ps1 env.local.ps1   # 把里面的 DevEcoRoot 改成自己
 
 **③ 运行**：DevEco Studio 打开项目 → 等同步完成 → 连设备或启动模拟器 → 点 Run。
 
-**④ 本机实测基线**：编译 19–28 秒，输出 `BUILD SUCCESSFUL`；
-仅剩 `router / animateTo 已废弃` 一类告警，无 error。
+**④ 本机实测基线**：编译 19–28 秒，输出 `BUILD SUCCESSFUL`，**0 error、0 warning**。
 
 ### 4.3 路径 C：跑测试（约 5 分钟）
 
-12 个用例，只覆盖 AI 校验闸门，**不依赖网络**。需真机或模拟器：
+分两层，**都不依赖网络**：
+
+**① 本地单测（9 个用例，不需要真机）** —— `entry/src/test/LocalUnit.test.ets`
+覆盖菜品数据完整性：498 道菜 ⇄ 498 条详情一一对应、每道菜步骤结构正确、
+营养字段齐全、标签常量长度、食材分类不重复。
+
+**② 设备侧测试（11 个用例，需真机或模拟器）** —— `entry/src/ohosTest/ets/test/AiPipelineTest.test.ets`
 
 ```powershell
 & $env:HVIGOR_BAT assembleHap --mode module -p module=entry@ohosTest -p product=default
@@ -215,26 +220,30 @@ Copy-Item env.example.ps1 env.local.ps1   # 把里面的 DevEcoRoot 改成自己
 覆盖：防幻觉（候选外菜名丢弃）、忌口拦截、数量截断、分数夹取、理由截断与兜底、
 非 JSON 判定、重复菜名去重、markdown 围栏提取、嵌套 JSON、字符串内花括号。
 
+**③ 仓库自检（不需要 DevEco，CI 也跑这个）**
+
+```powershell
+node scripts/verify.mjs
+```
+检查：无构建产物/签名材料/本地密钥入库、所有 JSON 配置可解析、菜品数据一致、
+源码无 `console.*` 残留、源码无明文 Key。
+
 ### 4.4 配置云端 AI（可选）
 
 不配置时 App **全功能可用**，仅推荐理由退化为模板文案。
 
-```bash
-# 方式一：配置文件（推荐，密钥不入库）
-cp entry/src/main/resources/rawfile/ai-config.local.json.example \
-   entry/src/main/resources/rawfile/ai-config.local.json
-# 编辑 ai-config.local.json，填入你的百炼 API Key
-```
-
 ```text
-方式二：App 内填写
+App 内填写（唯一方式）：
 我的 → AI 能力设置 → 填入 API Key → 保存
 ```
 
 **获取 API Key**：登录 [阿里云百炼控制台](https://bailian.console.aliyun.com/settings/api-key) 创建。
 新用户每个模型约有 100 万 Token 免费额度，有效期 90 天。默认模型 `qwen-flash` 在免费额度覆盖范围内。
 
-> **安全说明**：`ai-config.local.json` 已加入 `.gitignore`，不会进入版本库；
+> **安全说明（重要）**：密钥**只**保存到应用私有的 Preferences，发布包内不携带任何凭据。
+> 本项目曾支持从 `rawfile/ai-config.local.json` 预置密钥，该机制已移除 ——
+> rawfile 会被完整打包进 HAP，`.gitignore` 只能挡住版本库、挡不住安装包，
+> 任何拿到 HAP 的人都能解包取出其中的 Key。
 > 源码与提交历史中均不含明文密钥（可用 `git log -S "sk-" --oneline` 自查）。
 > 生产环境建议改为服务端代理：把 `baseUrl` 指向自建接口即可，检索/重排/校验逻辑无需改动。
 
@@ -274,7 +283,7 @@ IDE 会在本地补全 `signingConfigs`（此改动仅存在于你的工作区�
 | `spawn java ENOENT` | 打包步骤要求 `java` 在 PATH 中：先 `. .\env.local.ps1`（或 `env.local.bat`） |
 | `SDK not found` / 报 SDK 版本不符 | `DEVECO_SDK_HOME` 要指向 `...\DevEco Studio\sdk`，且 SDK 需含 API 22 |
 | 编译成功但没有 signed 包 | **属预期**：仓库不含签名口令，见 4.5 |
-| App 里 AI 总是走本地推荐 | ① 未配 Key；② 设置页里的 Key 是旧的（**Preferences 优先于 rawfile**）；③ 免费额度用尽（HTTP 403）。换 Key 请在「我的 → AI 能力设置」里粘贴保存 |
+| App 里 AI 总是走本地推荐 | ① 未配 Key；② 设置页里的 Key 已失效或额度用尽（HTTP 401/403）。换 Key 请在「我的 → AI 能力设置」里粘贴保存 |
 
 ---
 
@@ -295,22 +304,31 @@ entry/src/main/ets/
 │   ├── DietDashboard.ets   饮食仪表盘
 │   ├── AiSettings.ets      AI 能力设置
 │   └── Profile/ProfileDetail
+├── model/                  纯数据模型（不依赖 UI）
+│   └── DishModel.ets       Dish 展示模型 + 路由/JSON 序列化结构
 ├── service/                服务层
 │   ├── CloudAiService.ets  ★ AI 能力层（重排/校验/降级/密钥）
 │   ├── RecommendService.ets★ 决策编排（三段式管道）
 │   ├── DbService.ets       relationalStore 数据访问
 │   ├── DishTypes.ets       类型与共享常量
 │   ├── LocalDishes.ets     498 道菜品库（4 个分片）
-│   ├── DishDetailData.ets  498 道步骤与营养
+│   ├── DishDetailData.ets  498 道步骤与营养（方法池 + 索引表）
 │   ├── IngredientCategories.ets 食材分类共享常量
-│   ├── TtsService.ets      语音播报
+│   ├── TtsService.ets      语音播报（用户手动触发）
+│   ├── Logger.ets          统一日志出口（hilog，release 不被裁剪）
+│   ├── UiAction.ets        轻提示统一出口（集中异常兜底）
 │   └── FridgeState.ets     页面间状态传递
-└── resources/              资源（含 rawfile 密钥配置模板）
+└── resources/              资源（base / dark 两套主题色，无预置凭据）
 
-entry/src/ohosTest/ets/test/
-├── Ability.test.ets        模板自带的能力测试
-├── AiPipelineTest.test.ets AI 链路单元测试（12 个用例）
+entry/src/ohosTest/ets/test/  设备侧测试
+├── AiPipelineTest.test.ets AI 链路单元测试（11 个用例）
 └── List.test.ets           测试聚合入口
+
+entry/src/test/               本地单测（无需真机）
+├── LocalUnit.test.ets      菜品数据完整性 / 标签常量 / 食材分类唯一性（9 个用例）
+└── List.test.ets           测试聚合入口
+
+scripts/verify.mjs            仓库自检（CI 门禁，见 .github/workflows/ci.yml）
 ```
 
 ---
@@ -322,17 +340,25 @@ entry/src/ohosTest/ets/test/
 - 打分权重移出 500 次循环，循环内只做增量计算
 - 决策记录渲染不再每帧 `JSON.parse`
 - 购物清单图标表与用量规则提升为模块常量
+- 详情数据由「498×5 行逐条步骤」压缩为「8 套方法池 + 7 组营养池 + 每菜一行索引」，
+  文件 4994 行 → 618 行（**-88%**），组装在模块加载时完成一次，调用方无感知
 
 ### 正确性
 - 忌口双重校验：本地字段过滤 + 云端返回后菜名二次扫描
 - 演示兜底数据不写入决策记录，避免污染统计
 - 同一决策内的"换一批"不重复写库
 - 偏好画像缓存于决策新增 / 删除 / 收藏变化时失效
+- **食材齐备判定在云端/本地两条路径上走同一规则**（此前本地路径完全不计算，
+  导致"家里食材齐全"永远显示成"需要购买食材"）
+- 降级弹窗只在「本地引擎也失败、退回内置兜底菜」时出现，不再误报
 
 ### 健壮性
 - JSON 提取采用**括号配对扫描**（非贪婪正则），可穿透 markdown 围栏与解释文字，并正确跳过字符串内花括号
 - TTS 监听器按 `requestId` 校验归属，丢弃过期回调
 - TTS 初始化使用 in-flight Promise，防止并发初始化泄漏引擎
+- DB 访问统一 `try/finally` 释放 ResultSet，`close()` 失败不会覆盖真实业务异常
+- 页面跳转 / 轻提示集中兜底，跳转失败只记日志，不产生无上下文的崩溃
+- **编译 0 error / 0 warning**（debug、release、ohosTest 三个目标均验证）
 
 ---
 
@@ -344,9 +370,11 @@ entry/src/ohosTest/ets/test/
 |---|---|---|
 | 签名口令 | `signing/signing-config.local.json` | ❌ 已 gitignore |
 | 签名证书 `.p12/.p7b/.cer` | 项目外（本地路径由上面文件指向） | ❌ 已 gitignore |
-| 百炼 API Key | `rawfile/ai-config.local.json` 或应用 Preferences | ❌ 已 gitignore |
-| AI 密钥模板 | `rawfile/ai-config.local.json.example` | ✅ 可入库 |
+| 百炼 API Key | 仅应用私有 Preferences（用户在 App 内填写） | ❌ 不随包分发 |
 | 签名配置模板 | `signing/signing-config.example.json` | ✅ 可入库 |
+
+> **为什么不再有 rawfile 密钥模板**：`rawfile/` 会被完整打包进 HAP，
+> 预置密钥等于把凭据随安装包公开分发。该机制已整体移除，发布包内不含任何凭据。
 
 > **关于历史版本**：早期提交曾把签名口令写在 `build-profile.json5` 中，
 > 已通过重写历史彻底移除，并对全部提交校验过不含口令。
@@ -358,9 +386,7 @@ entry/src/ohosTest/ets/test/
 
 | 文档 | 内容 |
 |---|---|
-| [技术文档.pdf](技术文档.pdf) | **提交用正式版**（含封面/目录/图表/实测数据） |
-| [技术文档.docx](技术文档.docx) | 上述 PDF 的可编辑源文件 |
-| [技术文档.md](技术文档.md) | 架构设计、AI 原理、意图控制策略、测试方案、已知局限 |
+| [技术文档.md](技术文档.md) | 架构设计、AI 原理、意图控制策略、测试方案、已知局限（**唯一源文件**，PDF/DOCX 由 `tools/build-doc.py` 生成，不入库） |
 | [AI-PROMPTS/](AI-PROMPTS/README.md) | **AI 对话原始记录**：4 条完整 Prompt 链（逐轮原文 + 落盘文件 + 工具动作） |
 | [AI-PROMPTS.md](AI-PROMPTS.md) | 上述记录的导读：工具分工、关键对话清单、返工记录 |
 | [RECONSTRUCTION.md](RECONSTRUCTION.md) | 提交历史重建说明（为什么重建、改了什么、如何核对与回滚） |
@@ -373,10 +399,12 @@ entry/src/ohosTest/ets/test/
 | 局限 | 说明 |
 |---|---|
 | 营养数据为区间估算 | 按菜系粗分，页面已标注"仅供参考" |
-| 步骤为通用做法 | 步骤文本模板化，页面已标注"通用做法" |
-| 客户端持有密钥 | 反编译可提取；生产建议改服务端代理 |
-| 使用旧版 router API | 编译存在弃用告警，计划迁移至 Navigation |
-| 长列表未虚拟化 | 收藏/记录/冰箱页使用 `Scroll`+`ForEach` |
+| 步骤为通用做法 | 8 套方法池组合，页面已标注"通用做法" |
+| 客户端持有密钥 | Key 存在应用私有 Preferences，发布包内不含预置凭据；但用户填过的 Key 在设备上仍可被有 root 权限者提取，生产建议改服务端代理 |
+| 未做 Navigation 重构 | 已把 `@ohos.router` 模块级调用全部迁到 `UIContext.getRouter()`（非废弃接口）。进一步改成 `Navigation` + `NavPathStack` 属于导航架构重写，需真机回归，本机无设备故未做 |
+| 暗色主题只覆盖调色板 | `dark/element/color.json` 已补全 21 个语义色，token 化的组件会跟随系统深色；但画布图表配色是数据可视化色板，不随主题变化 |
+| 长列表未虚拟化 | 收藏/记录/冰箱页使用 `Scroll`+`ForEach`，数据量到数百条以上建议换 `LazyForEach`+`IDataSource` |
+| 页面布局样板未抽组件 | 13 个页面的顶部返回栏仍是各自实现。抽公共 `@Builder` 会牵动标题居中（右侧留白 spacer 与真实动作按钮宽度不同），本机无设备无法做视觉回归，故保留 |
 
 详见 [技术文档.md](技术文档.md) 第六章。
 ---

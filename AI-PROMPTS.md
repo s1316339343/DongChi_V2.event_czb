@@ -187,9 +187,8 @@ D:\codeProject\DongChi_D2.0.1把这个项目给我优化一下
 ### 5.2 复现步骤
 ```bash
 # 1. 配置云端 AI（可选，不配置则使用本地引擎）
-#    复制 entry/src/main/resources/rawfile/ai-config.local.json.example
-#    为同目录下的 ai-config.local.json 并填入百炼 API Key
-#    或在 App 内「我的 → AI 能力设置」直接填写
+#    在 App 内「我的 → AI 能力设置」填写 API Key 并保存
+#    密钥只保存在应用私有 Preferences，发布包内不含任何凭据
 
 # 2. 编译
 set DEVECO_SDK_HOME=<DevEco>/sdk
@@ -210,5 +209,9 @@ hvigorw assembleHap --mode module -p product=default -p buildMode=debug
 **提交前请检查**：本文档中的 API Key 相关示例已做脱敏处理。
 若你还将保留完整的对话原文（而非本摘要），请确认其中不含任何有效密钥、账号或隐私信息。
 
-**关于密钥**：本项目源码中不含任何明文密钥。密钥存放于
-`entry/src/main/resources/rawfile/ai-config.local.json`，该文件已在 `.gitignore` 中。
+**关于密钥**：本项目源码中不含任何明文密钥，发布包内也不含任何凭据。
+密钥由用户在 App 内填写，只保存在应用私有的 Preferences。
+
+> 注：本文件是对话历史的**导读**。`AI-PROMPTS/` 目录下的 4 篇是逐轮原文快照，
+> 其中提到过早期"从 rawfile 预置密钥"的方案 —— 该方案因密钥会随 HAP 一起分发，
+> 已在后续优化中整体移除。原文保留不改，以保证记录的真实性。
