@@ -8,8 +8,8 @@
 #   4. 然后即可编译：      node scripts/build-signed.mjs  或直接调用 hvigorw
 #
 # 只填路径，不要在这里写任何 API Key / 签名口令。
-# AI 密钥应放在 entry/src/main/resources/rawfile/ai-config.local.json（同样已 gitignore），
-# 或在 App 内「我的 → AI 能力设置」里填写。
+# AI 密钥不在文件里配置：在 App 内「我的 → AI 能力设置」填写，
+# 只保存到应用私有 Preferences，发布包内不携带任何凭据。
 # ============================================================================
 
 # DevEco Studio 安装根目录（下面四项都基于它，改这一行通常就够了）

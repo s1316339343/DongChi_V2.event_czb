@@ -10,9 +10,10 @@
  * - 饮食限制统计
  * - 概览数据卡片
  */
-import router from '@ohos.router';
+import { Logger } from '../service/Logger';
 import { common } from '@kit.AbilityKit';
 import { DecisionRecord, DbService } from '../service/DbService';
+import { CATEGORY_NAMES } from '../service/DishTypes';
 
 /** 从 results JSON 解析出的菜品简要数据 */
 interface ParsedDish {
@@ -92,6 +93,8 @@ function buildMonthKey(isoStr: string): string {
 }
 
 // ===== 颜色常量 =====
+// 注意：这里是 Canvas 用的调色板，必须是 string 字面量（Canvas.fillStyle 不接受 Resource），
+// 因此不参与 app.color 主题 token 化 —— 视觉上是数据配色，不随深浅色主题变化。
 const CHART_COLORS: string[] = [
   '#FF6B35', '#4ECDC4', '#FFD93D', '#6BCB77',
   '#FF8C5A', '#45B7D1', '#96CEB4', '#FFEAA7',
@@ -133,13 +136,13 @@ struct DietDashboard {
   private pieSize: number = 220;
 
   aboutToAppear(): void {
-    animateTo({ duration: 500, curve: Curve.Smooth }, () => {
+    this.getUIContext().animateTo({ duration: 500, curve: Curve.Smooth }, () => {
       this.showContent = true;
     });
   }
 
   onPageShow(): void {
-    const context = getContext(this);
+    const context = this.getUIContext().getHostContext() as common.Context;
     this.loadData(context);
   }
 
@@ -155,7 +158,7 @@ struct DietDashboard {
       this.hasData = true;
       this.computeStats(records);
     } catch (error) {
-      console.error('加载仪表盘数据失败：', JSON.stringify(error));
+      Logger.error('加载仪表盘数据失败：' + JSON.stringify(error));
       this.hasData = false;
     } finally {
       this.isLoading = false;
@@ -175,7 +178,6 @@ struct DietDashboard {
     const timeCountMap: Map<string, number> = new Map();
     const dietCountMap: Map<string, number> = new Map();
     const costByMonth: Map<string, number[]> = new Map();
-    const categoryNames: string[] = ['家常清淡', '重口过瘾', '健康轻食', '快餐速食'];
 
     for (const record of records) {
       // 口味统计（按记录本身的 category）
@@ -264,7 +266,7 @@ struct DietDashboard {
       }
     }
     // 所有计数都为 0 时不能默认显示 index 0（会谎报"最爱口味=家常清淡"）
-    this.mostFreqCategory = maxCatCount > 0 ? categoryNames[maxCatIdx] : '暂无';
+    this.mostFreqCategory = maxCatCount > 0 ? CATEGORY_NAMES[maxCatIdx] : '暂无';
 
     // 最常见菜品
     let maxDishCount = 0;
@@ -278,7 +280,7 @@ struct DietDashboard {
     this.mostFreqDish = maxDishName;
 
     // 各口味占比
-    this.categoryStats = categoryNames.map<CategoryStat>((name, idx) => ({
+    this.categoryStats = CATEGORY_NAMES.map<CategoryStat>((name, idx) => ({
       name: name,
       count: categoryCountMap[idx],
       color: CATEGORY_ACCENT_COLORS[idx],
@@ -377,31 +379,6 @@ struct DietDashboard {
       }
 
       startAngle += sliceAngle;
-    }
-  }
-
-  /**
-   * 绘制饼图图例（在右侧）
-   */
-  drawPieLegend(canvas: CanvasRenderingContext2D, data: PieSlice[],
-    startX: number, startY: number, itemHeight: number, maxWidth: number): void {
-    canvas.font = '18px sans-serif';
-    const total = data.reduce((s, d) => s + d.value, 0);
-
-    for (let i = 0; i < data.length; i++) {
-      const y = startY + i * itemHeight;
-      // 色块
-      canvas.fillStyle = data[i].color;
-      canvas.fillRect(startX, y, 12, 12);
-      // 文字
-      const pct = total > 0 ? Math.round((data[i].value / total) * 100) : 0;
-      canvas.fillStyle = '#2D2D2D';
-      canvas.textAlign = 'start';
-      canvas.textBaseline = 'middle';
-      const label = `${data[i].label} ${data[i].value}次(${pct}%)`;
-      // 截断长文字
-      const displayLabel = label.length > 14 ? label.substring(0, 13) + '..' : label;
-      canvas.fillText(displayLabel, startX + 18, y + 6);
     }
   }
 
@@ -664,7 +641,7 @@ struct DietDashboard {
             .fontSize(22)
             .fontColor($r('app.color.text_primary'))
             .onClick(() => {
-              router.back();
+              this.getUIContext().getRouter().back();
             })
 
           Blank()

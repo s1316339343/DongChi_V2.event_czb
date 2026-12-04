@@ -4,11 +4,10 @@
  * 使用 relationalStore 本地数据库查询收藏的菜品
  * 纯本地，无任何联网功能
  */
-import router from '@ohos.router';
+import { Logger } from '../service/Logger';
 import { common } from '@kit.AbilityKit';
 import { DbService, FavoriteDish } from '../service/DbService';
 import { RecommendService } from '../service/RecommendService';
-import { promptAction } from '@kit.ArkUI';
 
 @Entry
 @Component
@@ -19,7 +18,7 @@ struct Favorites {
 
   aboutToAppear(): void {
     // 仅做进入动画，数据加载延迟到 onPageShow 统一处理
-    animateTo({ duration: 500, curve: Curve.Smooth }, () => {
+    this.getUIContext().animateTo({ duration: 500, curve: Curve.Smooth }, () => {
       this.showContent = true;
     });
   }
@@ -28,7 +27,7 @@ struct Favorites {
    * 每次页面显示时刷新数据（包括首次打开和从其他页面返回时）
    */
   onPageShow(): void {
-    const context = getContext(this);
+    const context = this.getUIContext().getHostContext() as common.Context;
     this.loadFavorites(context);
   }
 
@@ -40,7 +39,7 @@ struct Favorites {
     try {
       this.favorites = await DbService.getAllFavorites(context);
     } catch (error) {
-      console.error('加载收藏列表失败：', JSON.stringify(error));
+      Logger.error('加载收藏列表失败：' + JSON.stringify(error));
       this.favorites = [];
     } finally {
       this.isLoading = false;
@@ -51,7 +50,7 @@ struct Favorites {
    * 取消收藏
    */
   async removeFavorite(dish: FavoriteDish): Promise<void> {
-    const context = getContext(this);
+    const context = this.getUIContext().getHostContext() as common.Context;
     try {
       await DbService.removeFavorite(context, dish.dishName);
       // 刷新列表
@@ -59,7 +58,7 @@ struct Favorites {
       // 标记偏好缓存失效
       RecommendService.markProfileDirty();
     } catch (error) {
-      console.error('取消收藏失败：', JSON.stringify(error));
+      Logger.error('取消收藏失败：' + JSON.stringify(error));
     }
   }
 
@@ -68,26 +67,26 @@ struct Favorites {
    */
   async confirmRemoveAll(): Promise<void> {
     try {
-      const result = await promptAction.showDialog({
+      const result = await this.getUIContext().getPromptAction().showDialog({
         title: '确认删除',
         message: '确定要删除全部收藏吗？此操作不可恢复。',
         buttons: [
           {
             text: '取消',
-            color: '#999999'
+            color: $r('app.color.text_light')
           },
           {
             text: '删除',
-            color: '#FF4444'
+            color: $r('app.color.state_danger')
           }
         ]
       });
       if (result.index === 1) {
-        const context = getContext(this);
+        const context = this.getUIContext().getHostContext() as common.Context;
         await this.removeAllFavorites(context);
       }
     } catch (error) {
-      console.error('确认删除对话框出错：', JSON.stringify(error));
+      Logger.error('确认删除对话框出错：' + JSON.stringify(error));
     }
   }
 
@@ -101,7 +100,7 @@ struct Favorites {
       // 收藏已全部清空，标记偏好缓存失效
       RecommendService.markProfileDirty();
     } catch (error) {
-      console.error('删除全部收藏失败：', JSON.stringify(error));
+      Logger.error('删除全部收藏失败：' + JSON.stringify(error));
     }
   }
 
@@ -136,36 +135,36 @@ struct Favorites {
   // "看教程" — 联网功能暂未开放
   async openTutorial(): Promise<void> {
     try {
-      await promptAction.showDialog({
+      await this.getUIContext().getPromptAction().showDialog({
         title: '联网功能暂未开发',
         message: '联网功能暂未开发，敬请期待',
         buttons: [
           {
             text: '好的',
-            color: '#4CAF50'
+            color: $r('app.color.state_success')
           }
         ]
       });
     } catch (_) {
-      console.error('对话框取消或出错');
+      Logger.error('对话框取消或出错');
     }
   }
 
   // "点外卖" — 联网功能暂未开放
   async openDelivery(): Promise<void> {
     try {
-      await promptAction.showDialog({
+      await this.getUIContext().getPromptAction().showDialog({
         title: '联网功能暂未开发',
         message: '联网功能暂未开发，敬请期待',
         buttons: [
           {
             text: '好的',
-            color: '#4CAF50'
+            color: $r('app.color.state_success')
           }
         ]
       });
     } catch (_) {
-      console.error('对话框取消或出错');
+      Logger.error('对话框取消或出错');
     }
   }
 
@@ -177,7 +176,7 @@ struct Favorites {
           .fontSize(22)
           .fontColor($r('app.color.text_primary'))
           .onClick(() => {
-            router.back();
+            this.getUIContext().getRouter().back();
           })
 
         Blank()
@@ -193,7 +192,7 @@ struct Favorites {
         if (this.favorites.length > 0) {
           Text('全部删除')
             .fontSize(13)
-            .fontColor('#FF4444')
+            .fontColor($r('app.color.state_danger'))
             .onClick(() => {
               this.confirmRemoveAll();
             })
@@ -335,7 +334,7 @@ struct Favorites {
           if (dish.createdAt) {
             Text('收藏于 ' + this.formatDate(dish.createdAt))
               .fontSize(11)
-              .fontColor('#CCCCCC')
+              .fontColor($r('app.color.text_disabled'))
               .width('100%')
               .margin({ top: 6 })
           }
@@ -445,7 +444,7 @@ struct Favorites {
       .alignItems(VerticalAlign.Center)
     }
     .width('100%')
-    .backgroundColor(Color.White)
+    .backgroundColor($r('app.color.card_bg'))
     .borderRadius(14)
     .padding(16)
     .shadow({ radius: 4, color: 'rgba(0,0,0,0.04)', offsetY: 2 })

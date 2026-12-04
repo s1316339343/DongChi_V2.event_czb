@@ -27,10 +27,11 @@
  * 其余逻辑无需改动。
  */
 import { preferences } from '@kit.ArkData';
+import { Logger } from './Logger';
 import { common } from '@kit.AbilityKit';
 import { http } from '@kit.NetworkKit';
 import { util } from '@kit.ArkTS';
-import { LocalDish, RecommendConditions } from './DishTypes';
+import { RecommendConditions } from './DishTypes';
 
 // ===== 默认配置 =====
 const PREF_NAME = 'cloud_ai_config';
@@ -44,24 +45,24 @@ const DEFAULT_BASE_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1';
 /** 默认模型：qwen-flash 属百炼新人免费额度覆盖范围，速度快、成本低 */
 const DEFAULT_MODEL = 'qwen-flash';
 /**
- * 密钥来源（**源码中不出现任何明文密钥**），按优先级：
- *   1. 用户在「AI 设置」页填写 → 持久化到应用 Preferences（最高优先级，可随时更换）
- *   2. 首次启动时从 rawfile/ai-config.local.json 读取（该文件已加入 .gitignore，
- *      不进入版本库，但会被打包进 App，便于演示开箱即用）
- *   3. 都没有时：AI 功能关闭并提示去设置页填写，本地推荐照常工作
+ * 密钥来源（**源码中不出现任何明文密钥**）：
+ *   1. 用户在「AI 设置」页填写 → 持久化到应用 Preferences（唯一来源，可随时更换）
+ *   2. 未配置时：AI 功能关闭并提示去设置页填写，本地推荐照常工作
+ *
+ * 【为什么不再支持 rawfile 预置密钥】
+ * rawfile 目录会被完整打包进 HAP。一旦把 Key 放进 rawfile/ai-config.local.json，
+ * .gitignore 只能挡住版本库，挡不住安装包 —— 任何拿到 HAP 的人都能解包取出 Key。
+ * 因此密钥只保存到应用私有的 Preferences，发布包内不携带任何凭据。
  *
  * 若需彻底不在客户端持有密钥，把 baseUrl 改为自建服务端代理地址即可，
  * 检索/重排/校验逻辑无需任何改动。
  */
-const LOCAL_KEY_FILE = 'ai-config.local.json';
 /** 占位默认值：留空表示"必须由用户配置"，避免源码里出现密钥 */
 const DEFAULT_API_KEY: string = '';
 
 // ===== 超时与限制 =====
 const CONNECT_TIMEOUT_MS = 8000;
 const READ_TIMEOUT_MS = 60000;
-/** 送入模型重排的候选数量上限：太少没有语义发挥空间，太多会拉高 token 成本 */
-const MAX_CANDIDATES = 12;
 /** 返回给用户的菜品数量 */
 const RESULT_COUNT = 3;
 /** 推荐理由长度上限（防止模型长篇大论撑坏卡片布局） */
@@ -173,12 +174,6 @@ interface StreamChatResponse {
   choices?: DeltaChoice[];
 }
 
-/** ai-config.local.json 的结构 */
-interface LocalKeyFile {
-  apiKey?: string;
-  model?: string;
-}
-
 /** 模型返回的单项（解析目标，字段全部可选以便逐项校验） */
 interface RawRerankItem {
   name?: string;
@@ -201,44 +196,20 @@ export class CloudAiService {
     if (CloudAiService.prefs) {
       return;
     }
-    CloudAiService.prefs = await preferences.getPreferences(context, { name: PREF_NAME });
-
-    // 首次运行：把 rawfile 中的本地密钥写入 Preferences 作为初始值。
-    // 该文件被 .gitignore 忽略，因此不会出现在任何提交的源码里。
-    const saved: string = await CloudAiService.prefs.get(KEY_API_KEY, '') as string;
-    if (saved === '') {
-      const local = await CloudAiService.readLocalApiKey(context);
-      if (local.length > 0) {
-        await CloudAiService.prefs.put(KEY_API_KEY, local);
-        await CloudAiService.prefs.put(KEY_MODEL, DEFAULT_MODEL);
-        await CloudAiService.prefs.put(KEY_ENABLED, 1);
-        await CloudAiService.prefs.flush();
-        console.info('CloudAiService: 已从本地配置文件载入 AI 配置');
-      } else {
-        console.info('CloudAiService: 未发现本地 AI 配置，请在「AI 设置」页填写');
-      }
-    }
-  }
-
-  /**
-   * 读取 rawfile/ai-config.local.json 中的密钥（不存在或格式非法时返回空串）。
-   * 文件内容形如： { "apiKey": "sk-xxxx", "model": "qwen-flash" }
-   */
-  private static async readLocalApiKey(context: common.Context): Promise<string> {
     try {
-      const mgr = context.resourceManager;
-      const bytes: Uint8Array = await mgr.getRawFileContent(LOCAL_KEY_FILE);
-      const text = util.TextDecoder.create('utf-8').decodeToString(bytes);
-      const parsed = JSON.parse(text) as LocalKeyFile;
-      const key = parsed.apiKey;
-      if (key === undefined || key.trim().length === 0) {
-        return '';
+      CloudAiService.prefs = await preferences.getPreferences(context, { name: PREF_NAME });
+
+      // 密钥只可能来自用户在「AI 设置」页的输入（已持久化在 Preferences）。
+      // 发布包内不携带任何预置凭据，未配置时自动走本地推荐引擎。
+      const saved: string = await CloudAiService.prefs.get(KEY_API_KEY, '') as string;
+      if (saved === '') {
+        Logger.info('CloudAiService: 未配置 API Key，当前使用本地推荐引擎；可在「AI 设置」页填写');
       }
-      return key.trim();
-    } catch (e) {
-      // 文件不存在属正常情况（用户选择在设置页填写），不视为错误
-      console.info('CloudAiService: 未读取到本地 AI 配置文件');
-      return '';
+    } catch (error) {
+      // Preferences 打不开不是致命错误：拿不到配置就等同于"未配置"，
+      // 本地推荐引擎照常工作，不应让整个 App 起不来。
+      CloudAiService.prefs = null;
+      Logger.error('CloudAiService: 初始化配置存储失败 ' + JSON.stringify(error));
     }
   }
 
@@ -246,41 +217,73 @@ export class CloudAiService {
     if (!CloudAiService.prefs) {
       return DEFAULT_API_KEY;
     }
-    return await CloudAiService.prefs.get(KEY_API_KEY, DEFAULT_API_KEY) as string;
+    try {
+      return await CloudAiService.prefs.get(KEY_API_KEY, DEFAULT_API_KEY) as string;
+    } catch (error) {
+      Logger.error('CloudAiService: 读取 API Key 失败 ' + JSON.stringify(error));
+      return DEFAULT_API_KEY;
+    }
   }
 
   static async getModel(): Promise<string> {
     if (!CloudAiService.prefs) {
       return DEFAULT_MODEL;
     }
-    const m = await CloudAiService.prefs.get(KEY_MODEL, DEFAULT_MODEL) as string;
-    return m.trim() === '' ? DEFAULT_MODEL : m;
+    try {
+      const m = await CloudAiService.prefs.get(KEY_MODEL, DEFAULT_MODEL) as string;
+      return m.trim() === '' ? DEFAULT_MODEL : m;
+    } catch (error) {
+      Logger.error('CloudAiService: 读取模型名失败 ' + JSON.stringify(error));
+      return DEFAULT_MODEL;
+    }
   }
 
   static async getBaseUrl(): Promise<string> {
     if (!CloudAiService.prefs) {
       return DEFAULT_BASE_URL;
     }
-    const u = await CloudAiService.prefs.get(KEY_BASE_URL, DEFAULT_BASE_URL) as string;
-    return u.trim() === '' ? DEFAULT_BASE_URL : u;
+    try {
+      const u = await CloudAiService.prefs.get(KEY_BASE_URL, DEFAULT_BASE_URL) as string;
+      return u.trim() === '' ? DEFAULT_BASE_URL : u;
+    } catch (error) {
+      Logger.error('CloudAiService: 读取接口地址失败 ' + JSON.stringify(error));
+      return DEFAULT_BASE_URL;
+    }
   }
 
   static async isEnabled(): Promise<boolean> {
     if (!CloudAiService.prefs) {
       return true;
     }
-    return (await CloudAiService.prefs.get(KEY_ENABLED, 1)) === 1;
+    try {
+      return (await CloudAiService.prefs.get(KEY_ENABLED, 1)) === 1;
+    } catch (error) {
+      Logger.error('CloudAiService: 读取开关状态失败 ' + JSON.stringify(error));
+      return true;
+    }
   }
 
+  /**
+   * 保存配置。
+   *
+   * 注意：这里**吞掉异常但不返回成功** —— 调用方（设置页）需要知道保存失败
+   * 才能提示用户，所以抛出前已经写了明确日志；是否提示由页面决定。
+   */
   static async saveConfig(config: CloudAiConfig): Promise<void> {
     if (!CloudAiService.prefs) {
-      return;
+      throw new Error('配置存储未初始化，无法保存');
     }
-    await CloudAiService.prefs.put(KEY_API_KEY, config.apiKey.trim());
-    await CloudAiService.prefs.put(KEY_MODEL, config.model.trim() === '' ? DEFAULT_MODEL : config.model.trim());
-    await CloudAiService.prefs.put(KEY_ENABLED, config.enabled ? 1 : 0);
-    await CloudAiService.prefs.put(KEY_BASE_URL, config.baseUrl.trim() === '' ? DEFAULT_BASE_URL : config.baseUrl.trim());
-    await CloudAiService.prefs.flush();
+    try {
+      await CloudAiService.prefs.put(KEY_API_KEY, config.apiKey.trim());
+      await CloudAiService.prefs.put(KEY_MODEL, config.model.trim() === '' ? DEFAULT_MODEL : config.model.trim());
+      await CloudAiService.prefs.put(KEY_ENABLED, config.enabled ? 1 : 0);
+      await CloudAiService.prefs.put(KEY_BASE_URL,
+        config.baseUrl.trim() === '' ? DEFAULT_BASE_URL : config.baseUrl.trim());
+      await CloudAiService.prefs.flush();
+    } catch (error) {
+      Logger.error('CloudAiService: 保存配置失败 ' + JSON.stringify(error));
+      throw error as Error;
+    }
   }
 
   /** 是否已配置可用的 Key */
@@ -416,13 +419,13 @@ export class CloudAiService {
         const parsed = CloudAiService.parseRerank(raw);
         if (parsed === null) {
           lastErr = '返回内容不是合法 JSON';
-          console.warn('CloudAiService: 第 ' + (attempt + 1) + ' 次解析失败');
+          Logger.warn('CloudAiService: 第 ' + (attempt + 1) + ' 次解析失败');
           continue;
         }
         const validated = CloudAiService.validateRerank(parsed, candidates, conditions);
         if (validated.length === 0) {
           lastErr = '返回结果未通过约束校验';
-          console.warn('CloudAiService: 第 ' + (attempt + 1) + ' 次校验失败');
+          Logger.warn('CloudAiService: 第 ' + (attempt + 1) + ' 次校验失败');
           continue;
         }
         return { ok: true, items: validated, failReason: '' } as RerankResult;
@@ -432,7 +435,7 @@ export class CloudAiService {
         if (lastErr.indexOf('401') >= 0 || lastErr.indexOf('403') >= 0) {
           break;
         }
-        console.warn('CloudAiService: 第 ' + (attempt + 1) + ' 次调用异常：' + lastErr);
+        Logger.warn('CloudAiService: 第 ' + (attempt + 1) + ' 次调用异常：' + lastErr);
       }
     }
     return {
@@ -520,7 +523,7 @@ export class CloudAiService {
       }
       return parsed;
     } catch (e) {
-      console.warn('CloudAiService: JSON 解析异常 ' + JSON.stringify(e));
+      Logger.warn('CloudAiService: JSON 解析异常 ' + JSON.stringify(e));
       return null;
     }
   }
@@ -631,7 +634,7 @@ export class CloudAiService {
     for (const raw of items) {
       const name = (raw.name === undefined ? '' : raw.name).trim();
       if (name === '' || !allowed.has(name)) {
-        console.warn('CloudAiService: 丢弃非候选菜名（疑似幻觉）：' + name);
+        Logger.warn('CloudAiService: 丢弃非候选菜名（疑似幻觉）：' + name);
         continue;
       }
       if (used.has(name)) {
@@ -639,7 +642,7 @@ export class CloudAiService {
       }
       // 二次忌口校验：即使候选是本地过滤过的，也不信任模型不会串味
       if (!CloudAiService.dietSafe(name, noSpicy, noCoriander, noSeafood, vegetarian)) {
-        console.warn('CloudAiService: 丢弃违反忌口的菜：' + name);
+        Logger.warn('CloudAiService: 丢弃违反忌口的菜：' + name);
         continue;
       }
 

@@ -1,3 +1,6 @@
+import { common } from '@kit.AbilityKit';
+import { UiAction } from '../service/UiAction';
+import { Logger } from '../service/Logger';
 /**
  * FridgeEditPage - 编辑冰箱食材
  *
@@ -8,7 +11,6 @@
 import router from '@ohos.router';
 import { DbService } from '../service/DbService';
 import { IngredientCategory, INGREDIENT_CATEGORIES } from '../service/IngredientCategories';
-import { promptAction } from '@kit.ArkUI';
 
 
 @Entry
@@ -28,7 +30,7 @@ struct FridgeEditPage {
   @State isSaving: boolean = false;
 
   aboutToAppear(): void {
-    const params = router.getParams() as Record<string, Object>;
+    const params = this.getUIContext().getRouter().getParams() as Record<string, Object>;
     if (params) {
       if (params['fridgeId'] !== undefined) {
         this.fridgeId = params['fridgeId'] as number;
@@ -43,21 +45,21 @@ struct FridgeEditPage {
       this.loadExistingIngredients();
     }
 
-    animateTo({ duration: 500, curve: Curve.Smooth }, () => {
+    this.getUIContext().animateTo({ duration: 500, curve: Curve.Smooth }, () => {
       this.showContent = true;
     });
   }
 
   async loadExistingIngredients(): Promise<void> {
     try {
-      const context = getContext(this);
+      const context = this.getUIContext().getHostContext() as common.Context;
       const fridge = await DbService.getFridgeById(context, this.fridgeId);
       if (fridge) {
         this.selectedIngredients = fridge.ingredients;
         this.fridgeName = fridge.name;
       }
     } catch (e) {
-      console.error('FridgeEditPage: 加载冰箱信息失败', JSON.stringify(e));
+      Logger.error('FridgeEditPage: 加载冰箱信息失败' + JSON.stringify(e));
     }
   }
 
@@ -66,7 +68,7 @@ struct FridgeEditPage {
     this.isSaving = true;
 
     try {
-      const context = getContext(this);
+      const context = this.getUIContext().getHostContext() as common.Context;
 
       if (this.fridgeId > 0) {
         // 编辑已有冰箱
@@ -78,8 +80,8 @@ struct FridgeEditPage {
         this.fridgeId = await DbService.addFridge(context, name, this.selectedIngredients);
       }
 
-      // 跳转回冰箱列表页（通过 router.replace 刷新列表）
-      router.replace({
+      // 跳转回冰箱列表页（用 replaceUrl 替换当前页，避免返回栈里留下已保存的编辑页）
+      this.getUIContext().getRouter().replaceUrl({
         url: 'pages/FridgePage',
         params: {
           savedName: this.fridgeName,
@@ -87,9 +89,9 @@ struct FridgeEditPage {
         }
       });
     } catch (e) {
-      console.error('FridgeEditPage: 保存失败', JSON.stringify(e));
+      Logger.error('FridgeEditPage: 保存失败' + JSON.stringify(e));
       // 保存失败必须让用户感知，否则会误以为已保存
-      promptAction.showToast({
+      UiAction.toast(this.getUIContext(), {
         message: '保存失败，请重试',
         duration: 2000
       });
@@ -165,7 +167,7 @@ struct FridgeEditPage {
           .fontSize(22)
           .fontColor($r('app.color.text_primary'))
           .onClick(() => {
-            router.back();
+            this.getUIContext().getRouter().back();
           })
 
         Blank()
@@ -246,7 +248,7 @@ struct FridgeEditPage {
           .height(40)
           .fontSize(14)
           .placeholderColor($r('app.color.text_light'))
-          .backgroundColor('#FFFFFF')
+          .backgroundColor($r('app.color.card_bg'))
           .borderRadius(20)
           .padding({ left: 16, right: 8 })
           .onChange((value: string) => {
@@ -304,7 +306,7 @@ struct FridgeEditPage {
       .width('90%')
       .height(50)
       .backgroundColor(this.selectedIngredients.length > 0 ?
-        $r('app.color.app_primary') : '#CCCCCC')
+        $r('app.color.app_primary') : $r('app.color.text_disabled'))
       .borderRadius(25)
       .margin({ bottom: 36 })
       .enabled(this.selectedIngredients.length > 0 && !this.isSaving)
@@ -380,12 +382,12 @@ struct FridgeEditPage {
     }
     .padding({ top: 6, bottom: 6, left: 12, right: 12 })
     .backgroundColor(this.selectedIngredients.indexOf(item) >= 0 ?
-      $r('app.color.app_primary') : '#FFFFFF')
+      $r('app.color.app_primary') : $r('app.color.card_bg'))
     .borderRadius(16)
     .border({
       width: 1,
       color: this.selectedIngredients.indexOf(item) >= 0 ?
-        $r('app.color.app_primary') : '#E8E8E8'
+        $r('app.color.app_primary') : $r('app.color.border_default')
     })
     .margin({ right: 8, bottom: 8 })
     .onClick(() => {

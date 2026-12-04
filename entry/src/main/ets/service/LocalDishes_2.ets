@@ -5,7 +5,7 @@ import { LocalDish } from "./DishTypes";
 export const LOCAL_DISHES_2: LocalDish[] = [
   {
     name: '鸡胸肉沙拉', icon: '🥗', time: '10分钟', cost: '12元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '22分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '22分钟',
     cookCost: 12, deliveryCost: 25, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: false, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['鸡胸肉', '生菜', '番茄', '沙拉酱'],
@@ -13,7 +13,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '水果燕麦碗', icon: '🥣', time: '5分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '5分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '5分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 22, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['燕麦', '酸奶', '水果'],
@@ -21,7 +21,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '蔬菜三明治', icon: '🥪', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 18, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['面包', '生菜', '番茄', '沙拉酱'],
@@ -29,7 +29,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '酸奶水果杯', icon: '🫐', time: '5分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '5分钟', deliveryTime: '18分钟',
+    difficulty: '⭐', cookTime: '5分钟', deliveryTime: '18分钟',
     cookCost: 10, deliveryCost: 22, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['酸奶', '水果'],
@@ -37,7 +37,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '蔬菜卷饼', icon: '🌯', time: '15分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '22分钟',
+    difficulty: '⭐', cookTime: '15分钟', deliveryTime: '22分钟',
     cookCost: 10, deliveryCost: 22, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['面粉', '生菜', '黄瓜'],
@@ -45,7 +45,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '清蒸三文鱼', icon: '🐟', time: '20分钟', cost: '28元',
-    difficulty: '⭐⭐', hasIngredients: false, cookTime: '20分钟', deliveryTime: '30分钟',
+    difficulty: '⭐⭐', cookTime: '20分钟', deliveryTime: '30分钟',
     cookCost: 28, deliveryCost: 48, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: true, isVegetarian: false, timeRank: 1, budgetRank: 2,
     requiredIngredients: ['三文鱼', '姜'],
@@ -53,7 +53,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '藜麦沙拉', icon: '🥗', time: '15分钟', cost: '15元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '25分钟',
+    difficulty: '⭐', cookTime: '15分钟', deliveryTime: '25分钟',
     cookCost: 15, deliveryCost: 30, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 1,
     requiredIngredients: ['生菜', '番茄', '黄瓜'],
@@ -61,7 +61,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '南瓜浓汤', icon: '🎃', time: '20分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '20分钟', deliveryTime: '25分钟',
+    difficulty: '⭐', cookTime: '20分钟', deliveryTime: '25分钟',
     cookCost: 8, deliveryCost: 20, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['南瓜', '牛奶'],
@@ -69,7 +69,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '水煮蛋全麦面包', icon: '🥚', time: '8分钟', cost: '5元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '8分钟', deliveryTime: '18分钟',
+    difficulty: '⭐', cookTime: '8分钟', deliveryTime: '18分钟',
     cookCost: 5, deliveryCost: 15, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['鸡蛋', '面包'],
@@ -77,7 +77,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '蔬菜豆腐汤', icon: '🫘', time: '15分钟', cost: '6元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '22分钟',
+    difficulty: '⭐', cookTime: '15分钟', deliveryTime: '22分钟',
     cookCost: 6, deliveryCost: 18, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['豆腐', '青菜', '番茄'],
@@ -85,7 +85,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '凉拌黄瓜', icon: '🥒', time: '8分钟', cost: '3元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '8分钟', deliveryTime: '18分钟',
+    difficulty: '⭐', cookTime: '8分钟', deliveryTime: '18分钟',
     cookCost: 3, deliveryCost: 14, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['黄瓜', '蒜', '醋'],
@@ -93,7 +93,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '蒸红薯酸奶', icon: '🍠', time: '15分钟', cost: '6元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '15分钟', deliveryTime: '20分钟',
     cookCost: 6, deliveryCost: 18, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['红薯', '酸奶'],
@@ -101,7 +101,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '菠菜鸡蛋饼', icon: '🥞', time: '12分钟', cost: '6元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '12分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '12分钟', deliveryTime: '20分钟',
     cookCost: 6, deliveryCost: 18, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['菠菜', '鸡蛋', '面粉'],
@@ -109,7 +109,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '番茄蔬菜汤', icon: '🍅', time: '15分钟', cost: '6元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '22分钟',
+    difficulty: '⭐', cookTime: '15分钟', deliveryTime: '22分钟',
     cookCost: 6, deliveryCost: 18, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['番茄', '鸡蛋', '青菜'],
@@ -117,7 +117,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '黑米杂粮饭', icon: '🍚', time: '20分钟', cost: '5元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '20分钟', deliveryTime: '22分钟',
+    difficulty: '⭐', cookTime: '20分钟', deliveryTime: '22分钟',
     cookCost: 5, deliveryCost: 16, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['黑米', '糙米'],
@@ -125,7 +125,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '烟熏三文鱼牛油果卷', icon: '🥑', time: '10分钟', cost: '22元',
-    difficulty: '⭐⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '25分钟',
+    difficulty: '⭐⭐', cookTime: '10分钟', deliveryTime: '25分钟',
     cookCost: 22, deliveryCost: 38, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: true, isVegetarian: false, timeRank: 0, budgetRank: 2,
     requiredIngredients: ['三文鱼', '牛油果'],
@@ -133,7 +133,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '紫菜蛋花汤', icon: '🥣', time: '8分钟', cost: '3元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '8分钟', deliveryTime: '16分钟',
+    difficulty: '⭐', cookTime: '8分钟', deliveryTime: '16分钟',
     cookCost: 3, deliveryCost: 12, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['紫菜', '鸡蛋'],
@@ -141,7 +141,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '鸡丝凉面', icon: '🍜', time: '15分钟', cost: '10元',
-    difficulty: '⭐⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '22分钟',
+    difficulty: '⭐⭐', cookTime: '15分钟', deliveryTime: '22分钟',
     cookCost: 10, deliveryCost: 22, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: false, timeRank: 1, budgetRank: 1,
     requiredIngredients: ['面条', '鸡胸肉', '黄瓜'],
@@ -149,7 +149,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '藜麦水果沙拉', icon: '🥗', time: '8分钟', cost: '15元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '8分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '8分钟', deliveryTime: '20分钟',
     cookCost: 15, deliveryCost: 28, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['藜麦', '水果'],
@@ -157,7 +157,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '鲜虾牛油果沙拉', icon: '🥗', time: '10分钟', cost: '20元',
-    difficulty: '⭐⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '25分钟',
+    difficulty: '⭐⭐', cookTime: '10分钟', deliveryTime: '25分钟',
     cookCost: 20, deliveryCost: 35, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: true, isVegetarian: false, timeRank: 0, budgetRank: 2,
     requiredIngredients: ['虾', '牛油果', '蔬菜'],
@@ -165,7 +165,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '冬瓜薏仁汤', icon: '🥣', time: '25分钟', cost: '5元',
-    difficulty: '⭐⭐', hasIngredients: false, cookTime: '25分钟', deliveryTime: '25分钟',
+    difficulty: '⭐⭐', cookTime: '25分钟', deliveryTime: '25分钟',
     cookCost: 5, deliveryCost: 16, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 2, budgetRank: 0,
     requiredIngredients: ['冬瓜', '薏仁'],
@@ -173,7 +173,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '全麦鸡肉卷饼', icon: '🌯', time: '15分钟', cost: '12元',
-    difficulty: '⭐⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '22分钟',
+    difficulty: '⭐⭐', cookTime: '15分钟', deliveryTime: '22分钟',
     cookCost: 12, deliveryCost: 25, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: false, timeRank: 1, budgetRank: 1,
     requiredIngredients: ['鸡胸肉', '全麦饼', '生菜'],
@@ -181,7 +181,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '玉米南瓜糊', icon: '🎃', time: '20分钟', cost: '6元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '20分钟', deliveryTime: '22分钟',
+    difficulty: '⭐', cookTime: '20分钟', deliveryTime: '22分钟',
     cookCost: 6, deliveryCost: 16, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['玉米', '南瓜'],
@@ -189,7 +189,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '什锦蔬菜沙拉', icon: '🥗', time: '8分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '8分钟', deliveryTime: '18分钟',
+    difficulty: '⭐', cookTime: '8分钟', deliveryTime: '18分钟',
     cookCost: 8, deliveryCost: 18, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['生菜', '黄瓜', '番茄'],
@@ -197,7 +197,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '豆腐皮卷', icon: '🫘', time: '10分钟', cost: '6元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 6, deliveryCost: 18, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['豆腐皮', '黄瓜', '胡萝卜'],
@@ -205,7 +205,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '鱼肉蔬菜饼', icon: '🐟', time: '15分钟', cost: '15元',
-    difficulty: '⭐⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '25分钟',
+    difficulty: '⭐⭐', cookTime: '15分钟', deliveryTime: '25分钟',
     cookCost: 15, deliveryCost: 28, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: true, isVegetarian: false, timeRank: 1, budgetRank: 1,
     requiredIngredients: ['鱼肉', '蔬菜', '鸡蛋'],
@@ -213,7 +213,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '绿豆汤', icon: '🥣', time: '30分钟', cost: '4元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '30分钟', deliveryTime: '22分钟',
+    difficulty: '⭐', cookTime: '30分钟', deliveryTime: '22分钟',
     cookCost: 4, deliveryCost: 12, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 2, budgetRank: 0,
     requiredIngredients: ['绿豆', '冰糖'],
@@ -221,7 +221,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '水果燕麦酸奶杯', icon: '🫐', time: '5分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '5分钟', deliveryTime: '18分钟',
+    difficulty: '⭐', cookTime: '5分钟', deliveryTime: '18分钟',
     cookCost: 10, deliveryCost: 22, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['燕麦', '酸奶', '水果'],
@@ -229,7 +229,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '虾仁西兰花', icon: '🥦', time: '12分钟', cost: '16元',
-    difficulty: '⭐⭐', hasIngredients: false, cookTime: '12分钟', deliveryTime: '22分钟',
+    difficulty: '⭐⭐', cookTime: '12分钟', deliveryTime: '22分钟',
     cookCost: 16, deliveryCost: 30, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: true, isVegetarian: false, timeRank: 1, budgetRank: 1,
     requiredIngredients: ['虾', '西兰花'],
@@ -237,7 +237,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '山药小米粥', icon: '🥣', time: '25分钟', cost: '5元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '25分钟', deliveryTime: '22分钟',
+    difficulty: '⭐', cookTime: '25分钟', deliveryTime: '22分钟',
     cookCost: 5, deliveryCost: 14, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 2, budgetRank: 0,
     requiredIngredients: ['山药', '小米'],
@@ -245,7 +245,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '蔬菜鸡胸肉汤', icon: '🥣', time: '20分钟', cost: '12元',
-    difficulty: '⭐⭐', hasIngredients: false, cookTime: '20分钟', deliveryTime: '25分钟',
+    difficulty: '⭐⭐', cookTime: '20分钟', deliveryTime: '25分钟',
     cookCost: 12, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: false, timeRank: 1, budgetRank: 1,
     requiredIngredients: ['鸡胸肉', '蔬菜', '姜'],
@@ -253,7 +253,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '烤南瓜鹰嘴豆', icon: '🎃', time: '25分钟', cost: '10元',
-    difficulty: '⭐⭐', hasIngredients: false, cookTime: '25分钟', deliveryTime: '25分钟',
+    difficulty: '⭐⭐', cookTime: '25分钟', deliveryTime: '25分钟',
     cookCost: 10, deliveryCost: 22, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 2, budgetRank: 1,
     requiredIngredients: ['南瓜', '鹰嘴豆'],
@@ -261,7 +261,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '海带豆腐汤', icon: '🥣', time: '15分钟', cost: '5元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '15分钟', deliveryTime: '20分钟',
     cookCost: 5, deliveryCost: 16, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: true, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['海带', '豆腐'],
@@ -269,7 +269,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '鲜果拼盘', icon: '🍉', time: '5分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '5分钟', deliveryTime: '15分钟',
+    difficulty: '⭐', cookTime: '5分钟', deliveryTime: '15分钟',
     cookCost: 8, deliveryCost: 20, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['水果'],
@@ -277,7 +277,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '白灼芥兰', icon: '🥬', time: '8分钟', cost: '6元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '8分钟', deliveryTime: '18分钟',
+    difficulty: '⭐', cookTime: '8分钟', deliveryTime: '18分钟',
     cookCost: 6, deliveryCost: 16, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['芥兰'],
@@ -285,7 +285,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '番茄豆腐汤', icon: '🍅', time: '15分钟', cost: '6元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '15分钟', deliveryTime: '20分钟',
     cookCost: 6, deliveryCost: 16, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['番茄', '豆腐'],
@@ -293,7 +293,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '菠菜粉丝', icon: '🥬', time: '10分钟', cost: '5元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '18分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '18分钟',
     cookCost: 5, deliveryCost: 16, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['菠菜', '粉丝', '蒜'],
@@ -301,7 +301,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '青豆玉米粒', icon: '🫛', time: '10分钟', cost: '5元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '18分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '18分钟',
     cookCost: 5, deliveryCost: 16, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['青豆', '玉米'],
@@ -309,7 +309,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '水果寿司卷', icon: '🍣', time: '15分钟', cost: '12元',
-    difficulty: '⭐⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '22分钟',
+    difficulty: '⭐⭐', cookTime: '15分钟', deliveryTime: '22分钟',
     cookCost: 12, deliveryCost: 25, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 1,
     requiredIngredients: ['米饭', '水果', '海苔'],
@@ -317,7 +317,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '椰香芒果饭', icon: '🥭', time: '20分钟', cost: '15元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '20分钟', deliveryTime: '25分钟',
+    difficulty: '⭐', cookTime: '20分钟', deliveryTime: '25分钟',
     cookCost: 15, deliveryCost: 28, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 1,
     requiredIngredients: ['糯米', '芒果', '椰奶'],
@@ -325,7 +325,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '蓝莓酸奶碗', icon: '🫐', time: '3分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '3分钟', deliveryTime: '16分钟',
+    difficulty: '⭐', cookTime: '3分钟', deliveryTime: '16分钟',
     cookCost: 10, deliveryCost: 20, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['酸奶', '蓝莓', '燕麦'],
@@ -333,7 +333,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '牛油果吐司', icon: '🥑', time: '5分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '5分钟', deliveryTime: '18分钟',
+    difficulty: '⭐', cookTime: '5分钟', deliveryTime: '18分钟',
     cookCost: 10, deliveryCost: 22, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['面包', '牛油果'],
@@ -341,7 +341,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '番茄意面', icon: '🍝', time: '15分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '22分钟',
+    difficulty: '⭐', cookTime: '15分钟', deliveryTime: '22分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 1,
     requiredIngredients: ['意大利面', '番茄', '洋葱'],
@@ -349,7 +349,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '藜麦鸡肉碗', icon: '🥗', time: '20分钟', cost: '18元',
-    difficulty: '⭐⭐', hasIngredients: false, cookTime: '20分钟', deliveryTime: '25分钟',
+    difficulty: '⭐⭐', cookTime: '20分钟', deliveryTime: '25分钟',
     cookCost: 18, deliveryCost: 35, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: false, timeRank: 1, budgetRank: 2,
     requiredIngredients: ['藜麦', '鸡胸肉', '西兰花'],
@@ -357,7 +357,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '紫菜包饭', icon: '🍙', time: '15分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '22分钟',
+    difficulty: '⭐', cookTime: '15分钟', deliveryTime: '22分钟',
     cookCost: 8, deliveryCost: 20, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: true, isVegetarian: false, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['米饭', '海苔', '黄瓜', '鸡蛋'],
@@ -365,7 +365,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '煮玉米', icon: '🌽', time: '15分钟', cost: '4元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '18分钟',
+    difficulty: '⭐', cookTime: '15分钟', deliveryTime: '18分钟',
     cookCost: 4, deliveryCost: 14, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['玉米'],
@@ -373,7 +373,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '紫薯牛奶', icon: '🥛', time: '10分钟', cost: '6元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '18分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '18分钟',
     cookCost: 6, deliveryCost: 16, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['紫薯', '牛奶'],
@@ -381,7 +381,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '蒸红薯', icon: '🍠', time: '20分钟', cost: '3元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '20分钟', deliveryTime: '18分钟',
+    difficulty: '⭐', cookTime: '20分钟', deliveryTime: '18分钟',
     cookCost: 3, deliveryCost: 12, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['红薯'],
@@ -389,7 +389,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '红豆薏米水', icon: '🥤', time: '20分钟', cost: '4元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '20分钟', deliveryTime: '18分钟',
+    difficulty: '⭐', cookTime: '20分钟', deliveryTime: '18分钟',
     cookCost: 4, deliveryCost: 12, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['红豆', '薏米'],
@@ -397,7 +397,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '蔬菜沙拉', icon: '🥗', time: '5分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '5分钟', deliveryTime: '18分钟',
+    difficulty: '⭐', cookTime: '5分钟', deliveryTime: '18分钟',
     cookCost: 8, deliveryCost: 20, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['生菜', '圣女果', '黄瓜'],
@@ -405,7 +405,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '柠檬蜂蜜水', icon: '🍋', time: '2分钟', cost: '3元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '2分钟', deliveryTime: '14分钟',
+    difficulty: '⭐', cookTime: '2分钟', deliveryTime: '14分钟',
     cookCost: 3, deliveryCost: 12, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['柠檬', '蜂蜜'],
@@ -413,7 +413,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '鸡蛋蔬菜卷饼', icon: '🌯', time: '12分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '12分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '12分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 20, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: false, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['面粉', '鸡蛋', '生菜'],
@@ -421,7 +421,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '红枣枸杞茶', icon: '🍵', time: '10分钟', cost: '3元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '14分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '14分钟',
     cookCost: 3, deliveryCost: 10, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['红枣', '枸杞'],
@@ -429,7 +429,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '香蕉松饼', icon: '🥞', time: '12分钟', cost: '6元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '12分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '12分钟', deliveryTime: '20分钟',
     cookCost: 6, deliveryCost: 18, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['香蕉', '面粉', '鸡蛋'],
@@ -437,7 +437,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '秋葵蒸蛋', icon: '🥚', time: '12分钟', cost: '6元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '12分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '12分钟', deliveryTime: '20分钟',
     cookCost: 6, deliveryCost: 18, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['秋葵', '鸡蛋'],
@@ -445,7 +445,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '凉拌海带丝', icon: '🥬', time: '8分钟', cost: '4元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '8分钟', deliveryTime: '18分钟',
+    difficulty: '⭐', cookTime: '8分钟', deliveryTime: '18分钟',
     cookCost: 4, deliveryCost: 15, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: true, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['海带', '蒜', '醋'],
@@ -453,7 +453,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '燕麦拿铁', icon: '☕', time: '5分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '5分钟', deliveryTime: '16分钟',
+    difficulty: '⭐', cookTime: '5分钟', deliveryTime: '16分钟',
     cookCost: 8, deliveryCost: 22, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['燕麦奶', '咖啡'],
@@ -461,7 +461,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '草莓酸奶昔', icon: '🍓', time: '5分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '5分钟', deliveryTime: '16分钟',
+    difficulty: '⭐', cookTime: '5分钟', deliveryTime: '16分钟',
     cookCost: 10, deliveryCost: 22, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['草莓', '酸奶'],
@@ -469,7 +469,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '蔬菜小米粥', icon: '🥣', time: '20分钟', cost: '5元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '20分钟', deliveryTime: '22分钟',
+    difficulty: '⭐', cookTime: '20分钟', deliveryTime: '22分钟',
     cookCost: 5, deliveryCost: 15, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['小米', '青菜', '胡萝卜'],
@@ -477,7 +477,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '鸡蛋土豆沙拉', icon: '🥗', time: '15分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '15分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 20, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['土豆', '鸡蛋', '沙拉酱'],
@@ -485,7 +485,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '牛油果鸡肉卷', icon: '🥑', time: '10分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: false, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['面粉', '鸡蛋'],
@@ -493,7 +493,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '牛油果鸡蛋卷', icon: '🥑', time: '10分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['面粉', '鸡蛋'],
@@ -501,7 +501,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '牛油果虾仁卷', icon: '🥑', time: '10分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: true, isVegetarian: false, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['虾', '姜', '蒜'],
@@ -509,7 +509,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '全麦鸡肉卷', icon: '🫓', time: '10分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: false, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['面粉', '鸡蛋'],
@@ -517,7 +517,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '全麦蔬菜卷', icon: '🫓', time: '10分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['面粉', '鸡蛋'],
@@ -525,7 +525,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '全麦鸡蛋卷', icon: '🫓', time: '10分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['面粉', '鸡蛋'],
@@ -533,7 +533,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '藜麦牛油果碗', icon: '🥣', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -541,7 +541,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '藜麦虾仁碗', icon: '🥣', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: true, isVegetarian: false, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['虾', '姜', '蒜'],
@@ -549,7 +549,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '藜麦鸡胸碗', icon: '🥣', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: false, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -557,7 +557,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '藜麦豆腐碗', icon: '🥣', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -565,7 +565,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '燕麦酸奶杯', icon: '🥛', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -573,7 +573,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '燕麦牛奶杯', icon: '🥛', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -581,7 +581,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '奇亚籽布丁', icon: '🍮', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -589,7 +589,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '奇亚籽酸奶', icon: '🥛', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -597,7 +597,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '隔夜燕麦', icon: '🥣', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -605,7 +605,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '水果燕麦片', icon: '🥣', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -613,7 +613,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '坚果酸奶碗', icon: '🥛', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -621,7 +621,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '莓果酸奶碗', icon: '🥛', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -629,7 +629,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '芒果酸奶碗', icon: '🥭', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -637,7 +637,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '香蕉燕麦饼', icon: '🫓', time: '10分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['面粉', '鸡蛋'],
@@ -645,7 +645,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '鸡蛋燕麦饼', icon: '🫓', time: '10分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['面粉', '鸡蛋'],
@@ -653,7 +653,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '南瓜燕麦饼', icon: '🫓', time: '10分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['面粉', '鸡蛋'],
@@ -661,7 +661,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '红薯燕麦饼', icon: '🫓', time: '10分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['面粉', '鸡蛋'],
@@ -669,7 +669,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '全麦松饼', icon: '🥞', time: '10分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['面粉', '鸡蛋'],
@@ -677,7 +677,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '荞麦面沙拉', icon: '🥗', time: '10分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['面粉', '鸡蛋'],
@@ -685,7 +685,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '荞麦面鸡丝', icon: '🍜', time: '10分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: false, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['面粉', '鸡蛋'],
@@ -693,7 +693,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '魔芋凉皮', icon: '🍜', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -701,7 +701,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '魔芋面', icon: '🍜', time: '10分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['面粉', '鸡蛋'],
@@ -709,7 +709,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '魔芋丝', icon: '🍜', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -717,7 +717,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '魔芋结', icon: '🍜', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -725,7 +725,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '西葫芦面条', icon: '🥒', time: '10分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['面粉', '鸡蛋'],
@@ -733,7 +733,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '彩虹沙拉', icon: '🥗', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -741,7 +741,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '鸡肉牛油果沙拉', icon: '🥗', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: false, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -749,7 +749,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '虾仁牛油果沙拉', icon: '🥗', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: true, isVegetarian: false, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['虾', '姜', '蒜'],
@@ -757,7 +757,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '豆腐牛油果沙拉', icon: '🥗', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -765,7 +765,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '鸡蛋牛油果沙拉', icon: '🥗', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -773,7 +773,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '南瓜沙拉', icon: '🥗', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -781,7 +781,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '红薯沙拉', icon: '🥗', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -789,7 +789,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '鹰嘴豆泥', icon: '🫘', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -797,7 +797,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '鹰嘴豆沙拉', icon: '🫘', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -805,7 +805,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '毛豆沙拉', icon: '🫘', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -813,7 +813,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '毛豆炒鸡蛋', icon: '🥚', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -821,7 +821,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '番茄西葫芦', icon: '🍅', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -829,7 +829,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '番茄蘑菇', icon: '🍅', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -837,7 +837,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '清炒芦笋', icon: '🥬', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -845,7 +845,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '蒜蓉芦笋', icon: '🥬', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -853,7 +853,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '烤芦笋', icon: '🥬', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -861,7 +861,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '烤西兰花', icon: '🥦', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -869,7 +869,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '烤蔬菜拼盘', icon: '🥬', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -877,7 +877,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '蒸蔬菜拼盘', icon: '🥬', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -885,7 +885,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '蔬菜浓汤', icon: '🥣', time: '40分钟', cost: '18元',
-    difficulty: '⭐⭐⭐', hasIngredients: false, cookTime: '40分钟', deliveryTime: '40分钟',
+    difficulty: '⭐⭐⭐', cookTime: '40分钟', deliveryTime: '40分钟',
     cookCost: 18, deliveryCost: 37, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 2, budgetRank: 2,
     requiredIngredients: ['姜', '葱'],
@@ -893,7 +893,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '南瓜蔬菜汤', icon: '🥣', time: '40分钟', cost: '18元',
-    difficulty: '⭐⭐⭐', hasIngredients: false, cookTime: '40分钟', deliveryTime: '40分钟',
+    difficulty: '⭐⭐⭐', cookTime: '40分钟', deliveryTime: '40分钟',
     cookCost: 18, deliveryCost: 37, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 2, budgetRank: 2,
     requiredIngredients: ['姜', '葱'],
@@ -901,7 +901,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '番茄蔬菜浓汤', icon: '🥣', time: '40分钟', cost: '18元',
-    difficulty: '⭐⭐⭐', hasIngredients: false, cookTime: '40分钟', deliveryTime: '40分钟',
+    difficulty: '⭐⭐⭐', cookTime: '40分钟', deliveryTime: '40分钟',
     cookCost: 18, deliveryCost: 37, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 2, budgetRank: 2,
     requiredIngredients: ['姜', '葱'],
@@ -909,7 +909,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '玉米浓汤', icon: '🌽', time: '40分钟', cost: '18元',
-    difficulty: '⭐⭐⭐', hasIngredients: false, cookTime: '40分钟', deliveryTime: '40分钟',
+    difficulty: '⭐⭐⭐', cookTime: '40分钟', deliveryTime: '40分钟',
     cookCost: 18, deliveryCost: 37, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 2, budgetRank: 2,
     requiredIngredients: ['姜', '葱'],
@@ -917,7 +917,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '西兰花浓汤', icon: '🥦', time: '40分钟', cost: '18元',
-    difficulty: '⭐⭐⭐', hasIngredients: false, cookTime: '40分钟', deliveryTime: '40分钟',
+    difficulty: '⭐⭐⭐', cookTime: '40分钟', deliveryTime: '40分钟',
     cookCost: 18, deliveryCost: 37, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 2, budgetRank: 2,
     requiredIngredients: ['姜', '葱'],
@@ -925,7 +925,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '蘑菇浓汤', icon: '🍄', time: '40分钟', cost: '18元',
-    difficulty: '⭐⭐⭐', hasIngredients: false, cookTime: '40分钟', deliveryTime: '40分钟',
+    difficulty: '⭐⭐⭐', cookTime: '40分钟', deliveryTime: '40分钟',
     cookCost: 18, deliveryCost: 37, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 2, budgetRank: 2,
     requiredIngredients: ['姜', '葱'],
@@ -933,7 +933,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '牛油果奶昔', icon: '🥑', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -941,7 +941,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '菠菜奶昔', icon: '🥬', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -949,7 +949,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '羽衣甘蓝奶昔', icon: '🥬', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -957,7 +957,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '椰子水奇亚籽', icon: '🥥', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -965,7 +965,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '柠檬黄瓜水', icon: '🥒', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -973,7 +973,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '蜂蜜姜茶', icon: '🍯', time: '10分钟', cost: '8元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 8, deliveryCost: 21, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['蔬菜', '蒜', '油'],
@@ -981,7 +981,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '火龙果酸奶碗', icon: '🐉', time: '5分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '5分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '5分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['火龙果', '酸奶', '燕麦'],
@@ -989,7 +989,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '南瓜小米糊', icon: '🎃', time: '15分钟', cost: '5元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '30分钟',
+    difficulty: '⭐', cookTime: '15分钟', deliveryTime: '30分钟',
     cookCost: 5, deliveryCost: 16, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['南瓜', '小米'],
@@ -997,7 +997,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '紫薯燕麦粥', icon: '🍠', time: '15分钟', cost: '5元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '30分钟',
+    difficulty: '⭐', cookTime: '15分钟', deliveryTime: '30分钟',
     cookCost: 5, deliveryCost: 16, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 0,
     requiredIngredients: ['紫薯', '燕麦'],
@@ -1005,7 +1005,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '芦笋虾仁沙拉', icon: '🥗', time: '10分钟', cost: '20元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 20, deliveryCost: 40, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: true, isVegetarian: false, timeRank: 0, budgetRank: 2,
     requiredIngredients: ['芦笋', '虾仁', '沙拉酱'],
@@ -1013,7 +1013,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '番茄沙拉', icon: '🍅', time: '5分钟', cost: '6元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '5分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '5分钟', deliveryTime: '20分钟',
     cookCost: 6, deliveryCost: 18, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
     requiredIngredients: ['番茄', '沙拉酱'],
@@ -1021,7 +1021,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '藜麦沙拉碗', icon: '🥗', time: '15分钟', cost: '18元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '30分钟',
+    difficulty: '⭐', cookTime: '15分钟', deliveryTime: '30分钟',
     cookCost: 18, deliveryCost: 37, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 1, budgetRank: 1,
     requiredIngredients: ['藜麦', '牛油果', '番茄', '生菜'],
@@ -1029,7 +1029,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '三明治', icon: '🥪', time: '8分钟', cost: '10元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '8分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '8分钟', deliveryTime: '20分钟',
     cookCost: 10, deliveryCost: 24, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: false, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['面包', '火腿', '生菜', '鸡蛋'],
@@ -1037,7 +1037,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '蔬菜鸡胸肉卷', icon: '🌯', time: '15分钟', cost: '15元',
-    difficulty: '⭐⭐', hasIngredients: false, cookTime: '15分钟', deliveryTime: '30分钟',
+    difficulty: '⭐⭐', cookTime: '15分钟', deliveryTime: '30分钟',
     cookCost: 15, deliveryCost: 32, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: false, timeRank: 1, budgetRank: 1,
     requiredIngredients: ['鸡胸肉', '生菜', '番茄', '卷饼'],
@@ -1045,7 +1045,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '牛油果拌饭', icon: '🥑', time: '10分钟', cost: '15元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 15, deliveryCost: 32, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['牛油果', '米饭', '芝麻', '酱油'],
@@ -1053,7 +1053,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '凯撒沙拉', icon: '🥗', time: '10分钟', cost: '18元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '10分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
     cookCost: 18, deliveryCost: 37, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: false, isVegetarian: false, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['生菜', '面包丁', '鸡胸肉', '沙拉酱'],
@@ -1061,7 +1061,7 @@ export const LOCAL_DISHES_2: LocalDish[] = [
   },
   {
     name: '金枪鱼沙拉', icon: '🥗', time: '5分钟', cost: '15元',
-    difficulty: '⭐', hasIngredients: false, cookTime: '5分钟', deliveryTime: '20分钟',
+    difficulty: '⭐', cookTime: '5分钟', deliveryTime: '20分钟',
     cookCost: 15, deliveryCost: 32, category: 2, isSpicy: false, hasCoriander: false,
     isSeafood: true, isVegetarian: false, timeRank: 0, budgetRank: 1,
     requiredIngredients: ['金枪鱼罐头', '生菜', '玉米', '沙拉酱'],

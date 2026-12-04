@@ -4,7 +4,6 @@
  * 原先在 StepThree.ets 与 FridgeEditPage.ets 中逐字节重复了两份（各 37 行），
  * 任一处增删食材都会导致两个页面可选食材不一致，因此抽取为单一数据源。
  */
-import { promptAction } from '@kit.ArkUI';
 
 /** 食材分类 */
 export interface IngredientCategory {
@@ -51,20 +50,3 @@ export const INGREDIENT_CATEGORIES: IngredientCategory[] = [
     items: ['牛奶', '酸奶', '黄油', '芝士', '淡奶油', '炼乳']
   }
 ];
-
-/**
- * 追加用户自定义食材。
- * @returns 是否追加成功（空串或已存在时返回 false）
- */
-export function appendCustomIngredient(selected: string[], raw: string): boolean {
-  const name = raw.trim();
-  if (name.length === 0) {
-    return false;
-  }
-  if (selected.indexOf(name) >= 0) {
-    promptAction.showToast({ message: '「' + name + '」已在列表中', duration: 1500 });
-    return false;
-  }
-  selected.push(name);
-  return true;
-}

@@ -1,4 +1,3 @@
-import router from '@ohos.router';
 import { CATEGORY_NAMES, TIME_LABELS, BUDGET_LABELS, DIET_LABELS } from '../service/DishTypes';
 
 @Entry
@@ -19,12 +18,12 @@ struct StepTwo {
 
   aboutToAppear(): void {
     // 获取参数
-    const params = router.getParams() as Record<string, Object>;
+    const params = this.getUIContext().getRouter().getParams() as Record<string, Object>;
     if (params && params['category'] !== undefined) {
       this.category = params['category'] as number;
     }
 
-    animateTo({ duration: 500, curve: Curve.Smooth }, () => {
+    this.getUIContext().animateTo({ duration: 500, curve: Curve.Smooth }, () => {
       this.showContent = true;
     });
   }
@@ -53,7 +52,7 @@ struct StepTwo {
           .fontColor($r('app.color.app_primary'))
           .width(40)
           .onClick(() => {
-            router.back();
+            this.getUIContext().getRouter().back();
           })
       }
       .width('100%')
@@ -166,13 +165,13 @@ struct StepTwo {
       }
       .width('80%')
       .height(52)
-      .backgroundColor(this.canProceed ? $r('app.color.app_primary') : '#BDBDBD')
+      .backgroundColor(this.canProceed ? $r('app.color.app_primary') : $r('app.color.btn_disabled_bg'))
       .borderRadius(26)
       .margin({ bottom: 56 })
       .opacity(this.showContent ? 1 : 0)
       .enabled(this.canProceed)
       .onClick(() => {
-        router.pushUrl({
+        this.getUIContext().getRouter().pushUrl({
           url: 'pages/StepThree',
           params: {
             category: this.category,
@@ -216,11 +215,11 @@ struct StepTwo {
         .fontWeight(this.isSelected(type, index) ? FontWeight.Medium : FontWeight.Regular)
     }
     .padding({ top: 8, bottom: 8, left: 16, right: 16 })
-    .backgroundColor(this.isSelected(type, index) ? $r('app.color.app_primary') : '#FFFFFF')
+    .backgroundColor(this.isSelected(type, index) ? $r('app.color.app_primary') : $r('app.color.card_bg'))
     .borderRadius(20)
     .border({
       width: 1,
-      color: this.isSelected(type, index) ? $r('app.color.app_primary') : '#E8E8E8'
+      color: this.isSelected(type, index) ? $r('app.color.app_primary') : $r('app.color.border_default')
     })
     .margin({ right: 8 })
     .onClick(() => {

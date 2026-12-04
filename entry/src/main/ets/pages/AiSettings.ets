@@ -13,9 +13,9 @@
  * 唯一代价是需要联网；作为补偿，无 Key / 断网 / 额度用尽时会自动降级到本地引擎，
  * 功能不会中断。
  */
-import router from '@ohos.router';
+import { Logger } from '../service/Logger';
+import { UiAction } from '../service/UiAction';
 import { common } from '@kit.AbilityKit';
-import { promptAction } from '@kit.ArkUI';
 import { CloudAiService, CloudAiConfig, CloudAiTestResult } from '../service/CloudAiService';
 
 /** 百炼控制台 API Key 页面（提示用户去哪里申请） */
@@ -33,7 +33,7 @@ struct AiSettings {
   @State hasKey: boolean = false;
 
   aboutToAppear(): void {
-    const context = getContext(this) as common.Context;
+    const context = this.getUIContext().getHostContext() as common.Context;
     this.loadConfig(context);
   }
 
@@ -49,7 +49,7 @@ struct AiSettings {
       this.aiEnabled = cfg.enabled;
       this.hasKey = cfg.apiKey.trim().length > 0;
     } catch (error) {
-      console.error('加载 AI 配置失败：', JSON.stringify(error));
+      Logger.error('加载 AI 配置失败：' + JSON.stringify(error));
     }
   }
 
@@ -58,7 +58,7 @@ struct AiSettings {
    */
   async doTestConnection(): Promise<void> {
     if (this.apiKeyInput.trim().length === 0) {
-      promptAction.showToast({ message: '请先填写 API Key' });
+      UiAction.toast(this.getUIContext(), { message: '请先填写 API Key' });
       return;
     }
     this.testing = true;
@@ -78,7 +78,7 @@ struct AiSettings {
    */
   async saveConfig(): Promise<void> {
     try {
-      const context = getContext(this) as common.Context;
+      const context = this.getUIContext().getHostContext() as common.Context;
       await CloudAiService.init(context);
       await CloudAiService.saveConfig({
         apiKey: this.apiKeyInput,
@@ -89,10 +89,10 @@ struct AiSettings {
       this.hasKey = this.apiKeyInput.trim().length > 0;
       // 配置变了，允许下次失败时重新提示降级
       CloudAiService.resetDegradeNotice();
-      promptAction.showToast({ message: '已保存，AI 推荐立即生效' });
+      UiAction.toast(this.getUIContext(), { message: '已保存，AI 推荐立即生效' });
     } catch (error) {
-      console.error('保存 AI 配置失败：', JSON.stringify(error));
-      promptAction.showToast({ message: '保存失败，请重试' });
+      Logger.error('保存 AI 配置失败：' + JSON.stringify(error));
+      UiAction.toast(this.getUIContext(), { message: '保存失败，请重试' });
     }
   }
 
@@ -104,7 +104,7 @@ struct AiSettings {
           .fontSize(22)
           .fontColor($r('app.color.text_primary'))
           .onClick(() => {
-            router.back();
+            this.getUIContext().getRouter().back();
           })
 
         Blank()
@@ -174,7 +174,7 @@ struct AiSettings {
               })
           }
           .width('100%')
-          .backgroundColor(Color.White)
+          .backgroundColor($r('app.color.card_bg'))
           .borderRadius(14)
           .padding(16)
           .shadow({ radius: 4, color: 'rgba(0,0,0,0.04)', offsetY: 2 })
@@ -195,7 +195,7 @@ struct AiSettings {
               .height(44)
               .fontSize(14)
               .margin({ top: 10 })
-              .backgroundColor('#F7F7F7')
+              .backgroundColor($r('app.color.surface_subtle'))
               .borderRadius(10)
               .onChange((value: string) => {
                 this.apiKeyInput = value;
@@ -209,7 +209,7 @@ struct AiSettings {
               .lineHeight(17)
           }
           .width('100%')
-          .backgroundColor(Color.White)
+          .backgroundColor($r('app.color.card_bg'))
           .borderRadius(14)
           .padding(16)
           .shadow({ radius: 4, color: 'rgba(0,0,0,0.04)', offsetY: 2 })
@@ -227,7 +227,7 @@ struct AiSettings {
               .height(44)
               .fontSize(14)
               .margin({ top: 10 })
-              .backgroundColor('#F7F7F7')
+              .backgroundColor($r('app.color.surface_subtle'))
               .borderRadius(10)
               .onChange((value: string) => {
                 this.modelInput = value;
@@ -240,7 +240,7 @@ struct AiSettings {
               .lineHeight(17)
           }
           .width('100%')
-          .backgroundColor(Color.White)
+          .backgroundColor($r('app.color.card_bg'))
           .borderRadius(14)
           .padding(16)
           .shadow({ radius: 4, color: 'rgba(0,0,0,0.04)', offsetY: 2 })
@@ -277,7 +277,7 @@ struct AiSettings {
                 .lineHeight(19)
             }
             .width('100%')
-            .backgroundColor(Color.White)
+            .backgroundColor($r('app.color.card_bg'))
             .borderRadius(14)
             .padding(16)
             .shadow({ radius: 4, color: 'rgba(0,0,0,0.04)', offsetY: 2 })
@@ -301,7 +301,7 @@ struct AiSettings {
             .margin({ top: 10 })
           }
           .width('100%')
-          .backgroundColor(Color.White)
+          .backgroundColor($r('app.color.card_bg'))
           .borderRadius(14)
           .padding(16)
           .shadow({ radius: 4, color: 'rgba(0,0,0,0.04)', offsetY: 2 })

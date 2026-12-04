@@ -1,9 +1,3 @@
-import router from '@ohos.router';
-
-interface ProfileData {
-  userName: string;
-  userAccount: string;
-}
 
 @Entry
 @Component
@@ -12,19 +6,15 @@ struct ProfileDetail {
   @State userName: string = '';
   @State userAccount: string = '';
 
-  // 【单机模式】绑定状态已注释，恢复联网功能时取消下方注释
-  // @State douyinBound: boolean = false;
-  // @State meituanBound: boolean = false;
-
   aboutToAppear(): void {
     // 获取路由传入的参数
-    const params = router.getParams() as Record<string, Object>;
+    const params = this.getUIContext().getRouter().getParams() as Record<string, Object>;
     if (params) {
       this.userName = (params['userName'] as string) || '';
       this.userAccount = (params['userAccount'] as string) || '';
     }
 
-    animateTo({ duration: 500, curve: Curve.Smooth }, () => {
+    this.getUIContext().animateTo({ duration: 500, curve: Curve.Smooth }, () => {
       this.showContent = true;
     });
   }
@@ -37,7 +27,7 @@ struct ProfileDetail {
           .fontSize(22)
           .fontColor($r('app.color.text_primary'))
           .onClick(() => {
-            router.back();
+            this.getUIContext().getRouter().back();
           })
 
         Blank()
@@ -87,7 +77,7 @@ struct ProfileDetail {
         // 分割线
         Divider()
           .width('100%')
-          .color('#EEEEEE')
+          .color($r('app.color.divider'))
           .height(1)
 
         Row() {
@@ -108,14 +98,12 @@ struct ProfileDetail {
       }
       .width('100%')
       .padding({ left: 20, right: 20 })
-      .backgroundColor(Color.White)
+      .backgroundColor($r('app.color.card_bg'))
       .borderRadius(14)
       .margin({ left: 20, right: 20, top: 24 })
       .opacity(this.showContent ? 1 : 0)
       .translate({ y: this.showContent ? 0 : 20 })
 
-      // 【单机模式】此处原为第三方账号绑定卡片（抖音/美团），当前版本无此功能，
-      // 相关实现已移除；如后续接入联网绑定，请从备份/版本历史中恢复。
       Blank()
     }
     .width('100%')

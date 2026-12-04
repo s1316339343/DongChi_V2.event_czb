@@ -1,6 +1,7 @@
-import router from '@ohos.router';
-import { promptAction } from '@kit.ArkUI';
-import { fileIo as fs, fileUri, picker } from '@kit.CoreFileKit';
+import { common } from '@kit.AbilityKit';
+import { UiAction } from '../service/UiAction';
+import { Logger } from '../service/Logger';
+import { fileIo as fs, picker } from '@kit.CoreFileKit';
 import pasteboard from '@ohos.pasteboard';
 
 // 食材用量预估
@@ -164,7 +165,7 @@ struct ShoppingList {
   }
 
   aboutToAppear(): void {
-    const params = router.getParams() as Record<string, Object>;
+    const params = this.getUIContext().getRouter().getParams() as Record<string, Object>;
     if (params) {
       if (params['dishes'] !== undefined) {
         try {
@@ -172,10 +173,10 @@ struct ShoppingList {
           if (Array.isArray(parsed)) {
             this.dishes = parsed as DishData[];
           } else {
-            console.error('解析菜品数据失败：非数组');
+            Logger.error('解析菜品数据失败：非数组');
           }
         } catch (_) {
-          console.error('解析菜品数据失败');
+          Logger.error('解析菜品数据失败');
         }
       }
       if (params['hasNoIngredients'] !== undefined) {
@@ -187,7 +188,7 @@ struct ShoppingList {
           const raw = JSON.parse(params['userIngredients'] as string) as string[];
           this.userIngredients = raw;
         } catch (_) {
-          console.error('解析用户食材数据失败');
+          Logger.error('解析用户食材数据失败');
         }
       }
     }
@@ -196,7 +197,7 @@ struct ShoppingList {
     this.mergedList = this.mergeIngredients(this.dishes);
 
     // 入场动画
-    animateTo({ duration: 500, curve: Curve.Smooth }, () => {
+    this.getUIContext().animateTo({ duration: 500, curve: Curve.Smooth }, () => {
       this.showContent = true;
     });
   }
@@ -209,7 +210,7 @@ struct ShoppingList {
           .fontSize(22)
           .fontColor($r('app.color.text_primary'))
           .onClick(() => {
-            router.back();
+            this.getUIContext().getRouter().back();
           })
 
         Blank()
@@ -276,7 +277,7 @@ struct ShoppingList {
                 } else if (this.userIngredients.length > 0) {
                   Text('已排除 ' + this.userIngredients.length + ' 种家中已有食材')
                     .fontSize(13)
-                    .fontColor('#4CAF50')
+                    .fontColor($r('app.color.state_success'))
                     .margin({ top: 2 })
                 } else {
                   Text('以下为需要购买的食材清单')
@@ -290,7 +291,7 @@ struct ShoppingList {
             }
             .width('100%')
             .padding(16)
-            .backgroundColor(Color.White)
+            .backgroundColor($r('app.color.card_bg'))
             .borderRadius(16)
             .shadow({ radius: 6, color: 'rgba(0,0,0,0.06)', offsetY: 3 })
             .margin({ bottom: 16 })
@@ -341,7 +342,7 @@ struct ShoppingList {
               }
               .layoutWeight(1)
               .height(44)
-              .backgroundColor(Color.White)
+              .backgroundColor($r('app.color.card_bg'))
               .borderRadius(22)
               .border({ width: 1.5, color: $r('app.color.app_primary') })
               .margin({ right: 8 })
@@ -443,13 +444,13 @@ struct ShoppingList {
       const data = pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, text);
       const pb = pasteboard.getSystemPasteboard();
       await pb.setData(data);
-      await promptAction.showToast({
+      UiAction.toast(this.getUIContext(), {
         message: '✅ 购物清单已复制到剪贴板',
         duration: 2000,
       });
     } catch (error) {
-      console.error('复制失败', JSON.stringify(error));
-      await promptAction.showToast({
+      Logger.error('复制失败' + JSON.stringify(error));
+      UiAction.toast(this.getUIContext(), {
         message: '❌ 复制失败，请重试',
         duration: 2000,
       });
@@ -461,7 +462,7 @@ struct ShoppingList {
    */
   async saveAsTextFile(): Promise<void> {
     try {
-      const context = getContext(this);
+      const context = this.getUIContext().getHostContext() as common.Context;
       const text = this.generateShoppingListText();
 
       // 生成文件名（含时间戳）
@@ -485,7 +486,7 @@ struct ShoppingList {
           savedToUserVisible = true;
         }
       } catch (pickErr) {
-        console.warn('用户取消选择或保存器不可用，回退到应用目录：' + JSON.stringify(pickErr));
+        Logger.warn('用户取消选择或保存器不可用，回退到应用目录：' + JSON.stringify(pickErr));
       }
 
       // ② 回退：写入应用沙箱，并告知完整路径
@@ -497,21 +498,21 @@ struct ShoppingList {
         } finally {
           fs.closeSync(file);
         }
-        await promptAction.showToast({
+        UiAction.toast(this.getUIContext(), {
           message: `✅ 已保存到应用目录：${filePath}`,
           duration: 3000,
         });
-        console.info('购物清单已保存到：' + filePath);
+        Logger.info('购物清单已保存到：' + filePath);
         return;
       }
 
-      await promptAction.showToast({
+      UiAction.toast(this.getUIContext(), {
         message: `✅ 已保存：${fileName}`,
         duration: 3000,
       });
     } catch (error) {
-      console.error('保存文件失败', JSON.stringify(error));
-      await promptAction.showToast({
+      Logger.error('保存文件失败' + JSON.stringify(error));
+      UiAction.toast(this.getUIContext(), {
         message: '❌ 导出失败，请重试',
         duration: 2000,
       });
@@ -557,7 +558,7 @@ struct ShoppingList {
     }
     .width('100%')
     .padding(14)
-    .backgroundColor(Color.White)
+    .backgroundColor($r('app.color.card_bg'))
     .borderRadius(12)
     .shadow({ radius: 4, color: 'rgba(0,0,0,0.04)', offsetY: 2 })
     .margin({ bottom: 8 })
@@ -607,7 +608,7 @@ struct ShoppingList {
                 .margin({ right: 4 })
               Text(ing)
                 .fontSize(12)
-                .fontColor(this.isUserIngredient(ing) ? '#4CAF50' : $r('app.color.text_secondary'))
+                .fontColor(this.isUserIngredient(ing) ? $r('app.color.state_success') : $r('app.color.text_secondary'))
               Text(this.isUserIngredient(ing) ? ' ✅' : ' 🛒')
                 .fontSize(10)
             }
@@ -628,7 +629,7 @@ struct ShoppingList {
     }
     .width('100%')
     .padding(14)
-    .backgroundColor(Color.White)
+    .backgroundColor($r('app.color.card_bg'))
     .borderRadius(12)
     .shadow({ radius: 4, color: 'rgba(0,0,0,0.04)', offsetY: 2 })
     .margin({ bottom: 8 })

@@ -5,6 +5,7 @@
  */
 
 import textToSpeech from '@hms.ai.textToSpeech';
+import { Logger } from './Logger';
 
 /**
  * TTS 播报状态
@@ -44,17 +45,6 @@ export interface DishOverview {
   reason: string;
   cost: string;
   time: string;
-}
-
-/**
- * 菜品详情（播报用）
- */
-export interface DishDetail extends DishOverview {
-  difficulty: string;
-  cookTime: string;
-  deliveryTime: string;
-  cookCost: number;
-  deliveryCost: number;
 }
 
 /**
@@ -140,7 +130,7 @@ export class TtsService {
         try {
           this.engine.shutdown();
         } catch (err) {
-          console.error('TTS 引擎释放异常：' + JSON.stringify(err));
+          Logger.error('TTS 引擎释放异常：' + JSON.stringify(err));
         }
         this.engine = null;
       }
@@ -163,7 +153,7 @@ export class TtsService {
         textToSpeech.createEngine(engineParams, (err: Error, engine: textToSpeech.TextToSpeechEngine) => {
           if (err) {
             this.state = TtsState.ERROR;
-            console.error('TTS 引擎创建失败：' + JSON.stringify(err));
+            Logger.error('TTS 引擎创建失败：' + JSON.stringify(err));
             reject(err);
           } else {
             this.engine = engine;
@@ -180,14 +170,14 @@ export class TtsService {
                 if (requestId !== this.currentRequestId) {
                   return;
                 }
-                console.info('TTS 开始播报');
+                Logger.info('TTS 开始播报');
                 this.state = TtsState.SPEAKING;
               },
               onComplete: (requestId: string, _response: object): void => {
                 if (requestId !== this.currentRequestId) {
                   return;
                 }
-                console.info('TTS 播报完成');
+                Logger.info('TTS 播报完成');
                 this.state = TtsState.IDLE;
                 this.onFinish?.();
                 // 释放当前 speak() 的 Promise
@@ -197,7 +187,7 @@ export class TtsService {
                 if (requestId !== this.currentRequestId) {
                   return;
                 }
-                console.info('TTS 已停止');
+                Logger.info('TTS 已停止');
                 this.state = TtsState.IDLE;
                 // 停止时也释放 speak() 的 Promise
                 this.resolveCurrentSpeak();
@@ -206,7 +196,7 @@ export class TtsService {
                 if (requestId !== this.currentRequestId) {
                   return;
                 }
-                console.error('TTS 播报错误：code=' + errorCode.toString() + ', msg=' + errorMessage);
+                Logger.error('TTS 播报错误：code=' + errorCode.toString() + ', msg=' + errorMessage);
                 this.state = TtsState.ERROR;
                 this.onError?.(errorCode.toString() + ': ' + errorMessage);
                 this.rejectCurrentSpeak(new Error(errorMessage));
@@ -214,13 +204,13 @@ export class TtsService {
             };
             this.engine?.setListener(listener);
 
-            console.info('TTS 引擎初始化成功');
+            Logger.info('TTS 引擎初始化成功');
             resolve();
           }
         });
       } catch (error) {
         this.state = TtsState.ERROR;
-        console.error('TTS 初始化异常：' + JSON.stringify(error));
+        Logger.error('TTS 初始化异常：' + JSON.stringify(error));
         reject(error);
       }
     });
@@ -241,7 +231,7 @@ export class TtsService {
     return new Promise<void>((resolve, reject) => {
       if (this.engine === null) {
         const errMsg: string = 'TTS 引擎未初始化，请先调用 init()';
-        console.error(errMsg);
+        Logger.error(errMsg);
         reject(new Error(errMsg));
         return;
       }
@@ -269,7 +259,7 @@ export class TtsService {
         this.currentSpeakResolve = null;
         this.currentSpeakReject = null;
         this.state = TtsState.ERROR;
-        console.error('TTS 播报异常：' + JSON.stringify(error));
+        Logger.error('TTS 播报异常：' + JSON.stringify(error));
         reject(error);
       }
     });
@@ -286,7 +276,7 @@ export class TtsService {
       try {
         this.engine?.stop();
       } catch (error) {
-        console.error('TTS 停止异常：' + JSON.stringify(error));
+        Logger.error('TTS 停止异常：' + JSON.stringify(error));
       }
     }
     this.state = TtsState.IDLE;
@@ -300,16 +290,13 @@ export class TtsService {
       try {
         this.engine.shutdown();
       } catch (error) {
-        console.error('TTS 释放异常：' + JSON.stringify(error));
+        Logger.error('TTS 释放异常：' + JSON.stringify(error));
       }
       this.engine = null;
       this.state = TtsState.UNINITIALIZED;
     }
   }
 
-  /**
-   * 获取当前状态
-   */
   /**
    * 获取当前状态
    */
@@ -394,28 +381,6 @@ export class RecommendSpeaker {
   }
 
   /**
-   * 播报单道菜品的详细信息
-   * @param dish 菜品
-   */
-  async speakDishDetail(dish: DishDetail): Promise<void> {
-    const text: string =
-      `${dish.name}，${dish.reason}。` +
-      `自己做花费约${dish.cost}，需要${dish.cookTime}。` +
-      `点外卖约${dish.deliveryCost}元，配送约${dish.deliveryTime}。` +
-      (dish.difficulty.length <= 2 ? `难度${dish.difficulty}。` : '');
-
-    await this.speak(text);
-  }
-
-  /**
-   * 播报决策引导语
-   * @param text 引导文本
-   */
-  async speakGuide(text: string): Promise<void> {
-    await this.speak(text);
-  }
-
-  /**
    * 停止播报
    */
   async stop(): Promise<void> {
@@ -439,14 +404,7 @@ export class RecommendSpeaker {
       }
       await this.tts.speak(text);
     } catch (error) {
-      console.error('语音播报失败：' + JSON.stringify(error));
+      Logger.error('语音播报失败：' + JSON.stringify(error));
     }
-  }
-
-  /**
-   * 是否正在播报
-   */
-  isSpeaking(): boolean {
-    return this.tts.getState() === TtsState.SPEAKING;
   }
 }

@@ -1,3 +1,6 @@
+import { common } from '@kit.AbilityKit';
+import { UiAction } from '../service/UiAction';
+import { Logger } from '../service/Logger';
 /**
  * FridgePage - 我的冰箱（冰箱列表页）
  *
@@ -6,10 +9,8 @@
  *   普通模式 - 从"我的"页面进入，可添加/编辑/删除冰箱
  *   选择模式 - 从 StepThree 进入，选中冰箱后返回 StepThree 并加载食材
  */
-import router from '@ohos.router';
 import { DbService, FridgeInfo } from '../service/DbService';
 import { FridgeState } from '../service/FridgeState';
-import { promptAction } from '@kit.ArkUI';
 
 @Entry
 @Component
@@ -23,7 +24,7 @@ struct FridgePage {
   private savedTipTimer: number = -1;
 
   aboutToAppear(): void {
-    const params = router.getParams() as Record<string, Object>;
+    const params = this.getUIContext().getRouter().getParams() as Record<string, Object>;
     if (params) {
       if (params['mode'] === 'select') {
         FridgeState.triggerMode = true;
@@ -38,7 +39,7 @@ struct FridgePage {
       }
     }
 
-    animateTo({ duration: 500, curve: Curve.Smooth }, () => {
+    this.getUIContext().animateTo({ duration: 500, curve: Curve.Smooth }, () => {
       this.showContent = true;
     });
   }
@@ -63,10 +64,10 @@ struct FridgePage {
   async loadFridges(): Promise<void> {
     this.isLoading = true;
     try {
-      const context = getContext(this);
+      const context = this.getUIContext().getHostContext() as common.Context;
       this.fridges = await DbService.getAllFridges(context);
     } catch (e) {
-      console.error('FridgePage: 加载冰箱列表失败', JSON.stringify(e));
+      Logger.error('FridgePage: 加载冰箱列表失败' + JSON.stringify(e));
       this.fridges = [];
     } finally {
       this.isLoading = false;
@@ -75,7 +76,11 @@ struct FridgePage {
 
   /** 新建冰箱 */
   goToAddFridge(): void {
-    router.pushUrl({ url: 'pages/FridgeEditPage', params: {} });
+    try {
+      this.getUIContext().getRouter().pushUrl({ url: 'pages/FridgeEditPage', params: {} });
+    } catch (error) {
+      Logger.error('FridgePage: 打开新建冰箱页失败 ' + JSON.stringify(error));
+    }
   }
 
   /** 编辑已有冰箱 */
@@ -86,10 +91,14 @@ struct FridgePage {
     } else {
       // 普通模式：跳转编辑
       FridgeState.triggerMode = false;
-      router.pushUrl({
-        url: 'pages/FridgeEditPage',
-        params: { fridgeId: fridge.id, fridgeName: fridge.name }
-      });
+      try {
+        this.getUIContext().getRouter().pushUrl({
+          url: 'pages/FridgeEditPage',
+          params: { fridgeId: fridge.id, fridgeName: fridge.name }
+        });
+      } catch (error) {
+        Logger.error('FridgePage: 打开冰箱编辑页失败 ' + JSON.stringify(error));
+      }
     }
   }
 
@@ -97,58 +106,58 @@ struct FridgePage {
   selectFridge(fridge: FridgeInfo): void {
     FridgeState.selectedFridgeId = fridge.id;
     FridgeState.triggerMode = false;
-    router.back();
+    this.getUIContext().getRouter().back();
   }
 
   /** 删除冰箱 */
   async deleteFridge(fridge: FridgeInfo): Promise<void> {
     try {
-      const data = await promptAction.showDialog({
+      const data = await this.getUIContext().getPromptAction().showDialog({
         title: '删除冰箱',
         message: '确定要删除"' + fridge.name + '"吗？已选食材将丢失。',
         buttons: [
-          { text: '取消', color: '#999999' },
-          { text: '删除', color: '#FF3B30' }
+          { text: '取消', color: $r('app.color.text_light') },
+          { text: '删除', color: $r('app.color.state_danger') }
         ]
       });
       if (data.index === 1) {
-        const context = getContext(this);
+        const context = this.getUIContext().getHostContext() as common.Context;
         await DbService.deleteFridge(context, fridge.id);
         await this.loadFridges();
       }
     } catch (e) {
       // 区分"用户取消"与"DB 删除失败"，避免把真实故障记为取消而掩盖问题
-      console.error('FridgePage: 删除冰箱失败', JSON.stringify(e));
-      promptAction.showToast({ message: '删除失败，请重试', duration: 2000 });
+      Logger.error('FridgePage: 删除冰箱失败' + JSON.stringify(e));
+      UiAction.toast(this.getUIContext(), { message: '删除失败，请重试', duration: 2000 });
     }
   }
 
   /** 确认全部删除 */
   confirmDeleteAll(): void {
-    promptAction.showDialog({
+    this.getUIContext().getPromptAction().showDialog({
       title: '全部删除',
       message: '确定要删除所有冰箱吗？此操作不可恢复。',
       buttons: [
-        { text: '取消', color: '#999999' },
-        { text: '全部删除', color: '#FF3B30' }
+        { text: '取消', color: $r('app.color.text_light') },
+        { text: '全部删除', color: $r('app.color.state_danger') }
       ]
     }).then((data) => {
       if (data.index === 1) {
         this.deleteAllFridges();
       }
     }).catch(() => {
-      console.error('FridgePage: 全部删除对话框取消');
+      Logger.error('FridgePage: 全部删除对话框取消');
     });
   }
 
   /** 执行全部删除 */
   async deleteAllFridges(): Promise<void> {
     try {
-      const context = getContext(this);
+      const context = this.getUIContext().getHostContext() as common.Context;
       await DbService.deleteAllFridges(context);
       await this.loadFridges();
     } catch (e) {
-      console.error('FridgePage: 全部删除失败', JSON.stringify(e));
+      Logger.error('FridgePage: 全部删除失败' + JSON.stringify(e));
     }
   }
 
@@ -175,7 +184,7 @@ struct FridgePage {
             if (FridgeState.triggerMode) {
               FridgeState.triggerMode = false;
             }
-            router.back();
+            this.getUIContext().getRouter().back();
           })
 
         Blank()
@@ -207,7 +216,7 @@ struct FridgePage {
         } else if (this.fridges.length > 0) {
           Text('全部删除')
             .fontSize(13)
-            .fontColor('#FF4444')
+            .fontColor($r('app.color.state_danger'))
             .onClick(() => {
               this.confirmDeleteAll();
             })
@@ -398,10 +407,10 @@ struct FridgePage {
           Column() {
             Text('›')
               .fontSize(22)
-              .fontColor('#CCCCCC')
+              .fontColor($r('app.color.text_disabled'))
             Text('长按删除')
               .fontSize(10)
-              .fontColor('#CCCCCC')
+              .fontColor($r('app.color.text_disabled'))
               .margin({ top: 2 })
           }
         }
@@ -422,7 +431,7 @@ struct FridgePage {
               .fontSize(11)
               .fontColor($r('app.color.text_secondary'))
               .padding({ top: 3, bottom: 3, left: 8, right: 8 })
-              .backgroundColor('#F5F5F5')
+              .backgroundColor($r('app.color.surface_muted'))
               .borderRadius(10)
               .margin({ right: 6, bottom: 6 })
           }, (item: string) => item)
@@ -432,7 +441,7 @@ struct FridgePage {
       }
     }
     .width('100%')
-    .backgroundColor(Color.White)
+    .backgroundColor($r('app.color.card_bg'))
     .borderRadius(14)
     .shadow({ radius: 4, color: 'rgba(0,0,0,0.04)', offsetY: 2 })
     .margin({ top: index > 0 ? 12 : 0 })

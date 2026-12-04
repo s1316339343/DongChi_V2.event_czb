@@ -1,9 +1,10 @@
-import router from '@ohos.router';
+import { common } from '@kit.AbilityKit';
+import { UiAction } from '../service/UiAction';
+import { Logger } from '../service/Logger';
 import { DbService } from '../service/DbService';
 import { FridgeState } from '../service/FridgeState';
 import { IngredientCategory, INGREDIENT_CATEGORIES } from '../service/IngredientCategories';
 import { CATEGORY_NAMES, DIET_LABELS } from '../service/DishTypes';
-import { promptAction } from '@kit.ArkUI';
 
 
 @Entry
@@ -25,7 +26,7 @@ struct StepThree {
   dietLabels: string[] = DIET_LABELS;
 
   aboutToAppear(): void {
-    const params = router.getParams() as Record<string, Object>;
+    const params = this.getUIContext().getRouter().getParams() as Record<string, Object>;
     if (params) {
       if (params['category'] !== undefined) this.category = params['category'] as number;
       if (params['time'] !== undefined) this.time = params['time'] as number;
@@ -33,7 +34,7 @@ struct StepThree {
       if (params['diet'] !== undefined) this.diet = params['diet'] as number[];
     }
 
-    animateTo({ duration: 500, curve: Curve.Smooth }, () => {
+    this.getUIContext().animateTo({ duration: 500, curve: Curve.Smooth }, () => {
       this.showContent = true;
     });
   }
@@ -54,22 +55,28 @@ struct StepThree {
    */
   async loadSelectedFridgeIngredients(fridgeId: number): Promise<void> {
     try {
-      const context = getContext(this);
+      const context = this.getUIContext().getHostContext() as common.Context;
       const fridge = await DbService.getFridgeById(context, fridgeId);
       if (fridge && fridge.ingredients.length > 0) {
         this.selectedIngredients = fridge.ingredients;
         this.hasNoIngredients = false;
-        promptAction.showToast({ message: '已加载「' + fridge.name + '」的食材', duration: 1500 });
+        UiAction.toast(this.getUIContext(), { message: '已加载「' + fridge.name + '」的食材', duration: 1500 });
       }
     } catch (e) {
-      console.error('StepThree: 加载冰箱食材失败', JSON.stringify(e));
+      Logger.error('StepThree: 加载冰箱食材失败' + JSON.stringify(e));
     }
   }
 
   /** 跳转到冰箱选择页 */
   goToSelectFridge(): void {
     FridgeState.triggerMode = true;
-    router.pushUrl({ url: 'pages/FridgePage', params: { mode: 'select' } });
+    try {
+      this.getUIContext().getRouter().pushUrl({ url: 'pages/FridgePage', params: { mode: 'select' } });
+    } catch (error) {
+      // 跳转失败时必须把 triggerMode 复原，否则下次回到本页会误判为"已被选中"
+      FridgeState.triggerMode = false;
+      Logger.error('StepThree: 打开冰箱选择页失败 ' + JSON.stringify(error));
+    }
   }
 
   build() {
@@ -96,7 +103,7 @@ struct StepThree {
           .fontColor($r('app.color.app_primary'))
           .width(40)
           .onClick(() => {
-            router.back();
+            this.getUIContext().getRouter().back();
           })
       }
       .width('100%')
@@ -131,7 +138,7 @@ struct StepThree {
           Text('🈚 你选择了家里没有任何食材')
             .fontSize(13)
             .fontWeight(FontWeight.Medium)
-            .fontColor('#FF6B35')
+            .fontColor($r('app.color.app_primary'))
           Blank()
           Text('取消')
             .fontSize(12)
@@ -197,7 +204,7 @@ struct StepThree {
           .height(40)
           .fontSize(14)
           .placeholderColor($r('app.color.text_light'))
-          .backgroundColor('#FFFFFF')
+          .backgroundColor($r('app.color.card_bg'))
           .borderRadius(20)
           .padding({ left: 16, right: 8 })
           .onChange((value: string) => {
@@ -266,7 +273,7 @@ struct StepThree {
             .margin({ right: 6 })
           Text('我家里什么食材都没有')
             .fontSize(15)
-            .fontColor(this.hasNoIngredients ? Color.White : '#FF6B35')
+            .fontColor(this.hasNoIngredients ? Color.White : $r('app.color.app_primary'))
             .fontWeight(FontWeight.Medium)
         }
         .alignItems(VerticalAlign.Center)
@@ -274,11 +281,11 @@ struct StepThree {
       }
       .width('80%')
       .height(44)
-      .backgroundColor(this.hasNoIngredients ? '#FF6B35' : 'rgba(255,107,53,0.10)')
+      .backgroundColor(this.hasNoIngredients ? $r('app.color.app_primary') : 'rgba(255,107,53,0.10)')
       .borderRadius(22)
       .border({
         width: this.hasNoIngredients ? 0 : 1.5,
-        color: '#FF6B35'
+        color: $r('app.color.app_primary')
       })
 .margin({ bottom: 12 })
       .onClick(() => {
@@ -306,13 +313,13 @@ struct StepThree {
       }
       .width('80%')
       .height(52)
-      .backgroundColor(this.isButtonEnabled() ? $r('app.color.app_primary') : '#F0F0F0')
+      .backgroundColor(this.isButtonEnabled() ? $r('app.color.app_primary') : $r('app.color.surface_muted'))
       .borderRadius(26)
 .margin({ bottom: 56 })
       .enabled(this.isButtonEnabled())
       .opacity(this.showContent ? 1 : 0)
       .onClick(() => {
-        router.pushUrl({
+        this.getUIContext().getRouter().pushUrl({
           url: 'pages/Recommend',
           params: {
             category: this.category,
@@ -489,12 +496,12 @@ struct StepThree {
     }
     .padding({ top: 6, bottom: 6, left: 12, right: 12 })
     .backgroundColor(this.selectedIngredients.indexOf(item) >= 0 ?
-      $r('app.color.app_primary') : '#FFFFFF')
+      $r('app.color.app_primary') : $r('app.color.card_bg'))
     .borderRadius(16)
     .border({
       width: 1,
       color: this.selectedIngredients.indexOf(item) >= 0 ?
-        $r('app.color.app_primary') : '#E8E8E8'
+        $r('app.color.app_primary') : $r('app.color.border_default')
     })
     .margin({ right: 8, bottom: 8 })
     .onClick(() => {

@@ -13,7 +13,15 @@ export interface AiDish {
   time: string;        // 自己做需要的时间描述，如"15分钟"
   cost: string;        // 自己做成本，如"8元"
   difficulty: string;  // 难度，如"⭐"、"⭐⭐"
-  hasIngredients: boolean;
+  /**
+   * 所需食材是否已在家中备齐。
+   *
+   * 【为什么是可选】这是**运行时**按用户冰箱食材算出来的派生值，
+   * 静态菜品库（LocalDishes_*）里不存这一位 —— 早先每道菜都硬编码
+   * `hasIngredients: false`，导致本地推荐路径永远显示"需要购买食材"，
+   * 而 498 条恒为 false 的字面量也纯属冗余。现在只在运行时赋值。
+   */
+  hasIngredients?: boolean;
   cookTime: string;    // 具体做菜时间，如"15分钟"
   deliveryTime: string; // 外卖配送时间，如"25分钟"
   cookCost: number;    // 自己做花费金额

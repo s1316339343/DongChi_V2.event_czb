@@ -1,103 +1,12 @@
-import router from '@ohos.router';
-// import { common } from '@kit.AbilityKit';  // [单机化] 不再需要 openLink 等联网功能
-// import bundleManager from '@ohos.bundle.bundleManager';  // [单机化] 移除第三方应用检测
-import { promptAction } from '@kit.ArkUI';
+import { Logger } from '../service/Logger';
+import { common } from '@kit.AbilityKit';
 import { RecommendService, RecommendStage } from '../service/RecommendService';
 import { CloudAiService } from '../service/CloudAiService';
-import { AiDish } from '../service/DishTypes';
+import { AiDish, CATEGORY_NAMES, TIME_LABELS, BUDGET_LABELS, DIET_LABELS } from '../service/DishTypes';
 import { DbService, DecisionRecord, FavoriteDish } from '../service/DbService';
 import { LOCAL_DISHES } from '../service/LocalDishes';
 import { RecommendSpeaker, DishOverview } from '../service/TtsService';
-
-// 菜品数据结构
-class Dish {
-  name: string = '';
-  icon: string = '';
-  time: string = '';
-  cost: string = '';
-  difficulty: string = '';
-  hasIngredients: boolean = false;
-  cookTime: string = '';
-  deliveryTime: string = '';
-  cookCost: number = 0;
-  deliveryCost: number = 0;
-  reason: string = '';
-  requiredIngredients: string[] = [];
-  /** 预计算的元信息文本（难度/时间/成本）— 避免每次渲染重复拼接 */
-  metaText: string = '';
-
-  constructor(name: string, icon: string, time: string, cost: string,
-    difficulty: string, hasIngredients: boolean, cookTime: string,
-    deliveryTime: string, cookCost: number, deliveryCost: number,
-    reason: string = '', requiredIngredients: string[] = []) {
-    this.name = name;
-    this.icon = icon;
-    this.time = time;
-    this.cost = cost;
-    this.difficulty = difficulty;
-    this.hasIngredients = hasIngredients;
-    this.cookTime = cookTime;
-    this.deliveryTime = deliveryTime;
-    this.cookCost = cookCost;
-    this.deliveryCost = deliveryCost;
-    this.reason = reason;
-    this.requiredIngredients = requiredIngredients;
-    this.metaText = Dish.buildMetaText(difficulty, time, cost);
-  }
-
-  /** 难度/时间/成本元信息；成本缺失（空/短横线/null）时不显示成本段 */
-  static buildMetaText(difficulty: string, time: string, cost: string): string {
-    let s = difficulty + '  ' + time;
-    if (cost !== '' && cost !== '-' && cost.toLowerCase() !== 'null') {
-      s += '  ～' + cost;
-    }
-    return s;
-  }
-
-  // 从 AI 返回数据创建 Dish
-  static fromAiDish(ai: AiDish): Dish {
-    return new Dish(
-      ai.name, ai.icon, ai.time, ai.cost, ai.difficulty,
-      ai.hasIngredients, ai.cookTime, ai.deliveryTime,
-      ai.cookCost, ai.deliveryCost, ai.reason,
-      ai.requiredIngredients || []
-    );
-  }
-}
-
-/** Dish → 可序列化数据（字段名即路由参数名，不可随意改名） */
-function dishToPayload(d: Dish): DishResultData {
-  return {
-    name: d.name,
-    icon: d.icon,
-    time: d.time,
-    cost: d.cost,
-    difficulty: d.difficulty,
-    hasIngredients: d.hasIngredients,
-    cookTime: d.cookTime,
-    deliveryTime: d.deliveryTime,
-    cookCost: d.cookCost,
-    deliveryCost: d.deliveryCost,
-    reason: d.reason,
-    requiredIngredients: d.requiredIngredients,
-  };
-}
-
-// 决策结果菜品数据（用于保存到数据库的 JSON 序列化）
-interface DishResultData {
-  name: string;
-  icon: string;
-  time: string;
-  cost: string;
-  difficulty: string;
-  hasIngredients: boolean;
-  cookTime: string;
-  deliveryTime: string;
-  cookCost: number;
-  deliveryCost: number;
-  reason: string;
-  requiredIngredients: string[];
-}
+import { Dish, DishResultData, dishToPayload } from '../model/DishModel';
 
 
 @Entry
@@ -157,13 +66,14 @@ struct Recommend {
   /** 语音播报世代计数器 — 每次新请求递增，旧异步任务检测到不匹配则放弃播报 */
   private ttsGeneration: number = 0;
 
-  categories: string[] = ['家常清淡', '重口过瘾', '健康轻食', '快餐速食'];
-  timeLabels: string[] = ['10分钟搞定', '30分钟', '1小时以上'];
-  budgetLabels: string[] = ['10元以内', '20元以内', '50元以内', '不设限'];
-  dietLabels: string[] = ['不吃辣', '不吃香菜', '不吃海鲜', '素食'];
+  // 标签文案统一取自 DishTypes 的共享常量，避免与 StepOne/StepTwo 等处出现第二份字面量
+  categories: string[] = CATEGORY_NAMES;
+  timeLabels: string[] = TIME_LABELS;
+  budgetLabels: string[] = BUDGET_LABELS;
+  dietLabels: string[] = DIET_LABELS;
 
   aboutToAppear(): void {
-    const params = router.getParams() as Record<string, Object>;
+    const params = this.getUIContext().getRouter().getParams() as Record<string, Object>;
     if (params) {
       if (params['category'] !== undefined) this.category = params['category'] as number;
       if (params['time'] !== undefined) this.time = params['time'] as number;
@@ -188,10 +98,10 @@ struct Recommend {
    */
   async initDatabase(): Promise<void> {
     try {
-      const context = getContext(this);
+      const context = this.getUIContext().getHostContext() as common.Context;
       await DbService.init(context);
     } catch (error) {
-      console.error('数据库初始化失败：', JSON.stringify(error));
+      Logger.error('数据库初始化失败：' + JSON.stringify(error));
     }
   }
 
@@ -199,7 +109,7 @@ struct Recommend {
    * 自动语音播报推荐结果
    * @param generation 调用时的世代号，用于检测并发失效
    */
-  async autoSpeakRecommendations(generation: number): Promise<void> {
+  async speakRecommendations(generation: number): Promise<void> {
     if (this.dishes.length === 0) {
       return;
     }
@@ -230,7 +140,7 @@ struct Recommend {
         this.categories[this.category] || '家常清淡'
       );
     } catch (_) {
-      console.error('语音播报失败');
+      Logger.error('语音播报失败');
     } finally {
       // 只在仍然是自己世代时才清零，避免覆盖后续世代的 ttsSpeaking
       if (generation === this.ttsGeneration) {
@@ -250,7 +160,7 @@ struct Recommend {
     } else {
       // 未播报则开始 — 手动触发时也递增世代，确保与最新一次播报对应
       this.ttsGeneration++;
-      await this.autoSpeakRecommendations(this.ttsGeneration);
+      await this.speakRecommendations(this.ttsGeneration);
     }
   }
 
@@ -295,7 +205,7 @@ struct Recommend {
 
     try {
       const result = await RecommendService.getRecommendations(
-        getContext(this), this.category, this.time, this.budget, this.diet,
+        this.getUIContext().getHostContext() as common.Context, this.category, this.time, this.budget, this.diet,
         this.ingredients, this.hasNoIngredients, this.priorityActive, this.userNote,
         (stage: RecommendStage, detail: string): void => {
           this.onStageChange(stage, detail);
@@ -318,14 +228,14 @@ struct Recommend {
       this.dishes = result.dishes.map(ai => Dish.fromAiDish(ai));
 
       // 入场动画
-      animateTo({ duration: 600, curve: Curve.Smooth }, () => {
+      this.getUIContext().animateTo({ duration: 600, curve: Curve.Smooth }, () => {
         this.animTrigger = true;
       });
     } catch (error) {
       // 兜底：降级到本地推荐引擎（尊重用户的所有选择条件）
       this.isLocalRecommend = true;
       const errMsg = error instanceof Error ? error.message : JSON.stringify(error);
-      console.error('AI 推荐失败，降级本地推荐', errMsg);
+      Logger.error('AI 推荐失败，降级本地推荐' + errMsg);
       try {
         const result = RecommendService.getLocalRecommendations(
           this.category, this.time, this.budget, this.diet, this.ingredients, this.hasNoIngredients, this.priorityActive
@@ -344,9 +254,13 @@ struct Recommend {
         // 标记为演示兜底数据：不得当作真实决策写入历史，否则会污染仪表盘统计
         this.isHardcodedFallback = true;
       }
-      // 极端情况：AI 与本地推荐均失败，弹窗告知用户
-      this.showLocalFallbackDialog('AI 服务与本地推荐均出现异常，已使用内置基础菜品兜底');
-      animateTo({ duration: 600, curve: Curve.Smooth }, () => {
+      // 仅当「本地推荐也抛异常、被迫使用内置兜底菜」时才提示。
+      // 不能无条件弹：最常见的降级是 AI 挂掉但本地引擎正常返回 498 道菜里的合规推荐，
+      // 此时若弹「已使用内置基础菜品兜底」，与事实不符且会误导用户对结果的信任。
+      if (this.isHardcodedFallback) {
+        this.showLocalFallbackDialog('AI 服务与本地推荐均出现异常，已使用内置基础菜品兜底');
+      }
+      this.getUIContext().animateTo({ duration: 600, curve: Curve.Smooth }, () => {
         this.animTrigger = true;
       });
     } finally {
@@ -355,8 +269,9 @@ struct Recommend {
       this.saveCurrentDecision();
       // 加载各菜品的收藏状态
       this.loadFavoriteStatus();
-      // 语音播报推荐结果
-      this.autoSpeakRecommendations(this.ttsGeneration);
+      // 语音播报已改为**用户手动触发**（点喇叭按钮）。
+      // 原因：在 finally 里自动播报意味着每次结果返回都会外放声音，
+      // 包括降级与兜底路径 —— 在办公/地铁等场景属于强打扰，且用户无法预先关闭。
       // 刷新条件摘要（食材数量等可能已变化）
       this.conditionSummary = this.buildConditionSummary();
     }
@@ -441,7 +356,7 @@ struct Recommend {
       return;
     }
     try {
-      const context = getContext(this);
+      const context = this.getUIContext().getHostContext() as common.Context;
       // 构建 results JSON
       const resultsData: DishResultData[] = this.dishes.map(d => dishToPayload(d));
       const record: DecisionRecord = {
@@ -463,7 +378,7 @@ struct Recommend {
       // 新增决策后立即使偏好画像缓存失效，否则口味统计长期滞后
       RecommendService.markProfileDirty();
     } catch (error) {
-      console.error('保存决策记录失败：', JSON.stringify(error));
+      Logger.error('保存决策记录失败：' + JSON.stringify(error));
     }
   }
 
@@ -472,7 +387,7 @@ struct Recommend {
    */
   async loadFavoriteStatus(): Promise<void> {
     try {
-      const context = getContext(this);
+      const context = this.getUIContext().getHostContext() as common.Context;
       const map: Record<string, boolean> = {};
       for (const dish of this.dishes) {
         const isFav = await DbService.isFavorited(context, dish.name);
@@ -480,7 +395,7 @@ struct Recommend {
       }
       this.favoritedMap = map;
     } catch (error) {
-      console.error('加载收藏状态失败：', JSON.stringify(error));
+      Logger.error('加载收藏状态失败：' + JSON.stringify(error));
     }
   }
 
@@ -489,7 +404,7 @@ struct Recommend {
    */
   async toggleFavorite(dish: Dish): Promise<void> {
     try {
-      const context = getContext(this);
+      const context = this.getUIContext().getHostContext() as common.Context;
       const isFav = this.favoritedMap[dish.name] || false;
       if (isFav) {
         await DbService.removeFavorite(context, dish.name);
@@ -518,7 +433,7 @@ struct Recommend {
       // P1：收藏状态变化，失效偏好画像缓存，下次推荐立即反映本次变更
       RecommendService.markProfileDirty();
     } catch (error) {
-      console.error('切换收藏状态失败：', JSON.stringify(error));
+      Logger.error('切换收藏状态失败：' + JSON.stringify(error));
     }
   }
 
@@ -528,19 +443,19 @@ struct Recommend {
    */
   async showLocalFallbackDialog(reason: string): Promise<void> {
     try {
-      await promptAction.showDialog({
+      await this.getUIContext().getPromptAction().showDialog({
         title: '已切换本地推荐模式',
         message: 'AI 推荐未能成功：' + reason +
           '\n\n已自动切换至本地推荐模式，从内置菜品库中为你匹配推荐，请放心使用。',
         buttons: [
           {
             text: '知道了',
-            color: '#FF6B35'
+            color: $r('app.color.app_primary')
           }
         ]
       });
     } catch (error) {
-      console.error('本地模式提示弹窗失败：', JSON.stringify(error));
+      Logger.error('本地模式提示弹窗失败：' + JSON.stringify(error));
     }
   }
 
@@ -636,7 +551,7 @@ struct Recommend {
               .height(42)
               .fontSize(13)
               .margin({ top: 8 })
-              .backgroundColor('#F7F7F7')
+              .backgroundColor($r('app.color.surface_subtle'))
               .borderRadius(10)
               .maxLength(60)
               .onChange((value: string) => {
@@ -671,7 +586,7 @@ struct Recommend {
         }
         .width('100%')
         .padding({ left: 16, right: 16, top: 10, bottom: 10 })
-        .backgroundColor(Color.White)
+        .backgroundColor($r('app.color.card_bg'))
         .borderRadius(12)
         .margin({ left: 20, right: 20, bottom: 12 })
       }
@@ -809,7 +724,7 @@ struct Recommend {
           }
           .width('100%')
           .padding({ left: 16, right: 16, top: 14, bottom: 14 })
-          .backgroundColor(Color.White)
+          .backgroundColor($r('app.color.card_bg'))
           .borderRadius(14)
 
           // 当前阶段的一句话说明
@@ -851,7 +766,7 @@ struct Recommend {
             .width('100%')
             .padding(12)
             .margin({ top: 10 })
-            .backgroundColor('#F6F7F9')
+            .backgroundColor($r('app.color.surface_alt'))
             .borderRadius(12)
           }
         }
@@ -888,7 +803,7 @@ struct Recommend {
         }
         .width('50%')
         .height(44)
-        .backgroundColor(Color.White)
+        .backgroundColor($r('app.color.card_bg'))
         .borderRadius(22)
         .border({ width: 1.5, color: $r('app.color.app_primary') })
         .margin({ bottom: 16 })
@@ -906,7 +821,7 @@ struct Recommend {
         .backgroundColor(Color.Transparent)
         .margin({ bottom: 8 })
         .onClick(() => {
-          router.back();
+          this.getUIContext().getRouter().back();
         })
         .enabled(!this.isLoading)
 
@@ -918,8 +833,8 @@ struct Recommend {
         .backgroundColor(Color.Transparent)
         .margin({ bottom: 56 })
         .onClick(() => {
-          router.clear();
-          router.pushUrl({ url: 'pages/Index' });
+          this.getUIContext().getRouter().clear();
+          this.getUIContext().getRouter().pushUrl({ url: 'pages/Index' });
         })
         .enabled(!this.isLoading)
       }
@@ -993,7 +908,7 @@ struct Recommend {
           if (dish.reason.length > 0) {
             Text('💡 ' + dish.reason)
               .fontSize(12)
-              .fontColor('#FF8C00')
+              .fontColor($r('app.color.state_warning'))
               .margin({ top: 2 })
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -1028,7 +943,7 @@ struct Recommend {
       } else if (dish.hasIngredients) {
         Text('✅ 家中常备食材，可以直接做')
           .fontSize(12)
-          .fontColor('#4CAF50')
+          .fontColor($r('app.color.state_success'))
           .margin({ bottom: 4 })
       } else {
         Text('🛒 需要购买食材')
@@ -1054,7 +969,7 @@ struct Recommend {
           Text(this.formatCookCost(dish.cookCost))
             .fontSize(16)
             .fontWeight(FontWeight.Bold)
-            .fontColor('#4CAF50')
+            .fontColor($r('app.color.state_success'))
             .margin({ top: 2 })
 
           Button() {
@@ -1064,7 +979,7 @@ struct Recommend {
           }
           .width(80)
           .height(28)
-          .backgroundColor('#4CAF50')
+          .backgroundColor($r('app.color.state_success'))
           .borderRadius(14)
           .margin({ top: 8 })
           .onClick(async () => {
@@ -1147,7 +1062,7 @@ struct Recommend {
       }
     }
     .width('100%')
-    .backgroundColor(Color.White)
+    .backgroundColor($r('app.color.card_bg'))
     .borderRadius(16)
     .padding(16)
     .shadow({ radius: 6, color: 'rgba(0,0,0,0.06)', offsetY: 3 })
@@ -1177,35 +1092,39 @@ struct Recommend {
 
   // 导航到菜品详情页
   openTutorial(dish: Dish): void {
-    router.pushUrl({
-      url: 'pages/DishDetail',
-      params: {
-        name: dish.name,
-        icon: dish.icon,
-        reason: dish.reason,
-        difficulty: dish.difficulty,
-        time: dish.time,
-        cost: dish.cost,
-        requiredIngredients: JSON.stringify(dish.requiredIngredients),
-      }
-    });
+    try {
+      this.getUIContext().getRouter().pushUrl({
+        url: 'pages/DishDetail',
+        params: {
+          name: dish.name,
+          icon: dish.icon,
+          reason: dish.reason,
+          difficulty: dish.difficulty,
+          time: dish.time,
+          cost: dish.cost,
+          requiredIngredients: JSON.stringify(dish.requiredIngredients),
+        }
+      });
+    } catch (error) {
+      Logger.error('Recommend: 打开菜品详情失败 ' + JSON.stringify(error));
+    }
   }
 
   // [单机化] "点外卖" — 联网功能暂未开放
   async openDelivery(dish: Dish): Promise<void> {
     try {
-      await promptAction.showDialog({
+      await this.getUIContext().getPromptAction().showDialog({
         title: '联网功能暂未开发',
         message: '联网功能暂未开发，敬请期待',
         buttons: [
           {
             text: '好的',
-            color: '#4CAF50'
+            color: $r('app.color.state_success')
           }
         ]
       });
     } catch (_) {
-      console.error('对话框取消或出错');
+      Logger.error('对话框取消或出错');
     }
   }
 
@@ -1214,29 +1133,17 @@ struct Recommend {
    */
   navigateToShoppingListForDish(dish: Dish): void {
     const navItem: DishResultData = dishToPayload(dish);
-    router.pushUrl({
-      url: 'pages/ShoppingList',
-      params: {
-        dishes: JSON.stringify([navItem]),
-        hasNoIngredients: this.hasNoIngredients,
-        userIngredients: JSON.stringify(this.ingredients),
-      }
-    });
-  }
-
-  /**
-   * 导航到购物清单页面（全部菜品）
-   */
-  navigateToShoppingList(): void {
-    // 将当前推荐菜品数据序列化后传递
-    const dishesData: DishResultData[] = this.dishes.map(d => dishToPayload(d));
-    router.pushUrl({
-      url: 'pages/ShoppingList',
-      params: {
-        dishes: JSON.stringify(dishesData),
-        hasNoIngredients: this.hasNoIngredients,
-        userIngredients: JSON.stringify(this.ingredients),
-      }
-    });
+    try {
+      this.getUIContext().getRouter().pushUrl({
+        url: 'pages/ShoppingList',
+        params: {
+          dishes: JSON.stringify([navItem]),
+          hasNoIngredients: this.hasNoIngredients,
+          userIngredients: JSON.stringify(this.ingredients),
+        }
+      });
+    } catch (error) {
+      Logger.error('Recommend: 打开购物清单失败 ' + JSON.stringify(error));
+    }
   }
 }

@@ -2,6 +2,7 @@
 // 本文件只负责"编排"与"本地确定性检索"；所有云端调用细节（提示词、流式、校验闸门）
 // 都在 CloudAiService 里，两者通过 CandidateDish / RerankItem 这类显式结构通信。
 import { common } from '@kit.AbilityKit';
+import { Logger } from './Logger';
 import { AiDish, LocalDish, RecommendConditions, RecommendResult, ScoredDish, CATEGORY_NAMES, TIME_LABELS, BUDGET_LABELS, DIET_LABELS } from './DishTypes';
 import { LOCAL_DISHES } from './LocalDishes';
 import { CloudAiService, CandidateDish, RerankItem, RerankResult } from './CloudAiService';
@@ -132,7 +133,7 @@ export class RecommendService {
     } catch (error) {
       // 只返回空画像，不写入缓存：否则一次瞬时 DB 异常会把"无个性化"永久缓存下来，
       // 直到用户去收藏/决策页面触发 markProfileDirty 才能恢复
-      console.error('加载偏好画像失败，本次使用空画像', JSON.stringify(error));
+      Logger.error('加载偏好画像失败，本次使用空画像' + JSON.stringify(error));
       return emptyProfile;
     }
     RecommendService.profileDirty = false;
@@ -233,7 +234,7 @@ export class RecommendService {
     } catch (error) {
       // ===== 第三段：降级（断网 / 额度用尽 / 输出不合规） =====
       const errMsg = error instanceof Error ? error.message : JSON.stringify(error);
-      console.error('云端 AI 重排失败，降级本地排序', errMsg);
+      Logger.error('云端 AI 重排失败，降级本地排序' + errMsg);
       const local = RecommendService.pickAndExplain(retrieved, conditions, priority, profile);
       if (onStage !== null) {
         onStage(RecommendStage.FALLBACK, errMsg);
@@ -525,6 +526,14 @@ export class RecommendService {
     const result = selected.slice(0, 3).map(d => RecommendService.cloneLocalDish(d));
 
     result.forEach((dish, index) => {
+      // 【P0 修复】食材齐备标志必须在这里统一算出来。
+      // 此前只在 hasNoIngredients 分支里赋值（false），其余分支不赋值，
+      // 而静态菜品库又把它硬编码成 false，导致本地推荐路径**永远**显示
+      // "需要购买食材"，即使冰箱里食材齐全 —— 这直接打掉了"用冰箱剩料做菜"的主卖点。
+      // 现在与云端路径 mergeRerankWithLocal 复用同一条判定规则。
+      dish.hasIngredients = !hasNoIngredients &&
+        RecommendService.hasRequiredIngredients(dish.requiredIngredients, ingredients);
+
       if (hasNoIngredients) {
         const noIngredientReasons = [
           '家里暂时没食材也没关系！这道菜只需基础调料就能做，快去采购吧',
@@ -532,7 +541,6 @@ export class RecommendService {
           '这道菜对食材要求低，简单买几样就能做出美味一餐'
         ];
         dish.reason = noIngredientReasons[index % noIngredientReasons.length];
-        dish.hasIngredients = false;
       } else if (ingredients.length > 0) {
         const matchRate = RecommendService.ingredientMatchRate(dish.requiredIngredients, ingredients);
         const missing = dish.requiredIngredients.filter(r => ingredients.indexOf(r) < 0);
@@ -604,7 +612,9 @@ export class RecommendService {
       time: dish.time,
       cost: dish.cost,
       difficulty: dish.difficulty,
-      hasIngredients: dish.hasIngredients,
+      // 静态菜品库不再存储该字段（由 pickAndExplain / mergeRerankWithLocal 运行时赋值），
+      // 克隆时先给安全默认值，避免 undefined 泄漏到 UI 的 if (dish.hasIngredients) 判断。
+      hasIngredients: dish.hasIngredients === undefined ? false : dish.hasIngredients,
       cookTime: dish.cookTime,
       deliveryTime: dish.deliveryTime,
       cookCost: dish.cookCost,
@@ -668,44 +678,6 @@ export class RecommendService {
    * 本地推荐（降级路径）：复用同一套结构化检索与挑选逻辑，
    * 仅使用本地模板理由，不依赖云端。
    */
-  /**
-   * 检索结果的**可测试入口**。
-   *
-   * 本地检索是"硬约束收敛"的唯一执行者，它决定了模型能看到什么，
-   * 因此必须能被单元测试直接验证（忌口零泄漏、预算不越界、候选数量受控）。
-   * 生产代码请通过 getRecommendations / getLocalRecommendations 间接调用。
-   */
-  static retrieveCandidatesForTest(
-    category: number,
-    time: number,
-    budget: number,
-    diet: number[],
-    ingredients: string[],
-    hasNoIngredients: boolean,
-    priority: string
-  ): ScoredDish[] {
-    const conditions = RecommendService.buildConditions(
-      category, time, budget, diet, ingredients, hasNoIngredients);
-    return RecommendService.retrieveCandidates(conditions, priority, null);
-  }
-
-  /**
-   * 送给云端重排的候选转换（可测试入口，用于验证候选数量与结构）
-   */
-  static toCandidateListForTest(
-    category: number,
-    time: number,
-    budget: number,
-    diet: number[],
-    ingredients: string[],
-    hasNoIngredients: boolean
-  ): CandidateDish[] {
-    const conditions = RecommendService.buildConditions(
-      category, time, budget, diet, ingredients, hasNoIngredients);
-    const scored = RecommendService.retrieveCandidates(conditions, 'balanced', null);
-    return RecommendService.toCandidateList(scored, conditions);
-  }
-
   public static getLocalRecommendations(
     category: number,
     time: number,

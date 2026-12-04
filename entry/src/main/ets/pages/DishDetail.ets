@@ -1,16 +1,5 @@
-import router from '@ohos.router';
 import { DISH_DETAIL_DATA } from '../service/DishDetailData';
-import { DishDetailInfo, NutritionInfo } from '../service/DishTypes';
-
-interface DetailParams {
-  name: string;
-  icon: string;
-  requiredIngredients: string[];
-  reason: string;
-  difficulty: string;
-  time: string;
-  cost: string;
-}
+import { DishDetailInfo } from '../service/DishTypes';
 
 @Entry
 @Component
@@ -26,7 +15,7 @@ struct DishDetail {
   @State stepsExpanded: boolean = false;
 
   aboutToAppear(): void {
-    const params = router.getParams() as Record<string, Object>;
+    const params = this.getUIContext().getRouter().getParams() as Record<string, Object>;
     if (params) {
       this.dishName = params['name'] as string || '';
       this.dishIcon = params['icon'] as string || '🍽️';
@@ -67,7 +56,7 @@ struct DishDetail {
           .fontSize(16)
           .fontColor($r('app.color.app_primary'))
           .onClick(() => {
-            router.back();
+            this.getUIContext().getRouter().back();
           })
       }
       .width('100%')
@@ -90,7 +79,7 @@ struct DishDetail {
               if (this.dishReason.length > 0) {
                 Text('💡 ' + this.dishReason)
                   .fontSize(13)
-                  .fontColor('#FF8C00')
+                  .fontColor($r('app.color.state_warning'))
                   .margin({ top: 4 })
                   .maxLines(2)
                   .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -106,7 +95,7 @@ struct DishDetail {
           }
           .width('100%')
           .padding(16)
-          .backgroundColor(Color.White)
+          .backgroundColor($r('app.color.card_bg'))
           .borderRadius(16)
           .margin({ bottom: 16 })
 
@@ -130,7 +119,7 @@ struct DishDetail {
                     .fontSize(14)
                     .fontColor($r('app.color.text_primary'))
                     .padding({ top: 6, bottom: 6, left: 14, right: 14 })
-                    .backgroundColor('#F5F5F5')
+                    .backgroundColor($r('app.color.surface_muted'))
                     .borderRadius(16)
                     .margin({ right: 8, bottom: 8 })
                 })
@@ -139,7 +128,7 @@ struct DishDetail {
             }
             .width('100%')
             .padding(16)
-            .backgroundColor(Color.White)
+            .backgroundColor($r('app.color.card_bg'))
             .borderRadius(16)
             .margin({ bottom: 16 })
           }
@@ -197,7 +186,7 @@ struct DishDetail {
             }
             .width('100%')
             .padding(16)
-            .backgroundColor(Color.White)
+            .backgroundColor($r('app.color.card_bg'))
             .borderRadius(16)
             .margin({ bottom: 16 })
           } else {
@@ -216,7 +205,7 @@ struct DishDetail {
             }
             .width('100%')
             .padding(16)
-            .backgroundColor(Color.White)
+            .backgroundColor($r('app.color.card_bg'))
             .borderRadius(16)
             .margin({ bottom: 16 })
           }
@@ -238,9 +227,9 @@ struct DishDetail {
               // 营养卡片网格
               Row() {
                 // 热量
-                this.nutritionCard('🔥', '热量', this.detail.nutrition.calories, '#FF6B35')
+                this.nutritionCard('🔥', '热量', this.detail.nutrition.calories, $r('app.color.app_primary'))
                 // 蛋白质
-                this.nutritionCard('🥩', '蛋白质', this.detail.nutrition.protein, '#4CAF50')
+                this.nutritionCard('🥩', '蛋白质', this.detail.nutrition.protein, $r('app.color.state_success'))
               }
               .width('100%')
               .margin({ bottom: 8 })
@@ -255,7 +244,7 @@ struct DishDetail {
             }
             .width('100%')
             .padding(16)
-            .backgroundColor(Color.White)
+            .backgroundColor($r('app.color.card_bg'))
             .borderRadius(16)
             .margin({ bottom: 16 })
           } else {
@@ -274,7 +263,7 @@ struct DishDetail {
             }
             .width('100%')
             .padding(16)
-            .backgroundColor(Color.White)
+            .backgroundColor($r('app.color.card_bg'))
             .borderRadius(16)
             .margin({ bottom: 16 })
           }
@@ -293,7 +282,7 @@ struct DishDetail {
   }
 
   @Builder
-  nutritionCard(icon: string, label: string, value: string, color: string) {
+  nutritionCard(icon: string, label: string, value: string, color: ResourceColor) {
     Column() {
       Text(icon)
         .fontSize(28)
@@ -311,7 +300,7 @@ struct DishDetail {
     }
     .layoutWeight(1)
     .padding(12)
-    .backgroundColor('#FAFAFA')
+    .backgroundColor($r('app.color.surface_soft'))
     .borderRadius(12)
     .margin({ left: 4, right: 4 })
     .alignItems(HorizontalAlign.Center)

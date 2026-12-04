@@ -1,4 +1,3 @@
-import router from '@ohos.router';
 
 @Entry
 @Component
@@ -7,7 +6,7 @@ struct StepOne {
   @State showContent: boolean = false;
 
   aboutToAppear(): void {
-    animateTo({ duration: 500, curve: Curve.Smooth }, () => {
+    this.getUIContext().animateTo({ duration: 500, curve: Curve.Smooth }, () => {
       this.showContent = true;
     });
   }
@@ -85,7 +84,7 @@ struct StepOne {
       .opacity(this.showContent ? 1 : 0)
       .onClick(() => {
         const randomCategory = Math.floor(Math.random() * 4);
-        router.pushUrl({
+        this.getUIContext().getRouter().pushUrl({
           url: 'pages/Recommend',
           params: {
             category: randomCategory,
@@ -107,13 +106,13 @@ struct StepOne {
       }
       .width('80%')
       .height(52)
-      .backgroundColor(this.selectedCategory >= 0 ? $r('app.color.app_primary') : '#F0F0F0')
+      .backgroundColor(this.selectedCategory >= 0 ? $r('app.color.app_primary') : $r('app.color.surface_muted'))
       .borderRadius(26)
       .margin({ bottom: 56 })
       .enabled(this.selectedCategory >= 0)
       .opacity(this.showContent ? 1 : 0)
       .onClick(() => {
-        router.pushUrl({
+        this.getUIContext().getRouter().pushUrl({
           url: 'pages/StepTwo',
           params: { category: this.selectedCategory }
         });
@@ -184,7 +183,7 @@ struct StepOne {
       .padding(16)
       .width('100%')
       .backgroundColor(this.selectedCategory === index ?
-        Color.White : (index % 2 === 0 ? '#FFFAF7' : '#FFFFFF'))
+        Color.White : (index % 2 === 0 ? $r('app.color.surface_stripe') : $r('app.color.card_bg')))
       .borderRadius(16)
       .shadow({
         radius: this.selectedCategory === index ? 8 : 4,
@@ -194,7 +193,7 @@ struct StepOne {
       .margin({ bottom: 12 })
       .border({
         width: this.selectedCategory === index ? 2 : 1,
-        color: this.selectedCategory === index ? $r('app.color.app_primary') : '#F0F0F0'
+        color: this.selectedCategory === index ? $r('app.color.app_primary') : $r('app.color.surface_muted')
       })
       .onClick(() => {
         this.selectedCategory = index;

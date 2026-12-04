@@ -1,5 +1,3 @@
-import router from '@ohos.router';
-import promptAction from '@ohos.promptAction';
 
 // 默认账号（自动登录用）
 const DEFAULT_ACCOUNT: string = 'admin';
@@ -14,7 +12,7 @@ struct Profile {
   @State userAccount: string = DEFAULT_ACCOUNT;
 
   aboutToAppear(): void {
-    animateTo({ duration: 500, curve: Curve.Smooth }, () => {
+    this.getUIContext().animateTo({ duration: 500, curve: Curve.Smooth }, () => {
       this.showContent = true;
     });
   }
@@ -29,7 +27,7 @@ struct Profile {
             .fontSize(22)
             .fontColor($r('app.color.text_primary'))
             .onClick(() => {
-              router.back();
+              this.getUIContext().getRouter().back();
             })
 
           Blank()
@@ -70,7 +68,7 @@ struct Profile {
         .margin({ top: 40, bottom: 40 })
         .opacity(this.showContent ? 1 : 0)
         .onClick(() => {
-          router.pushUrl({
+          this.getUIContext().getRouter().pushUrl({
             url: 'pages/ProfileDetail',
             params: {
               userName: this.userName,
@@ -82,43 +80,43 @@ struct Profile {
         // 功能列表
         Column() {
           this.menuItem('📋', '我的决策记录', '查看历史决策', () => {
-            router.pushUrl({
+            this.getUIContext().getRouter().pushUrl({
               url: 'pages/DecisionRecords',
               params: {}
             });
           })
           this.menuItem('❤️', '我的收藏', '收藏的菜品和推荐', () => {
-            router.pushUrl({
+            this.getUIContext().getRouter().pushUrl({
               url: 'pages/Favorites',
               params: {}
             });
           })
           this.menuItem('🧊', '我的冰箱', '维护常备食材，推荐自动匹配', () => {
-            router.pushUrl({
+            this.getUIContext().getRouter().pushUrl({
               url: 'pages/FridgePage',
               params: {}
             });
           })
           this.menuItem('📊', '我的饮食统计仪表盘', '决策数据可视化分析', () => {
-            router.pushUrl({
+            this.getUIContext().getRouter().pushUrl({
               url: 'pages/DietDashboard',
               params: {}
             });
           })
           this.menuItem('🤖', 'AI 能力设置', '配置云端大模型（阿里云百炼），可随时关闭', () => {
-            router.pushUrl({
+            this.getUIContext().getRouter().pushUrl({
               url: 'pages/AiSettings',
               params: {}
             });
           })
           this.menuItem('💬', '意见反馈', '告诉我们你的想法', () => {
-            promptAction.showDialog({
+            this.getUIContext().getPromptAction().showDialog({
               message: '目前处于开发阶段，仅为本地使用，意见反馈渠道，WX：Song1316339343；邮箱：1316339343@qq.com',
               buttons: [{ text: '确定', color: $r('app.color.app_primary') }]
             });
           })
           this.menuItem('📖', '关于懂吃', 'v2.0.0', () => {
-            promptAction.showDialog({
+            this.getUIContext().getPromptAction().showDialog({
               message: '懂吃 v2.0.0\n检索增强的饮食决策系统：本地确定性检索负责硬约束，云端大模型只做候选内排序与理由生成；' +
                 '未配置 Key 或断网时自动降级本地引擎，功能不中断。',
               buttons: [{ text: '确定', color: $r('app.color.app_primary') }]
@@ -165,7 +163,7 @@ struct Profile {
 
       Text('›')
         .fontSize(22)
-        .fontColor('#CCCCCC')
+        .fontColor($r('app.color.text_disabled'))
     }
     .width('100%')
     .padding({ top: 16, bottom: 16 })

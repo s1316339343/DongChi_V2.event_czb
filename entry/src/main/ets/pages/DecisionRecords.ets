@@ -4,10 +4,9 @@
  * 使用 relationalStore 本地数据库查询历史决策记录
  * 纯本地，无任何联网功能
  */
-import router from '@ohos.router';
+import { Logger } from '../service/Logger';
 import { common } from '@kit.AbilityKit';
 import { DbService, DecisionRecord } from '../service/DbService';
-import { promptAction } from '@kit.ArkUI';
 import { RecommendService } from '../service/RecommendService';
 
 interface DisplayDish {
@@ -36,7 +35,7 @@ struct DecisionRecords {
 
   aboutToAppear(): void {
     // 仅做进入动画，数据加载延迟到 onPageShow 统一处理
-    animateTo({ duration: 500, curve: Curve.Smooth }, () => {
+    this.getUIContext().animateTo({ duration: 500, curve: Curve.Smooth }, () => {
       this.showContent = true;
     });
   }
@@ -45,7 +44,7 @@ struct DecisionRecords {
    * 每次页面显示时刷新数据（包括首次打开和从其他页面返回时）
    */
   onPageShow(): void {
-    const context = getContext(this);
+    const context = this.getUIContext().getHostContext() as common.Context;
     this.loadRecords(context);
   }
 
@@ -66,7 +65,7 @@ struct DecisionRecords {
       }
       this.parsedDishMap = cache;
     } catch (error) {
-      console.error('加载决策记录失败：', JSON.stringify(error));
+      Logger.error('加载决策记录失败：' + JSON.stringify(error));
       this.records = [];
       this.parsedDishMap = new Map();
     } finally {
@@ -126,7 +125,7 @@ struct DecisionRecords {
     if (record.id === undefined) {
       return;
     }
-    const context = getContext(this);
+    const context = this.getUIContext().getHostContext() as common.Context;
     try {
       await DbService.deleteDecision(context, record.id);
       // 删除决策会连带删除其关联收藏（见 DbService.deleteDecision），
@@ -135,7 +134,7 @@ struct DecisionRecords {
       // 刷新列表
       await this.loadRecords(context);
     } catch (error) {
-      console.error('删除决策记录失败：', JSON.stringify(error));
+      Logger.error('删除决策记录失败：' + JSON.stringify(error));
     }
   }
 
@@ -143,17 +142,17 @@ struct DecisionRecords {
    * 确认删除全部记录
    */
   confirmDeleteAll(): void {
-    promptAction.showDialog({
+    this.getUIContext().getPromptAction().showDialog({
       title: '删除全部记录',
       message: '确定要删除所有决策记录吗？\n\n注意：从推荐页收藏的菜品会一并删除，此操作不可恢复。',
       buttons: [
         {
           text: '取消',
-          color: '#999999',
+          color: $r('app.color.text_light'),
         },
         {
           text: '全部删除',
-          color: '#FF4444',
+          color: $r('app.color.state_danger'),
         },
       ],
     }).then((result) => {
@@ -167,13 +166,13 @@ struct DecisionRecords {
    * 删除全部决策记录
    */
   async deleteAllRecords(): Promise<void> {
-    const context = getContext(this);
+    const context = this.getUIContext().getHostContext() as common.Context;
     try {
       await DbService.deleteAllDecisions(context);
       RecommendService.markProfileDirty();
       await this.loadRecords(context);
     } catch (error) {
-      console.error('删除全部决策记录失败：', JSON.stringify(error));
+      Logger.error('删除全部决策记录失败：' + JSON.stringify(error));
     }
   }
 
@@ -199,17 +198,17 @@ struct DecisionRecords {
    * 确认删除弹窗
    */
   confirmDelete(record: DecisionRecord): void {
-    promptAction.showDialog({
+    this.getUIContext().getPromptAction().showDialog({
       title: '删除记录',
       message: '确定要删除这条决策记录吗？关联的收藏也将被删除。',
       buttons: [
         {
           text: '取消',
-          color: '#999999',
+          color: $r('app.color.text_light'),
         },
         {
           text: '删除',
-          color: '#FF4444',
+          color: $r('app.color.state_danger'),
         },
       ],
     }).then((result) => {
@@ -231,10 +230,14 @@ struct DecisionRecords {
       ingredients: record.ingredients,
       hasNoIngredients: record.hasNoIngredients,
     };
-    router.pushUrl({
-      url: 'pages/Recommend',
-      params: params,
-    });
+    try {
+      this.getUIContext().getRouter().pushUrl({
+        url: 'pages/Recommend',
+        params: params,
+      });
+    } catch (error) {
+      Logger.error('DecisionRecords: 按历史条件重新推荐失败 ' + JSON.stringify(error));
+    }
   }
 
   build() {
@@ -245,7 +248,7 @@ struct DecisionRecords {
           .fontSize(22)
           .fontColor($r('app.color.text_primary'))
           .onClick(() => {
-            router.back();
+            this.getUIContext().getRouter().back();
           })
 
         Blank()
@@ -261,7 +264,7 @@ struct DecisionRecords {
         if (this.records.length > 0) {
           Text('全部删除')
             .fontSize(13)
-            .fontColor('#FF4444')
+            .fontColor($r('app.color.state_danger'))
             .onClick(() => {
               this.confirmDeleteAll();
             })
@@ -352,7 +355,7 @@ struct DecisionRecords {
 
         Text('删除')
           .fontSize(12)
-          .fontColor('#FF4444')
+          .fontColor($r('app.color.state_danger'))
           .padding({ left: 10, right: 10, top: 3, bottom: 3 })
           .backgroundColor('rgba(255,68,68,0.08)')
           .borderRadius(8)
@@ -398,7 +401,7 @@ struct DecisionRecords {
       .width('100%')
     }
     .width('100%')
-    .backgroundColor(Color.White)
+    .backgroundColor($r('app.color.card_bg'))
     .borderRadius(14)
     .padding(16)
     .shadow({ radius: 4, color: 'rgba(0,0,0,0.04)', offsetY: 2 })

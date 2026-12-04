@@ -1,33 +1,103 @@
-import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
+import { describe, it, expect } from '@ohos/hypium';
+import { DISH_DETAIL_DATA } from '../main/ets/service/DishDetailData';
+import { DishDetailInfo, NutritionInfo, CATEGORY_NAMES, TIME_LABELS, BUDGET_LABELS, DIET_LABELS } from '../main/ets/service/DishTypes';
+import { INGREDIENT_CATEGORIES, IngredientCategory } from '../main/ets/service/IngredientCategories';
 
+/**
+ * LocalUnitTest — 本地数据完整性回归
+ *
+ * 这里只测**纯数据/纯函数**，不碰 UI、不碰网络、不碰数据库，因此可以在
+ * DevEco 的本地单测里直接跑，不需要真机。
+ *
+ * 覆盖的是一类真实事故：菜品库增删一条，却忘了同步详情表；或者食材分类里
+ * 同一个食材被塞进两个分类，导致选择器出现重复项。这类问题编译期发现不了，
+ * 但会直接体现在用户看到的界面上。
+ */
 export default function localUnitTest() {
-  describe('localUnitTest', () => {
-    // Defines a test suite. Two parameters are supported: test suite name and test suite function.
-    beforeAll(() => {
-      // Presets an action, which is performed only once before all test cases of the test suite start.
-      // This API supports only one parameter: preset action function.
+  describe('DishDetailData', () => {
+    const names: string[] = Object.keys(DISH_DETAIL_DATA);
+
+    it('详情表应覆盖全部 498 道菜', 0, () => {
+      expect(names.length).assertEqual(498);
     });
-    beforeEach(() => {
-      // Presets an action, which is performed before each unit test case starts.
-      // The number of execution times is the same as the number of test cases defined by **it**.
-      // This API supports only one parameter: preset action function.
+
+    it('每道菜都应有可用的步骤与营养', 0, () => {
+      let bad: string = '';
+      for (const name of names) {
+        const d: DishDetailInfo | undefined = DISH_DETAIL_DATA[name];
+        if (d === undefined) { bad = name; break; }
+        // 组装结果 = 1 步备料 + 4 步通用做法
+        if (d.steps.length !== 5) { bad = `${name}(步骤${d.steps.length})`; break; }
+        if (!d.steps[0].startsWith('准备食材：')) { bad = `${name}(首步格式)`; break; }
+        const n: NutritionInfo = d.nutrition;
+        if (n.calories.length === 0 || n.protein.length === 0 || n.fat.length === 0 || n.carbs.length === 0) {
+          bad = `${name}(营养不全)`;
+          break;
+        }
+      }
+      expect(bad).assertEqual('');
     });
-    afterEach(() => {
-      // Presets a clear action, which is performed after each unit test case ends.
-      // The number of execution times is the same as the number of test cases defined by **it**.
-      // This API supports only one parameter: clear action function.
+
+    it('步骤文本不应出现空串', 0, () => {
+      let empty: number = 0;
+      for (const name of names) {
+        for (const step of DISH_DETAIL_DATA[name].steps) {
+          if (step.trim().length === 0) empty++;
+        }
+      }
+      expect(empty).assertEqual(0);
     });
-    afterAll(() => {
-      // Presets a clear action, which is performed after all test cases of the test suite end.
-      // This API supports only one parameter: clear action function.
+  });
+
+  describe('DishTypes 共享常量', () => {
+    it('四个标签数组长度应与选项数一致', 0, () => {
+      expect(CATEGORY_NAMES.length).assertEqual(4);
+      expect(TIME_LABELS.length).assertEqual(3);
+      expect(BUDGET_LABELS.length).assertEqual(4);
+      expect(DIET_LABELS.length).assertEqual(4);
     });
-    it('assertContain', 0, () => {
-      // Defines a test case. This API supports three parameters: test case name, filter parameter, and test case function.
-      let a = 'abc';
-      let b = 'b';
-      // Defines a variety of assertion methods, which are used to declare expected boolean conditions.
-      expect(a).assertContain(b);
-      expect(a).assertEqual(a);
+
+    it('标签文案不应为空', 0, () => {
+      const all: string[] = CATEGORY_NAMES.concat(TIME_LABELS, BUDGET_LABELS, DIET_LABELS);
+      let empty: number = 0;
+      for (const s of all) {
+        if (s.trim().length === 0) empty++;
+      }
+      expect(empty).assertEqual(0);
+    });
+  });
+
+  describe('IngredientCategories', () => {
+    it('应有 7 个食材分类且每个分类非空', 0, () => {
+      expect(INGREDIENT_CATEGORIES.length).assertEqual(7);
+      let emptyCats: number = 0;
+      for (const c of INGREDIENT_CATEGORIES) {
+        if (c.items.length === 0) emptyCats++;
+      }
+      expect(emptyCats).assertEqual(0);
+    });
+
+    it('同一食材不应出现在两个分类里', 0, () => {
+      const seen: Map<string, string> = new Map();
+      let dup: string = '';
+      for (const c of INGREDIENT_CATEGORIES) {
+        for (const item of c.items) {
+          const prev: string | undefined = seen.get(item);
+          if (prev !== undefined && prev !== c.name) {
+            dup = `${item}(${prev} / ${c.name})`;
+          }
+          seen.set(item, c.name);
+        }
+      }
+      expect(dup).assertEqual('');
+    });
+
+    it('分类名与图标都不应为空', 0, () => {
+      let bad: number = 0;
+      for (const c of INGREDIENT_CATEGORIES) {
+        if (c.name.trim().length === 0 || c.icon.trim().length === 0) bad++;
+      }
+      expect(bad).assertEqual(0);
     });
   });
 }

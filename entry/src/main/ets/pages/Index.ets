@@ -1,4 +1,3 @@
-import router from '@ohos.router';
 
 @Entry
 @Component
@@ -8,7 +7,7 @@ struct Index {
 
   aboutToAppear(): void {
     // 入场动画
-    animateTo({ duration: 800, curve: Curve.Smooth }, () => {
+    this.getUIContext().animateTo({ duration: 800, curve: Curve.Smooth }, () => {
       this.showStart = true;
     });
   }
@@ -79,7 +78,7 @@ struct Index {
         .borderRadius(28)
         .shadow({ radius: 12, color: 'rgba(255,107,53,0.4)', offsetY: 6 })
         .onClick(() => {
-          router.pushUrl({
+          this.getUIContext().getRouter().pushUrl({
             url: 'pages/StepOne',
             params: {}
           });
@@ -94,12 +93,12 @@ struct Index {
         }
         .width(80)
         .height(56)
-        .backgroundColor(Color.White)
+        .backgroundColor($r('app.color.card_bg'))
         .borderRadius(28)
         .border({ width: 2, color: $r('app.color.app_primary') })
         .margin({ left: 12 })
         .onClick(() => {
-          router.pushUrl({
+          this.getUIContext().getRouter().pushUrl({
             url: 'pages/Profile',
             params: {}
           });
