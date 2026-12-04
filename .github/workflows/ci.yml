@@ -1,0 +1,73 @@
+name: CI
+
+# 说明（为什么只有静态检查，没有在托管 runner 上打包）：
+# HarmonyOS 的 hvigor 构建依赖 DevEco Studio 自带的 HarmonyOS SDK、hvigor 与 JBR，
+# 官方没有提供可直接在 GitHub 托管 runner 上使用的镜像。硬写一个必然失败的 build
+# job 只会让 CI 常年飘红、失去意义。因此：
+#   · verify  —— 在任何环境都能真跑，作为必须通过的门禁
+#   · build   —— 留给装了 DevEco 的 self-hosted runner（见文件末尾），
+#                没有这类 runner 时不会执行，也不会把 CI 标红
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: 仓库自检（数据一致性 / 配置可解析 / 无密钥无产物）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 运行自检脚本
+        run: node scripts/verify.mjs
+
+  build:
+    name: 构建 HAP（需 DevEco Studio 的 self-hosted runner）
+    # 只在带 devkit 标签的自建 runner 上执行；没有该 runner 时本 job 不会排队/失败
+    runs-on: [self-hosted, devkit]
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 检查工具链
+        shell: pwsh
+        run: |
+          # 与 env.example.ps1 保持一致的四个变量；由 runner 机器上的环境提供
+          foreach ($name in @('DEVECO_SDK_HOME', 'JAVA_HOME', 'NODE_HOME', 'HVIGOR_BAT')) {
+            $value = [Environment]::GetEnvironmentVariable($name)
+            if (-not $value) {
+              Write-Host "::error::$name 未设置，无法构建。请参考 env.example.ps1 在 runner 上配置。"
+              exit 1
+            }
+            if (-not (Test-Path $value)) {
+              Write-Host "::error::$name 指向的路径不存在：$value"
+              exit 1
+            }
+          }
+
+      - name: 构建 debug HAP
+        shell: pwsh
+        run: |
+          & $env:HVIGOR_BAT assembleHap --mode module -p product=default -p buildMode=debug --no-daemon
+
+      - name: 构建 release HAP（验证混淆规则可用）
+        shell: pwsh
+        run: |
+          & $env:HVIGOR_BAT assembleHap --mode module -p product=default -p buildMode=release --no-daemon
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: hap
+          path: entry/build/default/outputs/**/*.hap
+          if-no-files-found: error
