@@ -1,7 +1,7 @@
 {
   "app": {
-    "bundleName": "com.example.dongchi",
-    "vendor": "example",
+    "bundleName": "cn.dongchi.app",
+    "vendor": "dongchi",
     "versionCode": 2000000,
     "versionName": "2.0.0",
     "buildVersion": "1",

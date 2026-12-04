@@ -1,23 +1,33 @@
-# Define project specific obfuscation rules here.
-# You can include the obfuscation configuration files in the current module's build-profile.json5.
+# ============================================================================
+# 源码混淆规则（仅对 release 构建生效）
 #
-# For more details, see
-#   https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/source-obfuscation
+# 与本文件配套的开关在 build-profile.json5 → buildOptionSet[release]
+#   → arkOptions.obfuscation.ruleOptions.enable 必须为 true
+# 此前该开关是 false，导致本文件的规则完全没生效（release 包明文发布）。
+# ============================================================================
 
-# Obfuscation options:
-# -disable-obfuscation: disable all obfuscations
-# -enable-property-obfuscation: obfuscate the property names
-# -enable-toplevel-obfuscation: obfuscate the names in the global scope
-# -compact: remove unnecessary blank spaces and all line feeds
-# -remove-log: remove all console.* statements
-# -print-namecache: print the name cache that contains the mapping from the old names to new names
-# -apply-namecache: reuse the given cache file
-
-# Keep options:
-# -keep-property-name: specifies property names that you want to keep
-# -keep-global-name: specifies names that you want to keep in the global scope
-
--enable-property-obfuscation
+# ---- 已启用 ----
+# 顶层作用域名称混淆：压缩体积，且不影响跨模块对外导出的符号名
 -enable-toplevel-obfuscation
--enable-filename-obfuscation
+# 对外导出符号混淆（与上面配合）
 -enable-export-obfuscation
+# 删除多余空白与换行
+-compact
+# 删除 console.* 语句：避免 release 包把调试信息打到系统日志。
+# 注意：运行期排障请用 hilog（hilog 不受该规则影响）。
+-remove-log
+
+# ---- 暂未启用（需要真机回归验证后才能打开）----
+# -enable-property-obfuscation
+#   属性名混淆会重命名类/接口的字段，但 JSON 文本里的键名不会被改写。
+#   本项目存在大量 JSON → 接口的结构化解析（决策记录 results、路由 params、
+#   云端返回体），开启后这些字段会读到 undefined。开启前必须对下面这些点
+#   逐一补 -keep-property-name，并在真机上跑完整回归：
+#     · DbService.parseDecisionResult / parseFavoriteResult
+#     · Recommend.ets、ShoppingList.ets 里通过 router params 传递的 JSON
+#     · CloudAiService 对模型返回体的解析
+#
+# -enable-filename-obfuscation
+#   文件名混淆依赖 namecache 映射。当前页面跳转仍使用 router.pushUrl('pages/Xxx')
+#   的字符串路径，开启后存在解析不到目标页的风险。待 C 批完成 router → Navigation
+#   迁移（目标名写在代码常量里）后可再评估。

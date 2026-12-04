@@ -13,7 +13,9 @@
       "arkOptions": {
         "obfuscation": {
           "ruleOptions": {
-            "enable": false,
+            // 与 obfuscation-rules.txt 保持一致：规则文件里启用了顶层/导出/文件名混淆
+            // 与 -remove-log，此处必须为 true，否则规则文件形同虚设（此前即为该状态）。
+            "enable": true,
             "files": [
               "./obfuscation-rules.txt"
             ]

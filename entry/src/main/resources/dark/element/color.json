@@ -1,8 +1,29 @@
 {
   "color": [
-    {
-      "name": "start_window_background",
-      "value": "#000000"
-    }
+    { "name": "start_window_background", "value": "#000000" },
+
+    { "name": "app_bg", "value": "#161311" },
+    { "name": "card_bg", "value": "#201C1A" },
+    { "name": "surface_subtle", "value": "#282422" },
+    { "name": "surface_muted", "value": "#2C2825" },
+    { "name": "surface_soft", "value": "#241F1D" },
+    { "name": "surface_alt", "value": "#221E1C" },
+    { "name": "surface_stripe", "value": "#1D1917" },
+    { "name": "divider", "value": "#3A3431" },
+    { "name": "border_default", "value": "#3E3835" },
+
+    { "name": "text_primary", "value": "#F2EEEB" },
+    { "name": "text_secondary", "value": "#B9B1AC" },
+    { "name": "text_light", "value": "#8E8681" },
+    { "name": "text_disabled", "value": "#5C5651" },
+    { "name": "btn_disabled_bg", "value": "#4A4441" },
+
+    { "name": "app_primary", "value": "#FF6B35" },
+    { "name": "app_secondary", "value": "#FF8C5A" },
+
+    { "name": "state_success", "value": "#66BB6A" },
+    { "name": "state_danger", "value": "#FF6B6B" },
+    { "name": "state_warning", "value": "#FFA726" },
+    { "name": "step_inactive", "value": "#3A3431" }
   ]
 }

@@ -1,10 +1,9 @@
 {
   "name": "entry",
-  "version": "1.0.0",
-  "description": "Please describe the basic information.",
+  "version": "2.0.0",
+  "description": "懂吃 DongChi 应用主模块（entry）",
   "main": "",
-  "author": "",
-  "license": "",
+  "author": "DongChi",
+  "license": "MIT",
   "dependencies": {}
 }
-
