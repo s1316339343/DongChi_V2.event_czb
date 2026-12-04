@@ -25,10 +25,6 @@
 *.p7b
 *.cer
 
-# 本地 AI 密钥配置（严禁入库；示例文件 ai-config.local.json.example 保留）
-ai-config.local.json
-**/ai-config.local.json
-
 # 本地签名口令（严禁入库；模板 signing/signing-config.example.json 保留）
 /signing/signing-config.local.json
 /.build-profile.json5.signed.backup
@@ -40,3 +36,7 @@ __pycache__/
 
 # 本地环境变量文件（由 env.example.* 复制而来，含本机路径）
 env.local.*
+
+# 技术文档导出产物（由 tools/build-doc.py 从 技术文档.md 生成，勿入库）
+/技术文档.docx
+/技术文档.pdf
