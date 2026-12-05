@@ -46,17 +46,19 @@ const A = loadCsv(fileA);
 const B = loadCsv(fileB);
 const armsA = [...new Set(A.rows.map(r => r.arm))];
 const armsB = [...new Set(B.rows.map(r => r.arm))];
-const arm = arg('arm', armsA.find(a => armsB.includes(a)) || null);
+const armA = arg('armA', arg('arm', armsA.find(a => armsB.includes(a)) || null));
+const armB = arg('armB', arg('arm', armsA.find(a => armsB.includes(a)) || null));
+const arm = armA;
 if (!arm) {
   console.error('两个文件没有共同方案。A=' + armsA.join('/') + ' B=' + armsB.join('/'));
   process.exit(1);
 }
 
 /** 同一文件可能有多轮重复，先按场景取均值，保证配对唯一 */
-function perScenario(file) {
+function perScenario(file, which) {
   const map = new Map();
   for (const r of file.rows) {
-    if (r.arm !== arm) continue;
+    if (r.arm !== which) continue;
     const cur = map.get(r.scenario) || { sum: 0, n: 0 };
     cur.sum += Number(r[METRIC]);
     cur.n++;
@@ -67,8 +69,8 @@ function perScenario(file) {
   return out;
 }
 
-const a = perScenario(A);
-const b = perScenario(B);
+const a = perScenario(A, armA);
+const b = perScenario(B, armB);
 const ids = [...a.keys()].filter(k => b.has(k)).sort();
 
 let winA = 0;
@@ -99,7 +101,7 @@ if (n > 0) {
 const meanA = ids.reduce((s, id) => s + a.get(id), 0) / ids.length;
 const meanB = ids.reduce((s, id) => s + b.get(id), 0) / ids.length;
 
-console.log('=== 配对比较（方案：' + arm + '，指标：' + METRIC + '） ===');
+console.log('=== 配对比较（A 方案：' + armA + ' ｜ B 方案：' + armB + ' ｜ 指标：' + METRIC + '） ===');
 console.log('  A = ' + fileA);
 console.log('  B = ' + fileB);
 console.log(`  场景 ${ids.length} 个 ｜ 均值 A=${meanA.toFixed(3)} B=${meanB.toFixed(3)}`);
