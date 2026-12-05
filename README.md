@@ -19,7 +19,7 @@
 <!-- 部署到 Vercel / Cloudflare Pages / Gitee Pages 后，把在线链接补在下面这一行，评委可直接点开 -->
 <!-- 在线版：https://<your-deployment> -->
 
-**方式 2 · 有鸿蒙设备（5 分钟）** 下载 HAP → `hdc install entry-default-signed.hap` → 走一遍三问决策。
+**方式 2 · 有鸿蒙设备（5 分钟）** 下载 [HAP](https://gitee.com/yunduanss/dong-chi_-v2/releases/download/v2.0.0/entry-default-signed.hap) → `hdc install entry-default-signed.hap` → 走一遍三问决策。
 **方式 3 · 有 DevEco（10 分钟）** 源码编译，见 [4.2](#42-路径-b从源码编译约-8-分钟)。
 **方式 4 · 有 Node（2 分钟）** 复核评测结论与 gold set，见 [4.3](#43-路径-c跑测试约-5-分钟) 与 [`tools/eval/`](tools/eval/)。
 
@@ -199,16 +199,19 @@
 
 **A2 · 装到鸿蒙设备（需要 API 22+ 设备或模拟器）**
 
-1. 取得 `entry-default-signed.hap`：见**提交材料附件**（仓库按设计不含签名口令，
-   因此不提供预签名包；需要时可按 [4.5](#45-构建签名包需要直装时才做) 用你自己的证书本地签名）；
+1. 从发行版下载 **[entry-default-signed.hap](https://gitee.com/yunduanss/dong-chi_-v2/releases/download/v2.0.0/entry-default-signed.hap)**（release 签名包，0.68 MB）；
 2. `hdc install entry-default-signed.hap`（或把包拖进设备窗口）；
 3. 打开「懂吃」，走一遍三问决策。
 
-> **为什么发行版里只有复现台、没有 HAP**：HAP 必须用签名证书打包，而把签名口令放进公开仓库
-> 等于泄露凭据（本项目早期曾因此整改并重写了历史）。所以安装包走提交材料附件，仓库只提供源码与复现台。
+> **签名已验**：包内签名块版本 3、profile 类型 release，用官方 `hap-sign-tool verify-app` 验签通过
+> （证书链 `CN=Huawei CBG Root CA G2`）。
 >
-> 想自己产出一个可装的包：见 [4.5 构建签名包](#45-构建签名包需要直装时才做)（需自己的
-> `.p12` / `.p7b`，且 `.p7b` 里绑定的 bundleName 必须是 `cn.dongchi.app`）。
+> ⚠️ **一处需要知道的差异**：该演示包的 `bundleName` 是 `com.example.dongchi`，
+> 而源码里的 `bundleName` 是 `cn.dongchi.app`。原因是 `.p7b` 描述文件与 bundleName 绑定，
+> 现有签名材料是早期用 `com.example.dongchi` 生成的；重新生成 profile 需要华为账号 / AGC。
+> **两者界面与功能完全一致，只有包标识不同**，详见技术文档「已知局限」。
+>
+> 仓库按设计不含任何签名口令（本项目早期曾因此整改并重写历史），所以包只从发行版分发。
 
 ### 4.2 路径 B：从源码编译（约 8 分钟）
 
