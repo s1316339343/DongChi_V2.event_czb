@@ -44,3 +44,7 @@ env.local.*
 # 评测工作纸与评测输出（生成物，一条命令可重建，勿入库）
 /tools/eval/worksheet.md
 /tools/eval/out/
+
+# 文档渲染中间产物（预览图与文本抽取，可随时重建）
+/preview-pdf*/
+/check-doc.txt

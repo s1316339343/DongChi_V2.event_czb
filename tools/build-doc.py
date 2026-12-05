@@ -81,6 +81,21 @@ def shade(cell_or_par, hex_fill):
     pr.append(shd)
 
 
+def set_row_rules(table):
+    """禁止表格行跨页拆分，并让表头在跨页时重复。
+
+    不加这两条时，一个"对比 / 胜负 / p 值"的表会被分页从中间切开：
+    上半页只剩行首文字，下半页数值列为空，读者会以为数据缺失。
+    这是渲染层问题，与内容无关，但直接影响评委对文档质量的印象。
+    """
+    from docx.oxml import OxmlElement
+    for idx, row in enumerate(table.rows):
+        tr_pr = row._tr.get_or_add_trPr()
+        tr_pr.append(OxmlElement('w:cantSplit'))
+        if idx == 0:
+            tr_pr.append(OxmlElement('w:tblHeader'))
+
+
 # ----------------------------------------------------------------- 解析 markdown
 
 def parse(md_text):
@@ -197,7 +212,8 @@ def build(md_path, docx_path):
         ('运行平台', 'HarmonyOS 6.0.2（API 22）｜ArkTS / ArkUI'),
         ('版本', '2.0.0'),
         ('代码仓库', 'github.com/s1316339343/DongChi_V2.event_czb'),
-        ('文档版本', 'v2.0 · 2026-10-30'),
+        ('国内镜像', 'gitee.com/yunduanss/dong-chi_-v2'),
+        ('文档版本', 'v2.1 · 2026-12-05（新增第九章：三次失败与三次纠正）'),
     ]
     for k, v in meta:
         p = doc.add_paragraph()
@@ -300,6 +316,7 @@ def build(md_path, docx_path):
             table = doc.add_table(rows=len(parsed), cols=cols)
             table.style = 'Table Grid'
             table.alignment = WD_TABLE_ALIGNMENT.CENTER
+            set_row_rules(table)
             for ri, row in enumerate(parsed):
                 for ci in range(cols):
                     cell = table.cell(ri, ci)
