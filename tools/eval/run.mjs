@@ -36,7 +36,7 @@ import {
   EVAL_DIR, loadDishes, loadScenarios,
   scoreDishes, pickLocalTop3, buildCandidates,
   buildSystemPrompt, buildRerankPrompt, buildConditionsBlock,
-  extractJsonObject, validateRerank, callChat,
+  extractJsonObject, validateRerank, callChat, formOf,
   isDietSafe, isBudgetSafe,
   RESULT_COUNT, DEFAULT_MODEL
 } from './lib/kitchen.mjs';
@@ -90,7 +90,10 @@ async function armRule(conditions, priority) {
   const started = Date.now();
   const scored = scoreDishes(dishes, conditions, priority);
   const names = pickLocalTop3(scored, conditions);
-  return { names, latencyMs: Date.now() - started, tokens: 0, dropped: null, failReason: '' };
+  // 顺带算出候选窗口：候选覆盖率是"检索层"的属性，与是否调模型无关，
+  // 因此纯规则臂也能（免费地）量出重排的理论上限。
+  const candidateNames = buildCandidates(scored, conditions).map(c => c.name);
+  return { names, candidateNames, latencyMs: Date.now() - started, tokens: 0, dropped: null, failReason: '' };
 }
 
 async function armRerank(conditions, priority, userNote) {
@@ -292,6 +295,8 @@ function evaluate(names, conditions, gold) {
     violations,
     hallucinated,
     returned: names.length,
+    // 多样性：返回的菜里有多少种不同形态（菜名结尾）。3 道汤 = 1，一道汤一道菜一道主食 = 3。
+    uniqForms: new Set(names.map(formOf)).size,
     ok: names.length > 0
   };
 }
@@ -348,6 +353,7 @@ for (let rep = 0; rep < REPEAT; rep++) {
       recall: round(m.recall),
       hits: m.hits,
       atLeast1: m.atLeast1 ? 1 : 0,
+      uniqForms: m.uniqForms,
       violations: m.violations,
       hallucinated: m.hallucinated,
       ok: m.ok ? 1 : 0,
@@ -373,12 +379,12 @@ for (let rep = 0; rep < REPEAT; rep++) {
 
 mkdirSync(OUT_DIR, { recursive: true });
 
-const header = ['scenario', 'rep', 'arm', 'top1', 'top2', 'top3', 'hits', 'recall', 'gold_in_candidates', 'at_least_1',
+const header = ['scenario', 'rep', 'arm', 'top1', 'top2', 'top3', 'hits', 'recall', 'gold_in_candidates', 'at_least_1', 'uniq_forms',
   'violations', 'hallucinated', 'ok', 'latency_ms', 'tokens', 'fell_back',
   'dropped_hallucination', 'dropped_diet', 'fail_reason'];
 const csvLines = [header.join(',')];
 for (const r of rows) {
-  const cells = [r.id, r.rep, r.arm, r.top1, r.top2, r.top3, r.hits, r.recall, r.goldInCandidates, r.atLeast1,
+  const cells = [r.id, r.rep, r.arm, r.top1, r.top2, r.top3, r.hits, r.recall, r.goldInCandidates, r.atLeast1, r.uniqForms,
     r.violations, r.hallucinated, r.ok, r.latencyMs, r.tokens, r.fellBack,
     r.droppedHallucination, r.droppedDiet, r.failReason]
     .map(v => {
@@ -399,8 +405,8 @@ if (REPEAT === 1 && ARMS.some(a => a !== 'rule')) {
   summary.push('> 单次数字不足以支撑结论，正式结论请用 `--repeat 3` 重跑。');
   summary.push('');
 }
-summary.push('| 方案 | 解析成功率 | recall@3 均值 | 候选覆盖率（上限） | 至少命中 1 道 | 违反率 | 幻觉率 | P50 | P95 | 平均 tokens |');
-summary.push('|---|---|---|---|---|---|---|---|---|---|');
+summary.push('| 方案 | 解析成功率 | recall@3 均值 | 候选覆盖率（上限） | 至少命中 1 道 | 平均形态数(满3) | 违反率 | 幻觉率 | P50 | P95 | 平均 tokens |');
+summary.push('|---|---|---|---|---|---|---|---|---|---|---|');
 
 const agg = {};
 for (const arm of ARMS) {
@@ -416,6 +422,7 @@ for (const arm of ARMS) {
     recall: rs.reduce((s, r) => s + r.recall, 0) / rs.length,
     coverage: cov.length === 0 ? null : cov.reduce((s, r) => s + r.goldInCandidates, 0) / cov.length,
     atLeast1: rs.filter(r => r.atLeast1).length / rs.length,
+    uniqForms: rs.reduce((s, r) => s + (r.uniqForms || 0), 0) / rs.length,
     violationRate: violations / returned,
     hallucinationRate: hallucinated / returned,
     p50: percentile(lat, 50),
@@ -438,7 +445,7 @@ for (const arm of ARMS) {
     repText = `（${perRep.map(v => v.toFixed(3)).join(' / ')}）`;
   }
   summary.push(`| ${arm} | ${(a.okRate * 100).toFixed(0)}% | ${a.recall.toFixed(3)}${repText} | ${covText} | ` +
-    `${(a.atLeast1 * 100).toFixed(0)}% | ${(a.violationRate * 100).toFixed(1)}% | ` +
+    `${(a.atLeast1 * 100).toFixed(0)}% | ${a.uniqForms.toFixed(2)} | ${(a.violationRate * 100).toFixed(1)}% | ` +
     `${(a.hallucinationRate * 100).toFixed(1)}% | ${a.p50}ms | ${a.p95}ms | ${Math.round(a.tokens)} |`);
 }
 

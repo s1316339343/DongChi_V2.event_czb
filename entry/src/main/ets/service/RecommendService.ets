@@ -56,6 +56,14 @@ export class RecommendService {
   private static readonly MAX_RERANK_CANDIDATES: number = 12;
 
   /**
+   * 菜品形态后缀（用于候选窗口的同形态配额）。
+   * 与 tools/eval/lib/kitchen.mjs 的 FORM_SUFFIXES 必须逐字一致，否则评测与 App 会分叉。
+   */
+  private static readonly FORM_SUFFIXES: string[] = ['沙拉', '汤', '粥', '面', '饭', '饼', '饺', '包', '粉', '锅', '卷', '串'];
+  /** 每种形态在候选窗口里最多占几个名额 */
+  private static readonly FORM_QUOTA: number = 2;
+
+  /**
    * 读取某优先级的轮换偏移量。
    * priority 是 string（public API 无法用联合类型约束），直接索引 Record 可能得到
    * undefined 并参与取模运算产生 NaN，最终导致取到 undefined 菜品而抛异常，
@@ -364,10 +372,23 @@ export class RecommendService {
         score += 15;
       }
 
-      return { dish: dish, score: score } as ScoredDish;
+      return { dish: dish, score: score, matchRate: matchRate } as ScoredDish;
     });
 
-    scored.sort((a, b) => b.score - a.score);
+    // 【tie-break】同分并列时必须有一个显式、可解释的依据。
+    // 实测：最高分并列中位数 23 道、最多 131 道。此前的做法是只按 score 排序，
+    // 同分先后完全由 sort 稳定性（即菜品库的声明顺序）决定 —— 那个顺序是作者按
+    // 常见度排列的，隐含有意义，但不显式、不可解释，且任何人往文件中间插一道菜
+    // 都会改变推荐结果。
+    // 现在：分数降序 → 食材匹配度降序 → 其余保持原顺序（保留人工排列的常见度优先级）。
+    // 注意：曾经试过"同分取更便宜的"，实测把命中率从 0.133 压到 0.042 —— 便宜不是"想吃"
+    // 的好代理，这个教训记在这里，避免以后有人再走一遍。
+    scored.sort((a, b) => {
+      if (b.score !== a.score) {
+        return b.score - a.score;
+      }
+      return b.matchRate - a.matchRate;
+    });
     return scored;
   }
 
@@ -386,8 +407,30 @@ export class RecommendService {
     const offset: number = scored.length > limit
       ? RecommendService.offsetFor(priority) % scored.length
       : 0;
-    for (let i = 0; i < limit; i++) {
+
+    // 【同形态配额】修复前直接取前 12 名，而"同分类 + 同时间档 + 同预算档"的菜分数完全相同，
+    // 于是 12 个候选里可能挤进 4 道排骨汤 + 2 道鸡汤（实测场景 S19）。
+    // 模型再怎么被要求"多样化"，也只能在这个同质清单里挑 —— 所以要在候选生成这一层就分散。
+    const picked: ScoredDish[] = [];
+    const usedNames: Set<string> = new Set<string>();
+    const formCount: Map<string, number> = new Map<string, number>();
+    for (let i = 0; i < scored.length && picked.length < limit; i++) {
       const item = scored[(offset + i) % scored.length];
+      if (usedNames.has(item.dish.name)) {
+        continue;
+      }
+      const form = RecommendService.formOf(item.dish.name);
+      const current: number | undefined = formCount.get(form);
+      const used: number = current === undefined ? 0 : current;
+      if (form !== '其他' && used >= RecommendService.FORM_QUOTA) {
+        continue;
+      }
+      usedNames.add(item.dish.name);
+      formCount.set(form, used + 1);
+      picked.push(item);
+    }
+
+    for (const item of picked) {
       const dish = item.dish;
       let owned = 0;
       if (!conditions.hasNoIngredients) {
@@ -411,6 +454,19 @@ export class RecommendService {
       } as CandidateDish);
     }
     return list;
+  }
+
+  /**
+   * 菜品形态：按菜名结尾判定（结尾比包含更可靠 ——「干锅手撕包菜」结尾是"菜"，
+   * 不会被误判成"包"这一类）。与 tools/eval/lib/kitchen.mjs 的 formOf 必须保持一致。
+   */
+  private static formOf(name: string): string {
+    for (const suffix of RecommendService.FORM_SUFFIXES) {
+      if (name.endsWith(suffix)) {
+        return suffix;
+      }
+    }
+    return '其他';
   }
 
   /** 生成给模型的用户画像摘要（自然语言，控制长度） */

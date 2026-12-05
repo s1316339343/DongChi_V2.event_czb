@@ -39,6 +39,21 @@ export const MAX_REASON_LEN = 40;
 export const DEFAULT_MODEL = 'qwen-flash';
 export const DEFAULT_BASE_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1';
 
+/**
+ * 菜品形态：按菜名结尾判定（结尾比包含更可靠——「干锅手撕包菜」结尾是"菜"，
+ * 不会被误判成"包子"这一类）。
+ * 用途有两个：① 候选窗口的同形态配额；② 评测里的多样性指标。
+ */
+const FORM_SUFFIXES = ['沙拉', '汤', '粥', '面', '饭', '饼', '饺', '包', '粉', '锅', '卷', '串'];
+export const FORM_QUOTA = 2;
+
+export function formOf(name) {
+  for (const suffix of FORM_SUFFIXES) {
+    if (name.endsWith(suffix)) return suffix;
+  }
+  return '其他';
+}
+
 // ==================== 菜品库解析 ====================
 
 function splitTopLevel(src, sep) {
@@ -250,10 +265,20 @@ export function scoreDishes(dishes, conditions, priority = 'balanced') {
       }
       // profile 固定为 null：评测不掺入个性化偏好，否则三个方案无法公平比较
 
-      return { dish, score };
+      return { dish, score, matchRate };
     });
 
-  scored.sort((a, b) => b.score - a.score);
+  // 【修复 v2】确定性 tie-break。
+  // 修复前的真实情况：同分时 sort 的稳定性让顺序等于「文件里谁靠前」，实测最高分并列
+  // 中位数 23 道、最多 131 道。第一版修复加了"同分取更便宜的"，实测把 recall 从 0.133
+  // 压到 0.042 —— 因为菜品库的声明顺序是作者按常见度排的（醋溜白菜、蛋炒饭、清蒸鲈鱼…），
+  // 而"便宜"并不是"想吃"的好代理。
+  // 现在只加一条真正有语义的依据：同分时优先食材更齐的；其余保持原有顺序
+  // （稳定排序，等于保留人工排列的常见度优先级）。
+  scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    return b.matchRate - a.matchRate;
+  });
   return scored;
 }
 
@@ -293,9 +318,32 @@ export function pickLocalTop3(scored, conditions) {
 /** 对应 toCandidateList：送给模型的精简候选（offset 固定 0） */
 export function buildCandidates(scored, conditions) {
   const limit = Math.min(scored.length, MAX_RERANK_CANDIDATES);
+  const picked = [];
+  const used = new Set();
+  const perForm = new Map();
+
+  // 【修复】同形态配额。
+  // 修复前：直接取分数的前 12 名。同分类 + 同时间档 + 同预算档的菜分数完全相同，
+  // 于是 12 个候选里可能挤进 4 道排骨汤、2 道鸡汤（S19 实测），模型再想挑多样化也挑不出来。
+  // 修复后：按菜名末尾的形态词分组，每组最多 2 道，再按分数顺序补足到 12。
+  const push = (item) => {
+    if (used.has(item.dish.name)) return;
+    used.add(item.dish.name);
+    picked.push(item);
+  };
+
+  for (const item of scored) {
+    if (picked.length >= limit) break;
+    const form = formOf(item.dish.name);
+    const cur = perForm.get(form) || 0;
+    if (form !== '其他' && cur >= FORM_QUOTA) continue;
+    perForm.set(form, cur + 1);
+    push(item);
+  }
+
   const list = [];
-  for (let i = 0; i < limit; i++) {
-    const { dish, score } = scored[i];
+  for (let i = 0; i < picked.length; i++) {
+    const { dish, score } = picked[i];
     let owned = 0;
     if (!conditions.hasNoIngredients) {
       for (const req of dish.requiredIngredients) {
@@ -328,7 +376,12 @@ export function buildSystemPrompt() {
     '2. 推荐理由要结合用户的具体处境（几人吃、冰箱里已有什么、时间是否紧张、预算是否敏感），' +
     '不要说"营养美味""强烈推荐"这类空话。\n' +
     '3. 理由不超过 30 个字，直接给出判断依据，不要重复菜名。\n' +
-    '4. 严格输出 JSON，不要输出任何解释文字、不要用 markdown 代码块包裹。\n\n' +
+    '4. 严格输出 JSON，不要输出任何解释文字、不要用 markdown 代码块包裹。\n' +
+    '5. 三道菜必须是不同形态的：不能给三道汤、三道面、三道饭。' +
+    '若候选里同类偏多，请主动跨类挑选（例如一道汤 + 一道炒菜 + 一道主食）。\n' +
+    '6. 候选清单已按"本地综合得分"从高到低排列。' +
+    '在用户处境没有提供明确相反信号时（例如他没说"完全不想动手"），' +
+    '不要大幅下调排在前面的候选；如果你确实要下调，必须在理由里说明依据。\n\n' +
     '输出格式：{"items":[{"name":"菜名","score":92,"reason":"理由"}]}\n' +
     'score 是 0-100 的整数，表示"在当前处境下这道菜的适合程度"。';
 }

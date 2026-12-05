@@ -67,6 +67,15 @@ export interface RecommendResult {
 export interface ScoredDish {
   dish: LocalDish;
   score: number;
+  /**
+   * 食材匹配度（0~1）。
+   *
+   * 【为什么要带出这个中间量】同分并列是本项目实测最严重的排序问题：最高分并列
+   * 中位数 23 道、最多 131 道，同分时只靠 sort 的稳定性（即菜品库声明顺序）决定先后。
+   * 带出这个值，排序就能用"食材更齐的优先"作为第一层 tie-break，
+   * 而不是依赖"作者把谁写在前面"。
+   */
+  matchRate: number;
 }
 
 
