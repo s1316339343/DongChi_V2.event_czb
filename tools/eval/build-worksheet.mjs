@@ -26,157 +26,16 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadDishes as loadDishesK, isDietSafe as isDietSafeK, isBudgetSafe as isBudgetSafeK, legalPool as legalPoolK, referencePool as referencePoolK } from './lib/kitchen.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(HERE, '..', '..');
-const ETS_DIR = join(ROOT, 'entry', 'src', 'main', 'ets', 'service');
-const SHARDS = ['LocalDishes_0.ets', 'LocalDishes_1.ets', 'LocalDishes_2.ets', 'LocalDishes_3.ets'];
-
-const CATEGORY_NAMES = ['家常清淡', '重口过瘾', '健康轻食', '快餐速食'];
-const TIME_LABELS = ['10分钟搞定', '30分钟', '1小时以上'];
-const BUDGET_LABELS = ['10元以内', '20元以内', '50元以内', '不设限'];
-const DIET_LABELS = ['不吃辣', '不吃香菜', '不吃海鲜', '素食'];
-
-// ---------- 解析 .ets 里的对象字面量数组 ----------
-
-function splitTopLevel(src, sep) {
-  const parts = [];
-  let cur = '';
-  let inStr = false;
-  let q = '';
-  let depth = 0;
-  for (const ch of src) {
-    if (inStr) {
-      cur += ch;
-      if (ch === q) inStr = false;
-      continue;
-    }
-    if (ch === "'" || ch === '"') {
-      inStr = true;
-      q = ch;
-      cur += ch;
-      continue;
-    }
-    if (ch === '[' || ch === '{') depth++;
-    if (ch === ']' || ch === '}') depth--;
-    if (ch === sep && depth === 0) {
-      parts.push(cur);
-      cur = '';
-      continue;
-    }
-    cur += ch;
-  }
-  if (cur.trim() !== '') parts.push(cur);
-  return parts;
-}
-
-function parseValue(raw) {
-  const v = raw.trim();
-  if (v.startsWith('[')) {
-    const inner = v.slice(1, v.lastIndexOf(']'));
-    return splitTopLevel(inner, ',').map(x => parseValue(x));
-  }
-  if (v.startsWith("'") || v.startsWith('"')) {
-    return v.slice(1, -1);
-  }
-  if (v === 'true') return true;
-  if (v === 'false') return false;
-  const n = Number(v);
-  return Number.isNaN(n) ? v : n;
-}
-
-function parseObjects(fileName) {
-  const src = readFileSync(join(ETS_DIR, fileName), 'utf8');
-  const body = src.slice(src.indexOf('['));
-  const objects = [];
-  let depth = 0;
-  let cur = '';
-  let inStr = false;
-  let q = '';
-  for (const ch of body) {
-    if (inStr) {
-      if (depth >= 1) cur += ch;
-      if (ch === q) inStr = false;
-      continue;
-    }
-    if (ch === "'" || ch === '"') {
-      inStr = true;
-      q = ch;
-      if (depth >= 1) cur += ch;
-      continue;
-    }
-    if (ch === '{') {
-      depth++;
-      if (depth === 1) cur = '';
-      else cur += ch;
-      continue;
-    }
-    if (ch === '}') {
-      depth--;
-      if (depth === 0) {
-        objects.push(cur);
-        cur = '';
-      } else {
-        cur += ch;
-      }
-      continue;
-    }
-    if (depth >= 1) cur += ch;
-  }
-  return objects.map(block => {
-    const dish = {};
-    for (const entry of splitTopLevel(block, ',')) {
-      const idx = entry.indexOf(':');
-      if (idx < 0) continue;
-      dish[entry.slice(0, idx).trim()] = parseValue(entry.slice(idx + 1));
-    }
-    return dish;
-  });
-}
-
-function loadDishes() {
-  const all = [];
-  for (const shard of SHARDS) all.push(...parseObjects(shard));
-  return all;
-}
-
-// ---------- 与 RecommendService.retrieveCandidates 一致的硬约束 ----------
-
-function isDietSafe(dish, diet) {
-  if (diet.includes(0) && dish.isSpicy) return false;
-  if (diet.includes(1) && dish.hasCoriander) return false;
-  if (diet.includes(2) && dish.isSeafood) return false;
-  if (diet.includes(3) && !dish.isVegetarian) return false;
-  return true;
-}
-
-function isBudgetSafe(dish, budget) {
-  return budget < 0 || dish.budgetRank <= budget;
-}
-
-function legalPool(dishes, conditions) {
-  return dishes
-    .filter(d => isDietSafe(d, conditions.diet) && isBudgetSafe(d, conditions.budget))
-    .sort((a, b) => (a.category - b.category) || a.name.localeCompare(b.name, 'zh'));
-}
-
-/**
- * 参考池 = 合法池 ∩ 用户选择的分类 ∩ 不比要求更慢。
- *
- * 为什么需要它：合法池平均 343 道（只有忌口与预算是硬过滤，分类与时间只影响打分），
- * 让人从 343 行里挑 3 道是不现实的。这里再做两层"人本来就会做的"收窄：
- *   · 分类 = 用户选的口味方向（家常清淡的人不会去翻快餐）
- *   · timeRank <= time（比要求更慢的菜，在这个处境下就是不合理的）
- * 收窄只发生在**呈现**上：--check 校验的仍是完整合法池，所以你在参考池外
- * 写一道你自己认为合理的菜，也不会被判不合格。
- */
-function referencePool(dishes, conditions) {
-  return legalPool(dishes, conditions).filter(d => {
-    if (d.category !== conditions.category) return false;
-    if (conditions.time >= 0 && d.timeRank > conditions.time) return false;
-    return true;
-  });
-}
+// 解析、硬约束、池计算统一走 lib/kitchen.mjs：
+// 这两处逻辑必须与 App 的规则逐字一致，分开实现迟早漂移（本项目已有过一次双写事故）。
+const loadDishes = loadDishesK;
+const isDietSafe = isDietSafeK;
+const isBudgetSafe = isBudgetSafeK;
+const legalPool = legalPoolK;
+const referencePool = referencePoolK;
 
 // ---------- 输出 ----------
 
