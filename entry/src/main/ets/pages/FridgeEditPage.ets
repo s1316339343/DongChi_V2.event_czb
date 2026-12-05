@@ -8,7 +8,6 @@ import { Logger } from '../service/Logger';
  * 新建冰箱时自动生成名称（冰箱一、冰箱二……）
  * 保存后提示"已保存至冰箱X"并自动返回上一页。
  */
-import router from '@ohos.router';
 import { DbService } from '../service/DbService';
 import { IngredientCategory, INGREDIENT_CATEGORIES } from '../service/IngredientCategories';
 
