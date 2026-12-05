@@ -54,7 +54,11 @@ const REPEAT = Math.max(1, Number(arg('repeat', '1')) || 1);
 let ARMS = (arg('arms', DEBUG_ID ? 'rerank' : 'rule,rerank,llm')).split(',').map(s => s.trim()).filter(Boolean);
 const MODEL = arg('model', DEFAULT_MODEL);
 const API_KEY = arg('key', process.env.DASHSCOPE_API_KEY || '');
-const OUT_DIR = join(EVAL_DIR, 'out');
+// 每次运行一个独立目录：此前固定写 out/，一次对照实验就把上一轮的 result.csv 覆盖掉了，
+// 而 result.csv 是唯一能重算统计检验的原始数据。教训：原始数据必须按运行归档。
+const TAG = arg('tag', '');
+const STAMP = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+const OUT_DIR = join(EVAL_DIR, 'out', TAG || STAMP);
 
 const NEEDS_KEY = ARMS.some(a => a === 'rerank' || a === 'llm');
 if (NEEDS_KEY && API_KEY.trim() === '') {
@@ -65,7 +69,17 @@ if (NEEDS_KEY && API_KEY.trim() === '') {
 
 // ==================== 数据 ====================
 
-const dishes = loadDishes();
+let dishes = loadDishes();
+// 【实验用】菜品库的声明顺序是作者按"常见度"排的（醋溜白菜、蛋炒饭、清蒸鲈鱼…），
+// 而 gold set 也是人按"常见"想出来的。于是纯规则臂在同分并列时靠文件顺序取前 N 名，
+// 等于免费读到了一份人工热门度排名 —— 这是个必须排除的混杂因素。
+// --dish-order name|reverse 可以把这份先验打掉，做一次公平对照。
+const DISH_ORDER = arg('dish-order', 'file');
+if (DISH_ORDER === 'name') {
+  dishes = [...dishes].sort((x, y) => x.name.localeCompare(y.name, 'zh'));
+} else if (DISH_ORDER === 'reverse') {
+  dishes = [...dishes].reverse();
+}
 const byName = new Map(dishes.map(d => [d.name, d]));
 let scenarios = loadScenarios();
 if (DEBUG_ID) {
@@ -484,6 +498,17 @@ summary.push('> 另一个必须说明的局限：gold 每场景只有 3 道，to
 summary.push('> 单点绝对值的噪声很大，正确用法是**看方案间的相对差异**（同一批 gold、同一批场景），而不是看绝对高低。');
 
 writeFileSync(join(OUT_DIR, 'summary.md'), summary.join('\n') + '\n', 'utf8');
+// 自动归档一份到 results/（该目录入库，评委会核对时不必复跑消耗额度）
+try {
+  const resultsDir = join(EVAL_DIR, 'results');
+  mkdirSync(resultsDir, { recursive: true });
+  const stem = STAMP + '-' + (TAG || [ARMS.join('+'), REPEAT + 'rep'].join('-'));
+  writeFileSync(join(resultsDir, stem + '.md'), summary.join('\n') + '\n', 'utf8');
+  writeFileSync(join(resultsDir, stem + '.csv'), '\ufeff' + csvLines.join('\n') + '\n', 'utf8');
+  console.log('已归档：tools/eval/results/' + stem + '.md / .csv');
+} catch (e) {
+  console.error('归档失败（不影响本次结果）：' + e.message);
+}
 
 console.log('');
 console.log(summary.join('\n'));
