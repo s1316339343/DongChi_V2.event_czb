@@ -433,7 +433,7 @@ scripts/verify.mjs            仓库自检（CI 门禁，见 .github/workflows/c
 
 | 文档 | 内容 |
 |---|---|
-| [技术文档.md](技术文档.md) | 架构设计、AI 原理、意图控制策略、测试方案、已知局限（**唯一源文件**，PDF/DOCX 由 `tools/build-doc.py` 生成，不入库） |
+| [技术文档.md](技术文档.md) | 架构设计、AI 原理、意图控制策略、测试方案、**评测实证（第九章：三次失败与三次纠正，含配对检验与 p 值）**、已知局限（**唯一源文件**，PDF/DOCX 由 `tools/build-doc.py` 生成，不入库） |
 | [AI-PROMPTS/](AI-PROMPTS/README.md) | **AI 对话原始记录**：4 条完整 Prompt 链（逐轮原文 + 落盘文件 + 工具动作） |
 | [AI-PROMPTS.md](AI-PROMPTS.md) | 上述记录的导读：工具分工、关键对话清单、返工记录 |
 | [RECONSTRUCTION.md](RECONSTRUCTION.md) | 提交历史重建说明（为什么重建、改了什么、如何核对与回滚） |
