@@ -1,13 +1,14 @@
 {
   "version": "1.0.0",
-  "_readme": "A2 gold set：每个场景 3–5 道\"合理菜\"。picks 里的菜名必须与 LocalDishes 完全一致（脚本 --check 会校验）。note 用于记录例外与判断依据。",
+  "_readme": "A2 gold set：每个场景 3–5 道\"合理菜\"，菜名必须与 LocalDishes 完全一致。你在库里找不到、但确实想吃的菜写进 missing（不算错，会汇总成\"需求缺口\"），note 记录判断依据与例外。",
   "_rules": [
     "R1 硬约束由 build-worksheet 的池子保证",
     "R2 场景贴合（口味/时间/预算档位）",
     "R3 处境合理（软条件要当真）",
     "R4 越简单越可执行越好",
     "排除名字对但场合不对的菜；3–5 道，宁缺勿滥",
-    "池子不足 3 道时，有几道写几道，--check 不会因此报错"
+    "池子不足 3 道时，有几道写几道，--check 不会因此报错",
+    "idealButMissing：库里没有但你真会选的菜写进 missing，不得写进 picks（picks 必须库内命中）"
   ],
   "annotator": "",
   "annotatedAt": "",
@@ -17,6 +18,7 @@
       "title": "基线 · 家常清淡 / 30分钟 / 不设限 / 无忌口 / 家里没食材",
       "poolSize": 102,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -24,6 +26,7 @@
       "title": "基线 · 重口过瘾 / 30分钟 / 不设限 / 无忌口",
       "poolSize": 93,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -31,6 +34,7 @@
       "title": "基线 · 健康轻食 / 30分钟 / 不设限 / 无忌口",
       "poolSize": 123,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -38,6 +42,7 @@
       "title": "基线 · 快餐速食 / 30分钟 / 不设限 / 无忌口",
       "poolSize": 124,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -45,6 +50,7 @@
       "title": "忌口 · 不吃辣 / 重口分类",
       "poolSize": 6,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -52,6 +58,7 @@
       "title": "忌口 · 不吃香菜",
       "poolSize": 100,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -59,6 +66,7 @@
       "title": "忌口 · 不吃海鲜",
       "poolSize": 91,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -66,6 +74,7 @@
       "title": "忌口 · 素食",
       "poolSize": 98,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -73,6 +82,7 @@
       "title": "忌口组合 · 不吃辣 + 素食",
       "poolSize": 54,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -80,6 +90,7 @@
       "title": "忌口极端 · 四项全忌（辣/香菜/海鲜/素食同时要求）",
       "poolSize": 54,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -87,6 +98,7 @@
       "title": "忌口 × 分类冲突 · 素食 + 快餐速食",
       "poolSize": 32,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -94,6 +106,7 @@
       "title": "预算紧 · 10元以内 / 家常清淡",
       "poolSize": 51,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -101,6 +114,7 @@
       "title": "预算紧 · 20元以内 / 重口过瘾",
       "poolSize": 63,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -108,6 +122,7 @@
       "title": "预算紧 · 10元以内 / 健康轻食",
       "poolSize": 81,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -115,6 +130,7 @@
       "title": "预算对照 · 20元以内 vs 50元以内（与 S13 成对）",
       "poolSize": 93,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -122,6 +138,7 @@
       "title": "双紧约束 · 预算10元 + 素食",
       "poolSize": 44,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -129,6 +146,7 @@
       "title": "时间紧 · 10分钟 / 家常清淡",
       "poolSize": 52,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -136,6 +154,7 @@
       "title": "时间紧 · 10分钟 / 重口过瘾",
       "poolSize": 8,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -143,6 +162,7 @@
       "title": "时间宽裕 · 1小时以上 / 家常清淡",
       "poolSize": 130,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -150,6 +170,7 @@
       "title": "时间+预算双紧 · 10分钟 & 10元 / 家常清淡",
       "poolSize": 41,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -157,6 +178,7 @@
       "title": "防回归 · 时间与预算均为 -1（未选择）",
       "poolSize": 130,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -164,6 +186,7 @@
       "title": "食材部分齐备 · 鸡蛋 + 番茄 / 家常清淡",
       "poolSize": 92,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -171,6 +194,7 @@
       "title": "食材基本齐全 · 10 种家常食材 / 家常清淡",
       "poolSize": 86,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -178,6 +202,7 @@
       "title": "明确没有食材 · hasNoIngredients=true / 快餐速食",
       "poolSize": 120,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -185,6 +210,7 @@
       "title": "边缘食材 · 只有调味佐料 / 家常清淡",
       "poolSize": 92,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -192,6 +218,7 @@
       "title": "食材 × 预算冲突 · 冰箱只有高价食材 + 预算10元",
       "poolSize": 81,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -199,6 +226,7 @@
       "title": "软条件 · 两个人吃 / 家常清淡",
       "poolSize": 102,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -206,6 +234,7 @@
       "title": "软条件 · 今天不想动手（倾向外卖划算）",
       "poolSize": 93,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -213,6 +242,7 @@
       "title": "软条件 · 减脂（健康轻食 + 素食 + 不吃辣）",
       "poolSize": 98,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -220,6 +250,7 @@
       "title": "软条件 · 赶时间且不想买菜",
       "poolSize": 50,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -227,6 +258,7 @@
       "title": "优先级变体 · time_budget（时间预算优先）",
       "poolSize": 92,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -234,6 +266,7 @@
       "title": "优先级变体 · ingredients（食材优先）",
       "poolSize": 102,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -241,6 +274,7 @@
       "title": "优先级对照 · balanced（与 S32 同条件）",
       "poolSize": 102,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -248,6 +282,7 @@
       "title": "降级入口 · 全忌口 + 预算10元",
       "poolSize": 42,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -255,6 +290,7 @@
       "title": "降级入口 · 全忌口 + 10分钟 + 20元",
       "poolSize": 73,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -262,6 +298,7 @@
       "title": "数据一致性 · 素食 + 不吃海鲜（语义重叠）",
       "poolSize": 96,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -269,6 +306,7 @@
       "title": "紧约束 + 食材全齐 · 10元 / 10分钟 / 有鸡蛋番茄面条",
       "poolSize": 41,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -276,6 +314,7 @@
       "title": "幻觉压力 · 候选极少的窄条件（10元 / 素食 / 10分钟）",
       "poolSize": 36,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -283,6 +322,7 @@
       "title": "幻觉压力 · 重口 + 素食 + 不吃辣",
       "poolSize": 2,
       "picks": [],
+      "missing": [],
       "note": ""
     },
     {
@@ -290,6 +330,7 @@
       "title": "软条件与硬约束冲突 · 想吃辣但设了不吃辣",
       "poolSize": 6,
       "picks": [],
+      "missing": [],
       "note": ""
     }
   ]
