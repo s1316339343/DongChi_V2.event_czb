@@ -4,14 +4,14 @@ import { DishDetailInfo, NutritionInfo } from "./DishTypes";
 // 纯本地预置数据。
 //
 // 【数据说明 — 请勿当作精确菜谱】
-// 本表为 498 道菜按"通用家常做法 + 分类营养区间"生成的模板化数据：
+// 本表为全部菜品按"通用家常做法 + 分类营养区间"生成的模板化数据：
 //   - 步骤文本去重后仅 8 套烹饪方法（每套 4 步），加上每道菜自己的备料描述；
 //   - 营养值去重后仅 7 组区间，按菜系粗分，没有逐菜实测。
 // 因此页面以「通用做法 / 仅供参考」标注展示，避免误导用户。
 // 若后续要接入逐菜真实菜谱，应逐条替换 DETAIL_INDEX / METHOD_POOL，而不是继续复制通用模板。
 //
 // 【为什么不逐菜写 5 行步骤】
-// 498 道菜的做法本来就只有这 8 套方法 × 7 组营养的组合，逐字重复会让文件膨胀到约 5000 行，
+// 全部菜的做法本来就只有这 8 套方法 × 7 组营养的组合，逐字重复会让文件膨胀到约 5000 行，
 // 且改一处做法要改上百条记录。现在拆成「共享方法池 + 共享营养池 + 每菜一行索引」，
 // 文件降到约 560 行，改一套做法即可一次性修正所有用到它的菜。
 // 对外暴露的 DISH_DETAIL_DATA 结构与取值方式保持不变。
@@ -89,7 +89,7 @@ const NUTRITION_POOL: NutritionInfo[] = [
   { calories: '100~180 kcal', protein: '6~12g', fat: '3~8g', carbs: '8~16g' },
 ];
 
-/** 菜名 → 详情索引（498 道，顺序与菜品库一致） */
+/** 菜名 → 详情索引（全部菜品，与菜品库一一对应） */
 const DETAIL_INDEX: Record<string, DetailEntry> = {
   '醋溜白菜': { method: 0, nutrition: 4, prep: '白菜、醋' },
   '蛋炒饭': { method: 1, nutrition: 2, prep: '米饭、鸡蛋' },
@@ -102,6 +102,7 @@ const DETAIL_INDEX: Record<string, DetailEntry> = {
   '蚂蚁上树': { method: 0, nutrition: 0, prep: '粉丝、猪肉、豆瓣酱' },
   '冬瓜排骨汤': { method: 2, nutrition: 1, prep: '冬瓜、排骨、姜' },
   '鸡蛋羹': { method: 0, nutrition: 1, prep: '鸡蛋' },
+  '番茄炒蛋': { method: 1, nutrition: 5, prep: '番茄、鸡蛋' },
   '麻婆豆腐': { method: 0, nutrition: 5, prep: '豆腐、豆瓣酱、花椒、辣椒' },
   '小炒肉': { method: 1, nutrition: 1, prep: '五花肉、青椒、蒜' },
   '清炒时蔬': { method: 1, nutrition: 4, prep: '白菜、蒜' },

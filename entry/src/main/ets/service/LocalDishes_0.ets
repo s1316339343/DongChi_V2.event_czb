@@ -1043,4 +1043,14 @@ export const LOCAL_DISHES_0: LocalDish[] = [
     requiredIngredients: ['包菜', '干辣椒', '五花肉', '蒜'],
     reason: '焦香爽脆，微辣回甘，素菜中的下饭王'
   },
+  // 补入库：独立性检验时发现 498 道里有 12 道番茄菜，唯独缺这道国民菜；
+  // 「冰箱有鸡蛋番茄」场景下，两位标注者都第一时间想到它。
+  {
+    name: '番茄炒蛋', icon: '🍅', time: '10分钟', cost: '6元',
+    difficulty: '⭐', cookTime: '10分钟', deliveryTime: '20分钟',
+    cookCost: 6, deliveryCost: 16, category: 0, isSpicy: false, hasCoriander: false,
+    isSeafood: false, isVegetarian: true, timeRank: 0, budgetRank: 0,
+    requiredIngredients: ['番茄', '鸡蛋'],
+    reason: '酸甜下饭的国民家常菜，几乎人人会做'
+  },
 ];

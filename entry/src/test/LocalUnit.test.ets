@@ -1,5 +1,6 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { DISH_DETAIL_DATA } from '../main/ets/service/DishDetailData';
+import { LOCAL_DISHES } from '../main/ets/service/LocalDishes';
 import { DishDetailInfo, NutritionInfo, CATEGORY_NAMES, TIME_LABELS, BUDGET_LABELS, DIET_LABELS } from '../main/ets/service/DishTypes';
 import { INGREDIENT_CATEGORIES, IngredientCategory } from '../main/ets/service/IngredientCategories';
 
@@ -17,8 +18,14 @@ export default function localUnitTest() {
   describe('DishDetailData', () => {
     const names: string[] = Object.keys(DISH_DETAIL_DATA);
 
-    it('详情表应覆盖全部 498 道菜', 0, () => {
-      expect(names.length).assertEqual(498);
+    it('详情表应与菜品库一一对应', 0, () => {
+      // 不写死具体条数：菜品库增删时，这条断言应该跟着变，而不是反过来要求
+      // 人们去改一个魔法数字（历史上就因为写死 498，加一道菜要改四处文档）。
+      expect(names.length).assertEqual(LOCAL_DISHES.length);
+    });
+
+    it('菜品库规模不应少于 400 道（防止误删分片）', 0, () => {
+      expect(LOCAL_DISHES.length >= 400).assertTrue();
     });
 
     it('每道菜都应有可用的步骤与营养', 0, () => {

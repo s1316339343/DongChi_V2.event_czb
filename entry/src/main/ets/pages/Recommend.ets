@@ -256,7 +256,7 @@ struct Recommend {
         this.isHardcodedFallback = true;
       }
       // 仅当「本地推荐也抛异常、被迫使用内置兜底菜」时才提示。
-      // 不能无条件弹：最常见的降级是 AI 挂掉但本地引擎正常返回 498 道菜里的合规推荐，
+      // 不能无条件弹：最常见的降级是 AI 挂掉但本地引擎正常返回 499 道菜里的合规推荐，
       // 此时若弹「已使用内置基础菜品兜底」，与事实不符且会误导用户对结果的信任。
       if (this.isHardcodedFallback) {
         this.showLocalFallbackDialog('AI 服务与本地推荐均出现异常，已使用内置基础菜品兜底');

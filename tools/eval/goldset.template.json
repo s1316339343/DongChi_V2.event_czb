@@ -16,7 +16,7 @@
     {
       "id": "S01",
       "title": "基线 · 家常清淡 / 30分钟 / 不设限 / 无忌口 / 家里没食材",
-      "poolSize": 102,
+      "poolSize": 103,
       "picks": [],
       "missing": [],
       "note": ""
@@ -56,7 +56,7 @@
     {
       "id": "S06",
       "title": "忌口 · 不吃香菜",
-      "poolSize": 100,
+      "poolSize": 101,
       "picks": [],
       "missing": [],
       "note": ""
@@ -64,7 +64,7 @@
     {
       "id": "S07",
       "title": "忌口 · 不吃海鲜",
-      "poolSize": 91,
+      "poolSize": 92,
       "picks": [],
       "missing": [],
       "note": ""
@@ -80,7 +80,7 @@
     {
       "id": "S09",
       "title": "忌口组合 · 不吃辣 + 素食",
-      "poolSize": 54,
+      "poolSize": 55,
       "picks": [],
       "missing": [],
       "note": ""
@@ -88,7 +88,7 @@
     {
       "id": "S10",
       "title": "忌口极端 · 四项全忌（辣/香菜/海鲜/素食同时要求）",
-      "poolSize": 54,
+      "poolSize": 55,
       "picks": [],
       "missing": [],
       "note": ""
@@ -104,7 +104,7 @@
     {
       "id": "S12",
       "title": "预算紧 · 10元以内 / 家常清淡",
-      "poolSize": 51,
+      "poolSize": 52,
       "picks": [],
       "missing": [],
       "note": ""
@@ -136,7 +136,7 @@
     {
       "id": "S16",
       "title": "双紧约束 · 预算10元 + 素食",
-      "poolSize": 44,
+      "poolSize": 45,
       "picks": [],
       "missing": [],
       "note": ""
@@ -144,7 +144,7 @@
     {
       "id": "S17",
       "title": "时间紧 · 10分钟 / 家常清淡",
-      "poolSize": 52,
+      "poolSize": 53,
       "picks": [],
       "missing": [],
       "note": ""
@@ -160,7 +160,7 @@
     {
       "id": "S19",
       "title": "时间宽裕 · 1小时以上 / 家常清淡",
-      "poolSize": 130,
+      "poolSize": 131,
       "picks": [],
       "missing": [],
       "note": ""
@@ -168,7 +168,7 @@
     {
       "id": "S20",
       "title": "时间+预算双紧 · 10分钟 & 10元 / 家常清淡",
-      "poolSize": 41,
+      "poolSize": 42,
       "picks": [],
       "missing": [],
       "note": ""
@@ -176,7 +176,7 @@
     {
       "id": "S21",
       "title": "防回归 · 时间与预算均为 -1（未选择）",
-      "poolSize": 130,
+      "poolSize": 131,
       "picks": [],
       "missing": [],
       "note": ""
@@ -184,7 +184,7 @@
     {
       "id": "S22",
       "title": "食材部分齐备 · 鸡蛋 + 番茄 / 家常清淡",
-      "poolSize": 92,
+      "poolSize": 93,
       "picks": [],
       "missing": [],
       "note": ""
@@ -192,7 +192,7 @@
     {
       "id": "S23",
       "title": "食材基本齐全 · 10 种家常食材 / 家常清淡",
-      "poolSize": 86,
+      "poolSize": 87,
       "picks": [],
       "missing": [],
       "note": ""
@@ -208,7 +208,7 @@
     {
       "id": "S25",
       "title": "边缘食材 · 只有调味佐料 / 家常清淡",
-      "poolSize": 92,
+      "poolSize": 93,
       "picks": [],
       "missing": [],
       "note": ""
@@ -224,7 +224,7 @@
     {
       "id": "S27",
       "title": "软条件 · 两个人吃 / 家常清淡",
-      "poolSize": 102,
+      "poolSize": 103,
       "picks": [],
       "missing": [],
       "note": ""
@@ -248,7 +248,7 @@
     {
       "id": "S30",
       "title": "软条件 · 赶时间且不想买菜",
-      "poolSize": 50,
+      "poolSize": 51,
       "picks": [],
       "missing": [],
       "note": ""
@@ -256,7 +256,7 @@
     {
       "id": "S31",
       "title": "优先级变体 · time_budget（时间预算优先）",
-      "poolSize": 92,
+      "poolSize": 93,
       "picks": [],
       "missing": [],
       "note": ""
@@ -264,7 +264,7 @@
     {
       "id": "S32",
       "title": "优先级变体 · ingredients（食材优先）",
-      "poolSize": 102,
+      "poolSize": 103,
       "picks": [],
       "missing": [],
       "note": ""
@@ -272,7 +272,7 @@
     {
       "id": "S33",
       "title": "优先级对照 · balanced（与 S32 同条件）",
-      "poolSize": 102,
+      "poolSize": 103,
       "picks": [],
       "missing": [],
       "note": ""
@@ -280,7 +280,7 @@
     {
       "id": "S34",
       "title": "降级入口 · 全忌口 + 预算10元",
-      "poolSize": 42,
+      "poolSize": 43,
       "picks": [],
       "missing": [],
       "note": ""
@@ -304,7 +304,7 @@
     {
       "id": "S37",
       "title": "紧约束 + 食材全齐 · 10元 / 10分钟 / 有鸡蛋番茄面条",
-      "poolSize": 41,
+      "poolSize": 42,
       "picks": [],
       "missing": [],
       "note": ""
@@ -312,7 +312,7 @@
     {
       "id": "S38",
       "title": "幻觉压力 · 候选极少的窄条件（10元 / 素食 / 10分钟）",
-      "poolSize": 36,
+      "poolSize": 37,
       "picks": [],
       "missing": [],
       "note": ""
