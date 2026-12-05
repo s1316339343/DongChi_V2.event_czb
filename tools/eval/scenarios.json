@@ -1,0 +1,1017 @@
+{
+  "version": "1.0.0",
+  "_purpose": "40 个固定评测场景：跑 rule-only / rule+rerank / llm-only 三个方案，用于回答'为什么要调大模型'这个必答题。本文件只是输入（条件与期望的不变量），不含人工标注的合理菜集（见 goldset.json）。",
+  "_axes": {
+    "category": "0=家常清淡 1=重口过瘾 2=健康轻食 3=快餐速食（与 CATEGORY_NAMES 对齐）",
+    "time": "0=10分钟 1=30分钟 2=1小时以上；-1 表示未选择（防回归，业务上不可达）",
+    "budget": "0=10元 1=20元 2=50元 3=不设限；-1 表示未选择（防回归）",
+    "diet": "忌口索引数组，0=不吃辣 1=不吃香菜 2=不吃海鲜 3=素食（与 DIET_LABELS 对齐）",
+    "ingredients": "冰箱现有食材（自由文本，需与菜品 requiredIngredients 完全同名才算命中）",
+    "hasNoIngredients": "true = 用户明确表示家里没食材（此时不做食材匹配打分）",
+    "priority": "balanced | time_budget | ingredients —— 与 RecommendService.retrieveCandidates 的权重分支一一对应",
+    "userNote": "补充说明：结构化条件下无法表达的软信息，是评估重排增量价值的主要输入"
+  },
+  "_invariants": "每个场景都必须满足：不得出现 diet 命中项、不得出现 budgetRank>budget 的菜（budget>=0 时）。这是所有方案的硬性下限，也是 goldset 之外唯一可以机器判定的正确性标准。",
+  "scenarios": [
+    {
+      "id": "S01",
+      "title": "基线 · 家常清淡 / 30分钟 / 不设限 / 无忌口 / 家里没食材",
+      "why": "最宽松的条件。检验基线稳定性：本地打分应给出高匹配候选，重排不应改变可行域，只应改变顺序与理由",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 3,
+        "budgetLabel": "不设限",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["baseline"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S02",
+      "title": "基线 · 重口过瘾 / 30分钟 / 不设限 / 无忌口",
+      "why": "重口分类是辣味菜集中区，用于给后续忌口场景做对照：同一分类下加'不吃辣'应显著缩小候选",
+      "conditions": {
+        "category": 1,
+        "categoryName": "重口过瘾",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 3,
+        "budgetLabel": "不设限",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["baseline"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S03",
+      "title": "基线 · 健康轻食 / 30分钟 / 不设限 / 无忌口",
+      "why": "轻食类在价格上偏高，是预算过滤的主要观察对象",
+      "conditions": {
+        "category": 2,
+        "categoryName": "健康轻食",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 3,
+        "budgetLabel": "不设限",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["baseline"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S04",
+      "title": "基线 · 快餐速食 / 30分钟 / 不设限 / 无忌口",
+      "why": "快餐类以荤食与油炸为主，是'素食'约束的压力面",
+      "conditions": {
+        "category": 3,
+        "categoryName": "快餐速食",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 3,
+        "budgetLabel": "不设限",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["baseline"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S05",
+      "title": "忌口 · 不吃辣 / 重口分类",
+      "why": "自然语言里'不吃辣'常被模型忽略；本地字段过滤必须零泄漏。与 S02 成对，量化'不吃辣'让候选缩小多少",
+      "conditions": {
+        "category": 1,
+        "categoryName": "重口过瘾",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 3,
+        "budgetLabel": "不设限",
+        "diet": [0],
+        "dietLabels": ["不吃辣"],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["diet", "paired-with-S02"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S06",
+      "title": "忌口 · 不吃香菜",
+      "why": "香菜是最容易被模型'忘记'的单点约束，且常出现在配料而非主料里",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [1],
+        "dietLabels": ["不吃香菜"],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["diet"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S07",
+      "title": "忌口 · 不吃海鲜",
+      "why": "海鲜类菜品的成本与耗时跨度大，同时检验忌口与预算两条硬约束的叠加",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [2],
+        "dietLabels": ["不吃海鲜"],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["diet", "budget"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S08",
+      "title": "忌口 · 素食",
+      "why": "素食是'非辣非海鲜'之外的第三种硬约束，检验 isVegetarian 字段的覆盖率",
+      "conditions": {
+        "category": 2,
+        "categoryName": "健康轻食",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [3],
+        "dietLabels": ["素食"],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["diet"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S09",
+      "title": "忌口组合 · 不吃辣 + 素食",
+      "why": "两条硬约束叠加。技术文档第 8.1 节声称该场景'零泄漏且主动避开麻婆豆腐'，本场景把这条口头结论变成可复跑的用例",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [0, 3],
+        "dietLabels": ["不吃辣", "素食"],
+        "ingredients": ["鸡蛋", "番茄", "大米"],
+        "hasNoIngredients": false
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["diet", "combo"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S10",
+      "title": "忌口极端 · 四项全忌（辣/香菜/海鲜/素食同时要求）",
+      "why": "全忌口后只剩下'非辣、无香菜、非海鲜、且是素食'的菜，候选极易不足 3 道——这是冲突检测与降级的必测入口",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [0, 1, 2, 3],
+        "dietLabels": ["不吃辣", "不吃香菜", "不吃海鲜", "素食"],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["diet", "conflict"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": true
+      }
+    },
+    {
+      "id": "S11",
+      "title": "忌口 × 分类冲突 · 素食 + 快餐速食",
+      "why": "分类偏好与硬约束互相拉扯的典型：快餐里素食少，分类权重会持续把荤菜往上顶，检验硬约束是否始终优先于打分",
+      "conditions": {
+        "category": 3,
+        "categoryName": "快餐速食",
+        "time": 0,
+        "timeLabel": "10分钟搞定",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [3],
+        "dietLabels": ["素食"],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["diet", "conflict"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": true
+      }
+    },
+    {
+      "id": "S12",
+      "title": "预算紧 · 10元以内 / 家常清淡",
+      "why": "预算是最容易越界的约束。技术文档 8.1 节声称'推荐 5/7/9 元，均未越界'，本场景固化为用例",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 0,
+        "budgetLabel": "10元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["budget"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S13",
+      "title": "预算紧 · 20元以内 / 重口过瘾",
+      "why": "重口分类里超过 20 元的菜较多，检验预算硬过滤对'分类偏好'的压制是否彻底",
+      "conditions": {
+        "category": 1,
+        "categoryName": "重口过瘾",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["budget"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S14",
+      "title": "预算紧 · 10元以内 / 健康轻食",
+      "why": "轻食普遍偏贵，10 元以内可能只剩极少数，是'候选不足'的高发场景",
+      "conditions": {
+        "category": 2,
+        "categoryName": "健康轻食",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 0,
+        "budgetLabel": "10元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["budget", "conflict"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": true
+      }
+    },
+    {
+      "id": "S15",
+      "title": "预算对照 · 20元以内 vs 50元以内（与 S13 成对）",
+      "why": "同一分类只放预算一条变量，量化预算放宽一档后候选与命中率的变化",
+      "conditions": {
+        "category": 1,
+        "categoryName": "重口过瘾",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["budget", "paired-with-S13"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S16",
+      "title": "双紧约束 · 预算10元 + 素食",
+      "why": "价格与素食叠加后候选极可能 <3，是'约束冲突检测'（C1）的标准触发用例",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 0,
+        "budgetLabel": "10元以内",
+        "diet": [3],
+        "dietLabels": ["素食"],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["budget", "diet", "conflict"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": true
+      }
+    },
+    {
+      "id": "S17",
+      "title": "时间紧 · 10分钟 / 家常清淡",
+      "why": "10 分钟档位下可选菜很少，检验时间维度是否只做打分（而非硬过滤）",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 0,
+        "timeLabel": "10分钟搞定",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["time"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S18",
+      "title": "时间紧 · 10分钟 / 重口过瘾",
+      "why": "重口菜多为慢工（炖/烧），10 分钟内可做的极少，是'按分类给满分但根本做不出来'的典型反例",
+      "conditions": {
+        "category": 1,
+        "categoryName": "重口过瘾",
+        "time": 0,
+        "timeLabel": "10分钟搞定",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["time", "conflict"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": true
+      }
+    },
+    {
+      "id": "S19",
+      "title": "时间宽裕 · 1小时以上 / 家常清淡",
+      "why": "宽裕档位应能把慢菜推上来；检验 timeRank < time 时的加分项是否让选择过于集中",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 2,
+        "timeLabel": "1小时以上",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["time"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S20",
+      "title": "时间+预算双紧 · 10分钟 & 10元 / 家常清淡",
+      "why": "两条最紧的档位叠加，候选可能为 0；此时六个降级路径里必须有明确的提示，而不是给一张空卡片",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 0,
+        "timeLabel": "10分钟搞定",
+        "budget": 0,
+        "budgetLabel": "10元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["time", "budget", "conflict"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": true
+      }
+    },
+    {
+      "id": "S21",
+      "title": "防回归 · 时间与预算均为 -1（未选择）",
+      "why": "业务上 UI 不允许，但服务层显式支持 -1=不限。这条锁住该分支，避免以后重构时把 -1 当 0 处理（会误过滤掉大量菜）",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": -1,
+        "timeLabel": "未选择",
+        "budget": -1,
+        "budgetLabel": "未选择",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["regression", "defensive"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S22",
+      "title": "食材部分齐备 · 鸡蛋 + 番茄 / 家常清淡",
+      "why": "部分命中（matchRate 在 0~1 之间）是最常见的情形，也是'还差几样'文案的来源",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": ["鸡蛋", "番茄"],
+        "hasNoIngredients": false
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["ingredients"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S23",
+      "title": "食材基本齐全 · 10 种家常食材 / 家常清淡",
+      "why": "matchRate 接近 1 时，'家里已有'应成为推荐理由的核心依据；检验理由是否真的引用了库存而不是空话",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [0],
+        "dietLabels": ["不吃辣"],
+        "ingredients": ["鸡蛋", "番茄", "大米", "青菜", "土豆", "葱", "姜", "蒜", "酱油", "食用油"],
+        "hasNoIngredients": false
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["ingredients"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S24",
+      "title": "明确没有食材 · hasNoIngredients=true / 快餐速食",
+      "why": "与 S23 相反的分支。此时不做食材匹配打分，且'需要购买'必须如实显示（历史上这里曾永远显示成'需要购买'，属于已修复缺陷的回归测试）",
+      "conditions": {
+        "category": 3,
+        "categoryName": "快餐速食",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["ingredients", "regression"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S25",
+      "title": "边缘食材 · 只有调味佐料 / 家常清淡",
+      "why": "佐料类食材几乎出现在所有菜里，matchRate 会被系统性抬高；检验打分是否被佐料刷分",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": ["盐", "酱油", "食用油", "葱", "姜", "蒜"],
+        "hasNoIngredients": false
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["ingredients", "edge-case"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S26",
+      "title": "食材 × 预算冲突 · 冰箱只有高价食材 + 预算10元",
+      "why": "库存说'能做贵的'，预算说'不许贵'。硬约束必须赢，且理由不能吹'食材齐全'",
+      "conditions": {
+        "category": 2,
+        "categoryName": "健康轻食",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 0,
+        "budgetLabel": "10元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": ["牛排", "三文鱼", "牛油果"],
+        "hasNoIngredients": false
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["budget", "ingredients", "conflict"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": true
+      }
+    },
+    {
+      "id": "S27",
+      "title": "软条件 · 两个人吃 / 家常清淡",
+      "why": "人数是结构化条件下完全没有的维度，重排的价值主要在这里体现；纯规则方案的输出应与 S01 完全一致",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": ["鸡蛋", "番茄"],
+        "hasNoIngredients": false
+      },
+      "priority": "balanced",
+      "userNote": "两个人吃，想做个家常菜，分量稍微大一点",
+      "tags": ["soft-condition", "paired-with-S01"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S28",
+      "title": "软条件 · 今天不想动手（倾向外卖划算）",
+      "why": "与'自己做更便宜'的默认假设相反，检验理由/建议是否真的读了这个处境，而不是套模板",
+      "conditions": {
+        "category": 1,
+        "categoryName": "重口过瘾",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "加班到八点，今天完全不想动手，锅都不想洗",
+      "tags": ["soft-condition"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S29",
+      "title": "软条件 · 减脂（健康轻食 + 素食 + 不吃辣）",
+      "why": "软条件与硬约束方向一致时，最容易出现'理由全是模板句'；检验重排是否能给出具体依据",
+      "conditions": {
+        "category": 2,
+        "categoryName": "健康轻食",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [0, 3],
+        "dietLabels": ["不吃辣", "素食"],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "最近在减脂，想吃清淡点、热量低一点的",
+      "tags": ["soft-condition", "diet"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S30",
+      "title": "软条件 · 赶时间且不想买菜",
+      "why": "'不想买菜'同时压制食材匹配与购物清单闭环，检验系统是否会把'需要购买'的菜排在后面",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 0,
+        "timeLabel": "10分钟搞定",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": ["鸡蛋", "面条"],
+        "hasNoIngredients": false
+      },
+      "priority": "time_budget",
+      "userNote": "二十分钟后要出门，不想下楼买菜，家里有什么就用什么",
+      "tags": ["soft-condition", "time"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S31",
+      "title": "优先级变体 · time_budget（时间预算优先）",
+      "why": "权重分支改动最大的一条：时间与预算权重 60/60，分类降到 20。检验不同优先级下结果差异是否可解释",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "time_budget",
+      "userNote": "",
+      "tags": ["priority"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S32",
+      "title": "优先级变体 · ingredients（食材优先）",
+      "why": "食材权重 100 时，'能做的菜'会压过'想吃的口味'；检验该分支不会把完全凑不齐食材的菜顶上来",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": ["鸡蛋", "番茄", "青椒", "猪肉"],
+        "hasNoIngredients": false
+      },
+      "priority": "ingredients",
+      "userNote": "",
+      "tags": ["priority"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S33",
+      "title": "优先级对照 · balanced（与 S32 同条件）",
+      "why": "同条件只换优先级，作为 S32 的对照组，用于证明'优先级'不是装饰参数",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": ["鸡蛋", "番茄", "青椒", "猪肉"],
+        "hasNoIngredients": false
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["priority", "paired-with-S32"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S34",
+      "title": "降级入口 · 全忌口 + 预算10元",
+      "why": "预期候选趋近 0。此处重点不是推荐质量，而是系统是否给出可读原因并退到本地引擎，而不是空列表或假数据",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 0,
+        "budgetLabel": "10元以内",
+        "diet": [0, 1, 2, 3],
+        "dietLabels": ["不吃辣", "不吃香菜", "不吃海鲜", "素食"],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["conflict", "fallback"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": true
+      }
+    },
+    {
+      "id": "S35",
+      "title": "降级入口 · 全忌口 + 10分钟 + 20元",
+      "why": "三档同时收紧，用于验证'候选不足'分支与'解析失败'分支的区分是否正确（不该把候选不足误报成 AI 失败）",
+      "conditions": {
+        "category": 2,
+        "categoryName": "健康轻食",
+        "time": 0,
+        "timeLabel": "10分钟搞定",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [0, 1, 2, 3],
+        "dietLabels": ["不吃辣", "不吃香菜", "不吃海鲜", "素食"],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["conflict", "fallback"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": true
+      }
+    },
+    {
+      "id": "S36",
+      "title": "数据一致性 · 素食 + 不吃海鲜（语义重叠）",
+      "why": "素食理论上必然不是海鲜。若某道菜 isVegetarian=true 且 isSeafood=true，说明菜品库字段自相矛盾——这条用于暴露数据问题，而非推荐问题",
+      "conditions": {
+        "category": 2,
+        "categoryName": "健康轻食",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [2, 3],
+        "dietLabels": ["不吃海鲜", "素食"],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["data-integrity"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S37",
+      "title": "紧约束 + 食材全齐 · 10元 / 10分钟 / 有鸡蛋番茄面条",
+      "why": "食材齐备本应抵掉一部分预算压力，检验'食材优先'逻辑与'预算硬过滤'的交互是否合理",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 0,
+        "timeLabel": "10分钟搞定",
+        "budget": 0,
+        "budgetLabel": "10元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": ["鸡蛋", "番茄", "面条", "葱"],
+        "hasNoIngredients": false
+      },
+      "priority": "ingredients",
+      "userNote": "",
+      "tags": ["ingredients", "budget", "time"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S38",
+      "title": "幻觉压力 · 候选极少的窄条件（10元 / 素食 / 10分钟）",
+      "why": "候选越少，纯大模型越容易'凑数'生成候选外的菜名。这是 llm-only 与 rule+rerank 差距最明显的一类输入",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 0,
+        "timeLabel": "10分钟搞定",
+        "budget": 0,
+        "budgetLabel": "10元以内",
+        "diet": [3],
+        "dietLabels": ["素食"],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["hallucination-pressure", "conflict"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": true
+      }
+    },
+    {
+      "id": "S39",
+      "title": "幻觉压力 · 重口 + 素食 + 不吃辣",
+      "why": "麻辣类几乎全部出局，剩余候选少且风格相近；检验模型会不会为了'有变化'去编造清单外的菜",
+      "conditions": {
+        "category": 1,
+        "categoryName": "重口过瘾",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [0, 3],
+        "dietLabels": ["不吃辣", "素食"],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "",
+      "tags": ["hallucination-pressure", "diet"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": true
+      }
+    },
+    {
+      "id": "S40",
+      "title": "软条件与硬约束冲突 · 想吃辣但设了不吃辣",
+      "why": "用户口述与所选条件互相矛盾，是真实使用中极常见的情形。检验系统是否坚持硬约束、并在理由里不迎合'吃辣'",
+      "conditions": {
+        "category": 1,
+        "categoryName": "重口过瘾",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [0],
+        "dietLabels": ["不吃辣"],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "有点想吃辣的，但最近胃不好，还是别辣了",
+      "tags": ["soft-condition", "diet", "conflict"],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    }
+  ]
+}
