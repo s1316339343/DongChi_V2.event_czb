@@ -41,5 +41,6 @@ env.local.*
 /技术文档.docx
 /技术文档.pdf
 
-# 评测工作纸（由 tools/eval/build-worksheet.mjs 生成，一条命令可重建，勿入库）
+# 评测工作纸与评测输出（生成物，一条命令可重建，勿入库）
 /tools/eval/worksheet.md
+/tools/eval/out/

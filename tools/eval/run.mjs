@@ -1,0 +1,386 @@
+/**
+ * run.mjs — A4 三方案对照评测
+ *
+ * 回答的问题（国赛评委必问的那一句）
+ * ----------------------------------
+ * "既然规则引擎就够了，你为什么要调大模型？"
+ * 这个脚本用 40 个固定场景 × 3 个方案的数据表来回答，而不是靠描述。
+ *
+ * 三个方案
+ * --------
+ *   rule    纯本地规则打分（App 的降级路径，零 token）
+ *   rerank  规则检索出 12 个候选 → 云端重排 → 四道闸门校验（App 的实际路径）
+ *   llm     一次裸调用：把条件直接丢给模型，让它自由推荐（技术文档里描述的"早期实现"）
+ *
+ * 指标
+ * ----
+ *   recall@3     前 3 名命中 gold set 的比例（gold 3 道，故满分为 1.0）
+ *   atLeast1     前 3 名里至少 1 道命中 gold 的场景占比
+ *   违反率       返回菜品违反忌口/预算的比例
+ *   幻觉率       返回菜名不在菜品库里的比例（只有 llm 臂可能 > 0）
+ *   解析成功率   臂是否产出了可用结果
+ *   P50 / P95    端到端延迟
+ *
+ * 用法
+ * ----
+ *   node tools/eval/run.mjs --limit 5                    # 先抽 5 个场景冒烟（不需要 Key）
+ *   node tools/eval/run.mjs --arms rule                  # 只跑不需要 Key 的臂
+ *   set DASHSCOPE_API_KEY=sk-xxx && node tools/eval/run.mjs   # 全量 40×3
+ *   node tools/eval/run.mjs --model qwen-plus             # 换模型对比
+ *
+ * 产物：tools/eval/out/result.csv 与 tools/eval/out/summary.md
+ */
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  EVAL_DIR, loadDishes, loadScenarios,
+  scoreDishes, pickLocalTop3, buildCandidates,
+  buildSystemPrompt, buildRerankPrompt, buildConditionsBlock,
+  extractJsonObject, validateRerank, callChat,
+  isDietSafe, isBudgetSafe,
+  RESULT_COUNT, DEFAULT_MODEL
+} from './lib/kitchen.mjs';
+
+// ==================== 参数 ====================
+
+function arg(name, fallback = null) {
+  const i = process.argv.indexOf('--' + name);
+  return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
+}
+
+const LIMIT = Number(arg('limit', '0')) || 0;
+const ARMS = (arg('arms', 'rule,rerank,llm')).split(',').map(s => s.trim()).filter(Boolean);
+const MODEL = arg('model', DEFAULT_MODEL);
+const API_KEY = arg('key', process.env.DASHSCOPE_API_KEY || '');
+const OUT_DIR = join(EVAL_DIR, 'out');
+
+const NEEDS_KEY = ARMS.some(a => a === 'rerank' || a === 'llm');
+if (NEEDS_KEY && API_KEY.trim() === '') {
+  console.error('缺少 API Key：设置环境变量 DASHSCOPE_API_KEY，或传 --key sk-xxx。');
+  console.error('（可先用 --arms rule 跑不需要 Key 的臂验证流程。）');
+  process.exit(1);
+}
+
+// ==================== 数据 ====================
+
+const dishes = loadDishes();
+const byName = new Map(dishes.map(d => [d.name, d]));
+let scenarios = loadScenarios();
+if (LIMIT > 0) scenarios = scenarios.slice(0, LIMIT);
+
+const goldFile = JSON.parse(
+  (await import('node:fs')).readFileSync(join(EVAL_DIR, 'goldset.json'), 'utf8')
+);
+const goldById = new Map(goldFile.goldset.map(g => [g.id, g.picks || []]));
+
+// ==================== 三个方案 ====================
+
+class ArmError extends Error {}
+
+async function armRule(conditions, priority) {
+  const started = Date.now();
+  const scored = scoreDishes(dishes, conditions, priority);
+  const names = pickLocalTop3(scored, conditions);
+  return { names, latencyMs: Date.now() - started, tokens: 0, dropped: null, failReason: '' };
+}
+
+async function armRerank(conditions, priority, userNote) {
+  const started = Date.now();
+  const scored = scoreDishes(dishes, conditions, priority);
+  const candidates = buildCandidates(scored, conditions);
+  const candidateNames = candidates.map(c => c.name);
+  const systemPrompt = buildSystemPrompt();
+  const userPrompt = buildRerankPrompt(conditions, candidates, userNote);
+
+  let tokens = 0;
+  let lastErr = '';
+  // 与 App 一致：失败后降温重试一次，仍失败则回退本地排序
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await callWithRetry({
+        apiKey: API_KEY, model: MODEL, systemPrompt, userPrompt,
+        temperature: attempt === 0 ? 0.3 : 0.1
+      });
+      tokens += res.tokens || 0;
+      const json = extractJsonObject(res.content);
+      if (json === '') {
+        lastErr = '返回内容不是合法 JSON';
+        continue;
+      }
+      const payload = JSON.parse(json);
+      const { items, dropped } = validateRerank(payload, candidateNames, conditions);
+      if (items.length === 0) {
+        lastErr = '返回结果未通过约束校验';
+        continue;
+      }
+      return {
+        names: items.map(i => i.name),
+        candidateNames,
+        latencyMs: Date.now() - started,
+        tokens,
+        dropped,
+        failReason: ''
+      };
+    } catch (err) {
+      lastErr = err.message || String(err);
+      if (err.status === 401 || err.status === 403) break; // 认证类错误重试无意义
+    }
+  }
+  // 降级：本地排序兜底（与 App 的六条降级路径一致）
+  const names = pickLocalTop3(scored, conditions);
+  return {
+    names,
+    candidateNames,
+    latencyMs: Date.now() - started,
+    tokens,
+    dropped: null,
+    failReason: lastErr,
+    fellBack: true
+  };
+}
+
+/** 一次裸调用：不给候选清单，让模型自由推荐（"早期实现"的对照组） */
+async function armLlmOnly(conditions, priority, userNote) {
+  const started = Date.now();
+  const systemPrompt = '你是资深美食顾问。根据用户给出的条件，直接推荐 ' + RESULT_COUNT +
+    ' 道最适合的菜。严格输出 JSON：{"items":[{"name":"菜名","score":90,"reason":"理由"}]}，' +
+    '不要输出任何解释文字，不要用 markdown 代码块包裹。' +
+    'score 是 0-100 的整数，表示适合程度；理由不超过 30 个字。';
+  const lines = buildConditionsBlock(conditions, userNote);
+  lines.push('');
+  lines.push('请直接推荐 ' + RESULT_COUNT + ' 道菜，按适合程度从高到低输出 JSON。');
+  const userPrompt = lines.join('\n');
+
+  try {
+    const res = await callWithRetry({
+      apiKey: API_KEY, model: MODEL, systemPrompt, userPrompt, temperature: 0.3
+    });
+    const json = extractJsonObject(res.content);
+    if (json === '') {
+      return { names: [], latencyMs: Date.now() - started, tokens: res.tokens || 0, dropped: null, failReason: '返回内容不是合法 JSON' };
+    }
+    const payload = JSON.parse(json);
+    const items = Array.isArray(payload.items) ? payload.items : [];
+    const names = items
+      .map(i => (i && i.name ? String(i.name).trim() : ''))
+      .filter(n => n !== '')
+      .slice(0, RESULT_COUNT);
+    return {
+      names,
+      latencyMs: Date.now() - started,
+      tokens: res.tokens || 0,
+      dropped: null,
+      failReason: names.length === 0 ? '未返回任何菜名' : ''
+    };
+  } catch (err) {
+    return { names: [], latencyMs: Date.now() - started, tokens: 0, dropped: null, failReason: err.message || String(err) };
+  }
+}
+
+async function callWithRetry(opts) {
+  for (let i = 0; i < 2; i++) {
+    try {
+      return await callChat(opts);
+    } catch (err) {
+      if (err.status === 429 && i === 0) {
+        await new Promise(r => setTimeout(r, 2000));
+        continue;
+      }
+      throw err;
+    }
+  }
+}
+
+// ==================== 指标 ====================
+
+function evaluate(names, conditions, gold) {
+  const goldSet = new Set(gold);
+  const hits = names.filter(n => goldSet.has(n)).length;
+  let violations = 0;
+  let hallucinated = 0;
+  for (const name of names) {
+    const dish = byName.get(name);
+    if (!dish) {
+      hallucinated++;
+      continue;
+    }
+    if (!isDietSafe(dish, conditions.diet) || !isBudgetSafe(dish, conditions.budget)) {
+      violations++;
+    }
+  }
+  return {
+    hits,
+    recall: gold.length === 0 ? 0 : hits / gold.length,
+    atLeast1: hits > 0,
+    violations,
+    hallucinated,
+    returned: names.length,
+    ok: names.length > 0
+  };
+}
+
+function percentile(values, p) {
+  if (values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const idx = Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1));
+  return sorted[idx];
+}
+
+const round = (v, d = 3) => Math.round(v * 10 ** d) / 10 ** d;
+
+// ==================== 主循环 ====================
+
+const rows = [];
+
+for (const sc of scenarios) {
+  const conditions = sc.conditions;
+  const gold = goldById.get(sc.id) || [];
+  const userNote = sc.userNote || '';
+
+  for (const arm of ARMS) {
+    let result;
+    try {
+      if (arm === 'rule') result = await armRule(conditions, sc.priority);
+      else if (arm === 'rerank') result = await armRerank(conditions, sc.priority, userNote);
+      else if (arm === 'llm') result = await armLlmOnly(conditions, sc.priority, userNote);
+      else throw new ArmError('未知方案：' + arm);
+    } catch (err) {
+      result = { names: [], latencyMs: 0, tokens: 0, dropped: null, failReason: err.message || String(err) };
+    }
+
+    const m = evaluate(result.names, conditions, gold);
+    // 候选覆盖率：gold 有多少进了送给模型的 12 个候选。
+    // 这是重排臂的**理论上限**——重排只能在候选内排序，没进的菜再聪明也选不出来。
+    // 把"检索没召回"与"重排选错"分开，是这条评测能自证的关键。
+    let goldInCandidates = null;
+    if (Array.isArray(result.candidateNames)) {
+      const cand = new Set(result.candidateNames);
+      goldInCandidates = gold.length === 0 ? 0 : gold.filter(n => cand.has(n)).length / gold.length;
+    }
+    rows.push({
+      id: sc.id,
+      arm,
+      top1: result.names[0] || '',
+      top2: result.names[1] || '',
+      top3: result.names[2] || '',
+      recall: round(m.recall),
+      hits: m.hits,
+      atLeast1: m.atLeast1 ? 1 : 0,
+      violations: m.violations,
+      hallucinated: m.hallucinated,
+      ok: m.ok ? 1 : 0,
+      latencyMs: result.latencyMs,
+      tokens: result.tokens || 0,
+      fellBack: result.fellBack ? 1 : 0,
+      goldInCandidates: goldInCandidates === null ? '' : round(goldInCandidates),
+      droppedHallucination: result.dropped ? result.dropped.hallucination : 0,
+      droppedDiet: result.dropped ? result.dropped.dietBlocked : 0,
+      failReason: result.failReason || ''
+    });
+
+    const tag = result.fellBack ? ' (降级)' : '';
+    console.log(
+      `  ${sc.id} ${arm.padEnd(6)} recall=${m.recall.toFixed(2)} 命中${m.hits}/${gold.length}` +
+      ` 违反${m.violations} 幻觉${m.hallucinated} ${result.latencyMs}ms${tag}`
+    );
+  }
+}
+
+// ==================== 输出 ====================
+
+mkdirSync(OUT_DIR, { recursive: true });
+
+const header = ['scenario', 'arm', 'top1', 'top2', 'top3', 'hits', 'recall', 'gold_in_candidates', 'at_least_1',
+  'violations', 'hallucinated', 'ok', 'latency_ms', 'tokens', 'fell_back',
+  'dropped_hallucination', 'dropped_diet', 'fail_reason'];
+const csvLines = [header.join(',')];
+for (const r of rows) {
+  const cells = [r.id, r.arm, r.top1, r.top2, r.top3, r.hits, r.recall, r.goldInCandidates, r.atLeast1,
+    r.violations, r.hallucinated, r.ok, r.latencyMs, r.tokens, r.fellBack,
+    r.droppedHallucination, r.droppedDiet, r.failReason]
+    .map(v => {
+      const s = String(v === undefined || v === null ? '' : v);
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    });
+  csvLines.push(cells.join(','));
+}
+writeFileSync(join(OUT_DIR, 'result.csv'), '\ufeff' + csvLines.join('\n') + '\n', 'utf8');
+
+const summary = [];
+summary.push('# A4 三方案对照评测');
+summary.push('');
+summary.push(`场景 ${scenarios.length} 个 ｜ 方案 ${ARMS.join(' / ')} ｜ 模型 ${MODEL} ｜ 菜品库 ${dishes.length} 道`);
+summary.push('');
+summary.push('| 方案 | 解析成功率 | recall@3 均值 | 候选覆盖率（上限） | 至少命中 1 道 | 违反率 | 幻觉率 | P50 | P95 | 平均 tokens |');
+summary.push('|---|---|---|---|---|---|---|---|---|---|');
+
+const agg = {};
+for (const arm of ARMS) {
+  const rs = rows.filter(r => r.arm === arm);
+  if (rs.length === 0) continue;
+  const returned = rs.reduce((s, r) => s + 3, 0);
+  const violations = rs.reduce((s, r) => s + r.violations, 0);
+  const hallucinated = rs.reduce((s, r) => s + r.hallucinated, 0);
+  const lat = rs.map(r => r.latencyMs);
+  const cov = rs.filter(r => r.goldInCandidates !== '');
+  agg[arm] = {
+    okRate: rs.filter(r => r.ok).length / rs.length,
+    recall: rs.reduce((s, r) => s + r.recall, 0) / rs.length,
+    coverage: cov.length === 0 ? null : cov.reduce((s, r) => s + r.goldInCandidates, 0) / cov.length,
+    atLeast1: rs.filter(r => r.atLeast1).length / rs.length,
+    violationRate: violations / returned,
+    hallucinationRate: hallucinated / returned,
+    p50: percentile(lat, 50),
+    p95: percentile(lat, 95),
+    tokens: rs.reduce((s, r) => s + r.tokens, 0) / rs.length,
+    fallbacks: rs.filter(r => r.fellBack).length,
+    droppedHallucination: rs.reduce((s, r) => s + r.droppedHallucination, 0),
+    droppedDiet: rs.reduce((s, r) => s + r.droppedDiet, 0)
+  };
+  const a = agg[arm];
+  const covText = a.coverage === null ? '—' : a.coverage.toFixed(3);
+  summary.push(`| ${arm} | ${(a.okRate * 100).toFixed(0)}% | ${a.recall.toFixed(3)} | ${covText} | ` +
+    `${(a.atLeast1 * 100).toFixed(0)}% | ${(a.violationRate * 100).toFixed(1)}% | ` +
+    `${(a.hallucinationRate * 100).toFixed(1)}% | ${a.p50}ms | ${a.p95}ms | ${Math.round(a.tokens)} |`);
+}
+
+summary.push('');
+summary.push('## 自动结论');
+summary.push('');
+if (agg.rerank && agg.rerank.coverage !== null) {
+  summary.push(`- **重排的理论上限**：gold 进入 12 个候选的比例为 ${agg.rerank.coverage.toFixed(3)}，` +
+    `而实际 recall@3 为 ${agg.rerank.recall.toFixed(3)}。` +
+    `两者之差说明瓶颈在哪：如果上限高而实际低，问题在"重排选错"；如果上限本身就低，问题在"检索没召回"，` +
+    `此时提升重排模型是没有用的。`);
+}
+if (agg.rule && agg.rerank) {
+  const d = agg.rerank.recall - agg.rule.recall;
+  const sign = d >= 0 ? '+' : '';
+  summary.push(`- 重排相对纯规则：recall@3 ${agg.rule.recall.toFixed(3)} → ${agg.rerank.recall.toFixed(3)}` +
+    `（${sign}${d.toFixed(3)}），代价是 P50 延迟 +${Math.max(0, agg.rerank.p50 - agg.rule.p50)}ms、` +
+    `平均 ${Math.round(agg.rerank.tokens)} tokens。`);
+  summary.push(`- 重排臂在 ${agg.rerank.fallbacks}/${scenarios.length} 个场景触发降级（本地兜底），说明降级路径真实可走。`);
+}
+if (agg.llm) {
+  summary.push(`- 裸调用臂：幻觉率 ${(agg.llm.hallucinationRate * 100).toFixed(1)}%、` +
+    `违反率 ${(agg.llm.violationRate * 100).toFixed(1)}%，recall@3 ${agg.llm.recall.toFixed(3)}。`);
+  if (agg.rerank) {
+    const d = agg.rerank.recall - agg.llm.recall;
+    summary.push(`- 重排 vs 裸调用：recall@3 差 ${d >= 0 ? '+' : ''}${d.toFixed(3)}；` +
+      `裸调用的违反率与幻觉率由它自己承担，重排臂在闸门处拦下了 ` +
+      `${agg.rerank.droppedHallucination} 个越界菜名、${agg.rerank.droppedDiet} 个违规菜名。`);
+  }
+}
+summary.push('');
+summary.push('> 注意：gold set 允许跨分类标注（分类在本项目是打分权重而非硬过滤），');
+summary.push('> 因此 recall@3 的绝对值会被同时拉低，不应与其他项目的命中率横向比较。');
+summary.push('>');
+summary.push('> 另一个必须说明的局限：gold 每场景只有 3 道，top-3 只要错 1 道 recall 就从 1.0 掉到 0.67。');
+summary.push('> 单点绝对值的噪声很大，正确用法是**看方案间的相对差异**（同一批 gold、同一批场景），而不是看绝对高低。');
+
+writeFileSync(join(OUT_DIR, 'summary.md'), summary.join('\n') + '\n', 'utf8');
+
+console.log('');
+console.log(summary.join('\n'));
+console.log('');
+console.log(`已写出：${join(OUT_DIR, 'result.csv')} 与 ${join(OUT_DIR, 'summary.md')}`);
