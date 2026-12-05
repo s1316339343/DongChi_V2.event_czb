@@ -81,7 +81,7 @@ struct StepThree {
 
   build() {
     Column() {
-      // 顶部进度条（三步全亮）+ 返回按钮
+      // 顶部进度条（三问全亮）+ 返回按钮
       Row() {
         Row()
           .width(40)
