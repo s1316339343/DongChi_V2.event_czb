@@ -328,6 +328,70 @@ function checkGoldset(dishes, scenarios) {
   }
 }
 
+// ---------- --stats：gold set 自检统计（结论可直接进技术文档附录） ----------
+
+function goldsetStats(dishes, scenarios) {
+  const file = join(HERE, 'goldset.json');
+  if (!existsSync(file)) {
+    console.error('未找到 tools/eval/goldset.json');
+    process.exitCode = 1;
+    return;
+  }
+  const data = JSON.parse(readFileSync(file, 'utf8'));
+  const byId = new Map(scenarios.map(s => [s.id, s]));
+  const usage = new Map();
+  const combos = new Map();
+  const outside = [];
+  let total = 0;
+  let inReference = 0;
+  const perScenario = [];
+
+  for (const g of data.goldset) {
+    const sc = byId.get(g.id);
+    if (!sc || !Array.isArray(g.picks)) continue;
+    const ref = new Set(referencePool(dishes, sc.conditions).map(d => d.name));
+    let hit = 0;
+    for (const name of g.picks) {
+      total++;
+      usage.set(name, (usage.get(name) || 0) + 1);
+      if (ref.has(name)) {
+        hit++;
+        inReference++;
+      } else {
+        outside.push(`${g.id}「${name}」`);
+      }
+    }
+    const key = [...g.picks].sort().join('|');
+    if (!combos.has(key)) combos.set(key, []);
+    combos.get(key).push(g.id);
+    perScenario.push({ id: g.id, pool: ref.size, picks: g.picks.length, hit: hit });
+  }
+
+  const top = [...usage.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const dupCombos = [...combos.entries()].filter(([, ids]) => ids.length > 1);
+  const pct = total === 0 ? 0 : Math.round((inReference / total) * 1000) / 10;
+
+  console.log('=== gold set 统计 ===');
+  console.log(`场景 ${data.goldset.length} 个 ｜ 标注 ${total} 条 ｜ 覆盖 ${usage.size} 个不同菜品`);
+  console.log(`标注最集中的菜：${top.map(([n, c]) => `${n}(${c})`).join('、')}`);
+  console.log(`标注落在参考池内：${inReference}/${total}（${pct}%）`);
+  if (outside.length > 0) {
+    console.log(`参考池外 ${outside.length} 条（不算错：可能是跨分类或比要求更慢，但值得回看是否笔误）：`);
+    for (const o of outside) console.log('   - ' + o);
+  }
+  if (dupCombos.length > 0) {
+    console.log(`存在 ${dupCombos.length} 组完全相同的 picks 组合（请确认不是复制粘贴）：`);
+    for (const [, ids] of dupCombos) console.log('   - ' + ids.join(' / '));
+  } else {
+    console.log('无完全相同的 picks 组合 ✅（说明每个场景都是独立判断的）');
+  }
+  const narrow = perScenario.filter(s => s.pool < 3);
+  if (narrow.length > 0) {
+    console.log(`参考池不足 3 道的场景 ${narrow.length} 个（标注数应相应少于 3）：`);
+    for (const n of narrow) console.log(`   - ${n.id}: 池 ${n.pool} 道，标了 ${n.picks} 道（池内 ${n.hit}）`);
+  }
+}
+
 // ---------- main ----------
 
 const dishes = loadDishes();
@@ -340,6 +404,8 @@ if (dishes.length === 0) {
 
 if (process.argv.includes('--check')) {
   checkGoldset(dishes, scenarios);
+} else if (process.argv.includes('--stats')) {
+  goldsetStats(dishes, scenarios);
 } else {
   writeFileSync(join(HERE, 'worksheet.md'), buildWorksheet(dishes, scenarios), 'utf8');
   writeFileSync(join(HERE, 'goldset.template.json'), JSON.stringify(buildTemplate(dishes, scenarios), null, 2) + '\n', 'utf8');
