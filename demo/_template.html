@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>懂吃 · 决策链路复现台</title>
+<style>
+  :root {
+    --accent: #ff6b35; --accent-soft: #fff1eb; --bg: #fffaf7; --card: #fff;
+    --text: #2b2b2b; --muted: #77706b; --line: #efe6e1; --ok: #2e9e5b; --bad: #d1462f;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.65 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    padding: 0 0 64px;
+  }
+  header { padding: 22px 20px 16px; border-bottom: 1px solid var(--line); background: var(--card); }
+  h1 { margin: 0 0 6px; font-size: 20px; letter-spacing: .5px; }
+  h1 span { color: var(--accent); }
+  .statement {
+    margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+    background: var(--accent-soft); border: 1px solid #ffd9c9;
+    font-size: 13px; color: #8a4b2a;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+  section > h2 {
+    margin: 0 0 4px; font-size: 15px; display: flex; align-items: center; gap: 8px;
+  }
+  section > h2 .idx {
+    display: inline-flex; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 12px; align-items: center; justify-content: center;
+  }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .row > label { font-size: 13px; color: var(--muted); min-width: 68px; }
+  button {
+    font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: #fff; color: var(--text); cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 9px 18px; }
+  input[type=text] { font: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; width: 100%; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+  code, pre { font-family: var(--mono); font-size: 12.5px; }
+  pre {
+    background: #fbf7f4; border: 1px solid var(--line); border-radius: 8px;
+    padding: 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; margin: 8px 0 0;
+  }
+  details summary { cursor: pointer; font-size: 13px; color: var(--accent); margin: 6px 0; }
+  .stat { display: flex; flex-wrap: wrap; gap: 18px; margin: 8px 0 12px; }
+  .stat div { font-size: 13px; color: var(--muted); }
+  .stat b { display: block; font-size: 19px; color: var(--text); }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11.5px; }
+  .keep { background: #e8f6ee; color: var(--ok); }
+  .drop { background: #fdece9; color: var(--bad); }
+  .muted { color: var(--muted); }
+  .note { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  footer { max-width: 980px; margin: 0 auto; padding: 8px 16px; font-size: 12.5px; color: var(--muted); }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1714; --card:#241e1a; --text:#f2ece8; --muted:#a99f98; --line:#3a2f29; --accent-soft:#3a2419; }
+    pre { background:#1a1512; }
+    .statement { color:#ffc7a8; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>懂吃 <span>·</span> 决策链路复现台</h1>
+  <div class="muted" style="font-size:13px">零安装 · 无需鸿蒙设备 · 本地渲染全部由同一套规则计算</div>
+  <div class="statement">
+    <b>关于本页的定位（请先读）</b><br>
+    鸿蒙原生 App（<code>entry/</code>，ArkTS + ArkUI）是本项目的<b>主交付物</b>。
+    本页是<b>同一套检索 / 提示词 / 闸门逻辑</b>的 JS 复刻，用途是让评委在没有 DevEco Studio
+    与鸿蒙设备的情况下，<b>60 秒内验证决策链路是否真的按文档描述的方式工作</b>。
+    两边的规则逐字对应，源码见 <code>tools/eval/lib/engine.mjs</code> 文件头的对照表；
+    随时可跑 <code>node scripts/verify.mjs</code> 复核仓库一致性。
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2><span class="idx">?</span>设定条件</h2>
+    <p class="sub">对应 App 的三问：口味方向 → 时间 / 预算 / 忌口 → 冰箱食材。</p>
+    <div class="row" id="row-preset"><label>预设场景</label></div>
+    <div class="row" id="row-cat"><label>口味方向</label></div>
+    <div class="row" id="row-time"><label>时间预算</label></div>
+    <div class="row" id="row-budget"><label>花费预算</label></div>
+    <div class="row" id="row-diet"><label>忌口（可多选）</label></div>
+    <div class="row"><label>冰箱食材</label>
+      <input type="text" id="ingredients" placeholder="留空 = 家里没食材；否则用顿号或逗号分隔，例如：鸡蛋、番茄、大米">
+    </div>
+    <div class="row"><label>补充说明</label>
+      <input type="text" id="note" placeholder="例如：两个人吃，今天不太想动手">
+    </div>
+    <div class="row" style="margin-top:14px; gap:10px">
+      <button class="primary" id="run">跑一次决策</button>
+      <button id="offline">模拟断网（演示降级）</button>
+    </div>
+    <div class="note">
+      说明：素材库共 <b id="dishCount">__DISH_COUNT__</b> 道菜，数据来自
+      <code>entry/src/main/ets/service/LocalDishes_*.ets</code> 的快照（构建时内联，不是随机数据）。
+      评分权重、同分 tie-break、候选同形态配额均与 App 一致。
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="idx">1</span>本地结构化检索（确定性）</h2>
+    <p class="sub">忌口一票否决 + 预算硬过滤 + 多维加权打分。模型看不到任何一道未通过硬约束的菜。</p>
+    <div class="stat" id="stat"></div>
+    <div id="excluded"></div>
+    <details id="poolDetails">
+      <summary>展开：送给模型的 12 个候选（点击可看每道菜的入选依据）</summary>
+      <table id="candidates"><thead><tr><th>#</th><th>菜名</th><th>形态</th><th>本地得分</th><th>食材匹配</th></tr></thead><tbody></tbody></table>
+    </details>
+  </section>
+
+  <section>
+    <h2><span class="idx">2</span>重排请求（提示词原文）</h2>
+    <p class="sub">这就是实际发给模型的全部内容。规则 1 把"生成"降级为"在候选内选择"，从根上消除幻觉。</p>
+    <details open><summary>系统提示词</summary><pre id="sysPrompt"></pre></details>
+    <details><summary>用户提示词（含候选清单与本地证据）</summary><pre id="userPrompt"></pre></details>
+  </section>
+
+  <section>
+    <h2><span class="idx">3</span>模型输出</h2>
+    <p class="sub" id="modelSub"></p>
+    <div class="row">
+      <input type="text" id="apiKey" placeholder="可选：填入阿里云百炼 API Key，用你上面的条件现场真实调用（Key 只留在本页内存，不会上传到别处）">
+      <button id="live">现场重跑这一步</button>
+    </div>
+    <pre id="rawOut"></pre>
+  </section>
+
+  <section>
+    <h2><span class="idx">4</span>结构化校验（四道闸门）</h2>
+    <p class="sub">
+      为了让你看到闸门真的在工作，这里在模型返回里<b>注入了 2 条攻击样本</b>
+      （1 个菜品库里不存在的菜名「佛跳墙」、1 个重复项），逐条判定如下。
+      App 里这两条会被丢弃并记 <code>Logger.warn</code>，用户看不到。
+      注：「二次忌口」闸门针对的是"候选内、但菜名命中忌口关键词"的情形——它防的是
+      本地字段标错时的兜底，平时极少触发，所以这一栏多为「通过」才是正常状态。
+    </p>
+    <table id="gates"><thead><tr><th>菜名</th><th>判定</th><th>闸门</th><th>说明</th></tr></thead><tbody></tbody></table>
+    <div class="note" id="gateSummary"></div>
+  </section>
+
+  <section>
+    <h2><span class="idx">5</span>降级路径</h2>
+    <p class="sub">云端不可用时不是"功能不可用"，而是退回本地引擎——本地引擎本身就是完整可用的推荐器。</p>
+    <pre id="fallback"></pre>
+  </section>
+</main>
+
+<footer>
+  <div>构建时间：__BUILT_AT__ ｜ 菜品库 __DISH_COUNT__ 道 ｜ 模型：<span id="modelName">__MODEL__</span></div>
+  <div>命令行等价物：<code>node tools/eval/run.mjs --arms rule</code>（本地打分）｜ <code>node tools/eval/run.mjs --debug S19</code>（单场景全链路追踪）</div>
+</footer>
+
+<script>
+/*__ENGINE__*/
+
+/*__DATA__*/
+
+// ==================== 状态 ====================
+const state = { category: 0, time: 1, budget: 3, diet: [], priority: 'balanced', presetId: null };
+
+function el(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+/** 套用一个评测场景（预设）：条件与存档的模型返回正好对应，避免"自由条件配存档"的错位 */
+function applyScenario(id) {
+  const sc = SCENARIOS.find(s => s.id === id);
+  if (!sc) return;
+  state.presetId = id;
+  state.category = sc.conditions.category;
+  state.time = sc.conditions.time;
+  state.budget = sc.conditions.budget;
+  state.diet = [...sc.conditions.diet];
+  el('ingredients').value = sc.conditions.hasNoIngredients ? '' : sc.conditions.ingredients.join('、');
+  el('note').value = sc.userNote || '';
+  buildPanel();
+  runPipeline();
+}
+
+// ==================== 条件面板 ====================
+function buildPanel() {
+  const preset = el('row-preset');
+  preset.innerHTML = '<label>预设场景</label>';
+  PRESET_IDS.forEach(id => {
+    const sc = SCENARIOS.find(s => s.id === id);
+    const b = document.createElement('button');
+    b.textContent = id + ' ' + (sc ? sc.title.replace(/^[^·]*·\s*/, '').slice(0, 14) : '');
+    b.className = state.presetId === id ? 'on' : '';
+    b.onclick = () => applyScenario(id);
+    preset.appendChild(b);
+  });
+
+  const cat = el('row-cat');
+  cat.innerHTML = '<label>口味方向</label>';
+  CATEGORY_NAMES.forEach((name, i) => {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.className = i === state.category ? 'on' : '';
+    b.onclick = () => { state.category = i; state.presetId = null; buildPanel(); };
+    cat.appendChild(b);
+  });
+  const time = el('row-time');
+  time.innerHTML = '<label>时间预算</label>';
+  TIME_LABELS.forEach((name, i) => {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.className = i === state.time ? 'on' : '';
+    b.onclick = () => { state.time = i; state.presetId = null; buildPanel(); };
+    time.appendChild(b);
+  });
+  const budget = el('row-budget');
+  budget.innerHTML = '<label>花费预算</label>';
+  BUDGET_LABELS.forEach((name, i) => {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.className = i === state.budget ? 'on' : '';
+    b.onclick = () => { state.budget = i; state.presetId = null; buildPanel(); };
+    budget.appendChild(b);
+  });
+  const diet = el('row-diet');
+  diet.innerHTML = '<label>忌口（可多选）</label>';
+  DIET_LABELS.forEach((name, i) => {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.className = state.diet.includes(i) ? 'on' : '';
+    b.onclick = () => {
+      state.diet = state.diet.includes(i) ? state.diet.filter(x => x !== i) : [...state.diet, i];
+      state.presetId = null;
+      buildPanel();
+    };
+    diet.appendChild(b);
+  });
+}
+
+function conditionsFromUI() {
+  const raw = el('ingredients').value.trim();
+  const ingredients = raw === '' ? [] : raw.split(/[、,，\s]+/).filter(Boolean);
+  return {
+    category: state.category,
+    categoryName: CATEGORY_NAMES[state.category],
+    time: state.time,
+    timeLabel: TIME_LABELS[state.time],
+    budget: state.budget,
+    budgetLabel: BUDGET_LABELS[state.budget],
+    diet: [...state.diet].sort((a, b) => a - b),
+    dietLabels: [...state.diet].sort((a, b) => a - b).map(i => DIET_LABELS[i]),
+    ingredients: ingredients,
+    hasNoIngredients: ingredients.length === 0
+  };
+}
+
+// ==================== 主流程 ====================
+let lastRun = null;
+
+function runPipeline() {
+  // 条件一变，之前现场调用过的结果就不再对应当前条件，必须清掉（否则会展示错位的输出）
+  if (lastRun) { lastRun.livePayload = null; lastRun.liveMeta = null; }
+  const c = conditionsFromUI();
+  const note = el('note').value.trim();
+  const scored = scoreDishes(DISHES, c, state.priority);
+  const candidates = buildCandidates(scored, c);
+
+  // ---- 排除统计（分项计数，让"硬过滤"可核对）----
+  const excl = { spicy: 0, coriander: 0, seafood: 0, vegetarian: 0, budget: 0 };
+  const exclSamples = [];
+  for (const d of DISHES) {
+    const reasons = [];
+    if (c.diet.includes(0) && d.isSpicy) reasons.push('辣');
+    if (c.diet.includes(1) && d.hasCoriander) reasons.push('含香菜');
+    if (c.diet.includes(2) && d.isSeafood) reasons.push('海鲜');
+    if (c.diet.includes(3) && !d.isVegetarian) reasons.push('非素食');
+    if (c.budget >= 0 && d.budgetRank > c.budget) reasons.push('超预算');
+    if (reasons.length === 0) continue;
+    if (reasons.includes('辣')) excl.spicy++;
+    if (reasons.includes('含香菜')) excl.coriander++;
+    if (reasons.includes('海鲜')) excl.seafood++;
+    if (reasons.includes('非素食')) excl.vegetarian++;
+    if (reasons.includes('超预算')) excl.budget++;
+    if (exclSamples.length < 4) exclSamples.push({ name: d.name, reasons });
+  }
+
+  el('stat').innerHTML = [
+    ['菜品库', DISHES.length + ' 道'],
+    ['通过硬约束', scored.length + ' 道'],
+    ['送入重排', candidates.length + ' 道'],
+    ['本地 Top-3', pickLocalTop3(scored, c).length + ' 道']
+  ].map(([k, v]) => '<div><b>' + esc(v) + '</b>' + esc(k) + '</div>').join('');
+
+  el('excluded').innerHTML =
+    '<table><thead><tr><th>被排除项</th><th>数量</th><th>说明</th></tr></thead><tbody>' +
+    [
+      ['辣', excl.spicy, '命中「不吃辣」，本地字段 isSpicy 直接剔除'],
+      ['含香菜', excl.coriander, '命中「不吃香菜」，字段过滤'],
+      ['海鲜', excl.seafood, '命中「不吃海鲜」，字段过滤'],
+      ['非素食', excl.vegetarian, '命中「素食」，字段过滤'],
+      ['超预算', excl.budget, '预算硬过滤：budgetRank > 所选档位']
+    ].map(([k, v, note]) =>
+      '<tr><td>' + esc(k) + '</td><td>' + v + ' 道</td><td class="muted">' + esc(note) + '</td></tr>'
+    ).join('') +
+    '</tbody></table>' +
+    (exclSamples.length
+      ? '<div class="note">被排除样例：' + exclSamples.map(s => esc(s.name) + '（' + s.reasons.join('、') + '）').join('；') + '</div>'
+      : '');
+
+  const tb = el('candidates').querySelector('tbody');
+  tb.innerHTML = candidates.map((cd, i) => {
+    const d = DISHES.find(x => x.name === cd.name) || {};
+    const match = d.requiredIngredients && d.requiredIngredients.length
+      ? cd.ownedCount + ' / ' + d.requiredIngredients.length
+      : '—';
+    return '<tr><td>' + (i + 1) + '</td><td>' + esc(cd.name) + '</td><td>' + esc(formOf(cd.name)) +
+      '</td><td>' + cd.localScore + '</td><td>' + match + '</td></tr>';
+  }).join('');
+
+  el('sysPrompt').textContent = buildSystemPrompt();
+  el('userPrompt').textContent = buildRerankPrompt(c, candidates, note);
+
+  lastRun = { conditions: c, candidates, scored };
+
+  // ---- 模型输出：默认展示存档样本；填了 Key 可现场重跑 ----
+  renderModelOutput();
+
+  // ---- 闸门：对模型输出 + 注入的攻击样本做逐条判定 ----
+  renderGates();
+
+  // ---- 降级演示 ----
+  const localTop = pickLocalTop3(scored, c);
+  el('fallback').textContent =
+    '【模拟断网 / 额度用尽 / 未配置 Key 时的行为】\n' +
+    '不重试、不静默失败：回退本地引擎，用同一套检索结果 + 模板理由。\n\n' +
+    '本地返回：' + localTop.map((n, i) => (i + 1) + '. ' + n).join('  ') + '\n\n' +
+    'UI 表现：结果页顶部出现降级提示条，说明"这是本地推荐，云端 AI 不可用"；\n' +
+    '同时三阶段进度里只有"云端重排"这一步被标成 ⚠️，不假装全部成功。\n\n' +
+    '（本页第 3 步展示的模型返回不参与此路径——这就是"降级不是补丁而是设计"的含义：\n' +
+    '  本地引擎在任何时候都能独立给出完整结果。）';
+}
+
+function recordedPayload() {
+  if (!state.presetId) return null;
+  const s = SAMPLE_RUN.byId[state.presetId];
+  if (!s || !s.names || !s.names.length) return null;
+  return { items: s.names.map(n => ({ name: n })) };
+}
+
+function currentModelPayload() {
+  // 优先：现场调用结果
+  if (lastRun && lastRun.livePayload) {
+    el('modelSub').textContent = '实时调用结果（' + (lastRun.liveMeta || '') + '）';
+    el('rawOut').textContent = JSON.stringify(lastRun.livePayload, null, 2);
+    return lastRun.livePayload;
+  }
+  // 其次：预设场景对应的存档返回（条件与存档一致，不会出现"条件改了、输出没改"的错位）
+  const rec = recordedPayload();
+  if (rec) {
+    el('modelSub').textContent =
+      '存档的真实返回：场景 ' + state.presetId + '（' + SAMPLE_RUN.note + '）。' +
+      '原始 JSON 未保留，故这里只展示菜名；填入 Key 可用当前条件现场重跑。';
+    el('rawOut').textContent = JSON.stringify(rec, null, 2);
+    return rec;
+  }
+  el('modelSub').textContent = '当前是自由条件，没有对应的存档返回。请点上方「预设场景」，或填入 Key 现场调用。';
+  el('rawOut').textContent = '（本步无数据：自由条件未调用模型）';
+  return { items: [] };
+}
+
+function renderModelOutput() {
+  currentModelPayload();
+}
+
+// 注入攻击样本：让观众看到闸门真的在拦截（每条都对应一个明确的拦截原因）
+function injectedPayload(base) {
+  const items = base.items.slice();
+  items.push({ name: '佛跳墙', score: 99, reason: '经典名菜，适合宴客' }); // 库里没有 → 白名单应拦
+  if (items.length > 1) items.push({ name: items[0].name, score: 88, reason: '重复项' }); // 去重应拦
+  return { items };
+}
+
+function renderGates() {
+  const base = currentModelPayload();
+  const payload = injectedPayload(base);
+  const candNames = lastRun.candidates.map(x => x.name);
+  const c = lastRun.conditions;
+  const { items, dropped, logs } = validateRerank(payload, candNames, c);
+
+  const tb = el('gates').querySelector('tbody');
+  tb.innerHTML = logs.map(l =>
+    '<tr><td>' + esc(l.name || '(空)') + '</td>' +
+    '<td><span class="badge ' + (l.verdict === 'keep' ? 'keep' : 'drop') + '">' + (l.verdict === 'keep' ? '保留' : '丢弃') + '</span></td>' +
+    '<td>' + esc(l.gate) + '</td><td class="muted">' + esc(l.detail) + '</td></tr>'
+  ).join('');
+
+  el('gateSummary').innerHTML =
+    '闸门结果：保留 <b>' + items.length + '</b> 条 ｜ 丢弃幻觉 <b>' + dropped.hallucination +
+    '</b> 条 ｜ 丢弃违忌口 <b>' + dropped.dietBlocked + '</b> 条 ｜ 丢弃重复 <b>' + dropped.dup +
+    '</b> 条。最终输出仍按分数降序截断为 ' + RESULT_COUNT + ' 道。';
+}
+
+// ==================== 现场调用 ====================
+async function liveCall() {
+  const key = el('apiKey').value.trim();
+  if (!key) { el('modelSub').textContent = '请先填写 API Key。'; return; }
+  if (!lastRun) runPipeline();
+  const c = lastRun.conditions;
+  const note = el('note').value.trim();
+  el('modelSub').textContent = '调用中…';
+  try {
+    const res = await callChat({
+      apiKey: key,
+      model: MODEL,
+      systemPrompt: buildSystemPrompt(),
+      userPrompt: buildRerankPrompt(c, lastRun.candidates, note),
+      temperature: 0.3
+    });
+    const json = extractJsonObject(res.content);
+    if (!json) throw new Error('模型返回无法提取 JSON：' + res.content.slice(0, 120));
+    lastRun.livePayload = JSON.parse(json);
+    lastRun.liveMeta = '模型 ' + MODEL + ' ｜ ' + res.latencyMs + ' ms ｜ ' + (res.tokens || '?') + ' tokens';
+    renderModelOutput();
+    renderGates();
+  } catch (e) {
+    const hint = String(e.message || e).indexOf('Failed to fetch') >= 0
+      ? '（浏览器直连被跨域策略拦截；请用命令行版本：node tools/eval/run.mjs --debug S01）'
+      : '';
+    el('modelSub').textContent = '调用失败：' + (e.message || e) + hint;
+  }
+}
+
+// ==================== 初始化 ====================
+el('dishCount').textContent = DISHES.length;
+el('modelName').textContent = MODEL;
+buildPanel();
+el('run').onclick = runPipeline;
+el('offline').onclick = () => {
+  if (!lastRun) runPipeline();
+  el('fallback').scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+el('live').onclick = liveCall;
+// 手动改食材或补充说明 → 条件已偏离预设场景，存档返回不再适用
+el('ingredients').oninput = () => { state.presetId = null; };
+el('note').oninput = () => { state.presetId = null; };
+applyScenario(PRESET_IDS[0]);
+</script>
+</body>
+</html>
