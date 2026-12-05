@@ -3,7 +3,8 @@
 > 第九届传智杯全国大学生数智创新与AI应用大赛 · **AI 创新应用挑战赛（个人赛）** 参赛作品
 > 平台：HarmonyOS 6.0.2（API 22）｜语言：ArkTS / ArkUI
 >
-> 代码仓库：<https://github.com/s1316339343/DongChi_V2.event_czb>　｜　许可证：MIT
+> 代码仓库：GitHub <https://github.com/s1316339343/DongChi_V2.event_czb>　｜　**Gitee 镜像（国内直连）** <https://gitee.com/yunduanss/dong-chi_-v2>
+> 许可证：MIT
 
 ## 评委 60 秒路径
 
@@ -190,7 +191,8 @@
 
 ### 4.1 路径 A：直接装包体验（1 分钟）
 
-1. 打开 [Releases](https://github.com/s1316339343/DongChi_V2.event_czb/releases/latest)，下载 `entry-default-signed.hap`；
+1. 打开 **Gitee 发行版（国内直连）** [https://gitee.com/yunduanss/dong-chi_-v2/releases](https://gitee.com/yunduanss/dong-chi_-v2/releases)，下载 `entry-default-signed.hap`；
+   若该页暂无附件，改用 [GitHub Releases](https://github.com/s1316339343/DongChi_V2.event_czb/releases/latest)，或向作者索取（提交材料中另附）；
 2. 连上 API 22+ 的鸿蒙设备或模拟器，执行 `hdc install entry-default-signed.hap`（或把包拖进设备窗口）；
 3. 打开「懂吃」，走一遍三问决策。
 
@@ -210,7 +212,9 @@
 前置：安装 DevEco Studio 6.1.1.280+（含 HarmonyOS SDK API 22）。
 
 ```bash
-git clone https://github.com/s1316339343/DongChi_V2.event_czb.git
+# 国内网络建议用 Gitee 镜像（GitHub 克隆可能超时）
+git clone https://gitee.com/yunduanss/dong-chi_-v2.git
+# 或：git clone https://github.com/s1316339343/DongChi_V2.event_czb.git
 cd DongChi_V2.event_czb
 ```
 
