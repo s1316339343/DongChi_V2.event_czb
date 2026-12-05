@@ -238,7 +238,7 @@ Copy-Item env.example.ps1 env.local.ps1   # 把里面的 DevEcoRoot 改成自己
 
 分两层，**都不依赖网络**：
 
-**① 本地单测（8 个用例，不需要真机）** —— `entry/src/test/LocalUnit.test.ets`
+**① 本地单测（9 个用例，不需要真机）** —— `entry/src/test/LocalUnit.test.ets`
 覆盖菜品数据完整性：499 道菜 ⇄ 499 条详情一一对应、每道菜步骤结构正确、
 营养字段齐全、标签常量长度、食材分类不重复。
 
@@ -257,8 +257,13 @@ Copy-Item env.example.ps1 env.local.ps1   # 把里面的 DevEcoRoot 改成自己
 ```powershell
 node scripts/verify.mjs
 ```
-检查：无构建产物/签名材料/本地密钥入库、所有 JSON 配置可解析、菜品数据一致、
-源码无 `console.*` 残留、源码无明文 Key。
+检查 8 项：无构建产物/签名材料/本地密钥入库、所有 JSON 配置可解析、菜品数据一致（499 ⇄ 499）、
+源码无 `console.*` 残留、源码无明文 Key、**文档数字与代码一致**（用例数、菜品数）、
+**Prompt 快照与 MANIFEST.json 哈希一致**（导出后未被手改）、**复现台与菜品库同步**（防止 demo 过期）。
+
+后三项是新加的门禁，各自都能真的失败（已实测）：
+改一个字符的快照 → "被手改过"；把 499 写成 498 → "文档数字与代码不一致"；
+改了菜品库却没重跑 `build-demo.mjs` → "复现台已过期"。
 
 ### 4.4 配置云端 AI（可选）
 
@@ -357,7 +362,7 @@ entry/src/ohosTest/ets/test/  设备侧测试
 └── List.test.ets           测试聚合入口
 
 entry/src/test/               本地单测（无需真机）
-├── LocalUnit.test.ets      菜品数据完整性 / 标签常量 / 食材分类唯一性（8 个用例）
+├── LocalUnit.test.ets      菜品数据完整性 / 标签常量 / 食材分类唯一性 / 详情表与菜品库对齐（9 个用例）
 └── List.test.ets           测试聚合入口
 
 scripts/verify.mjs            仓库自检（CI 门禁，见 .github/workflows/ci.yml）

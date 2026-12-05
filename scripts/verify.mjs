@@ -13,6 +13,9 @@
  *   3. 菜品库与详情表数量对齐、菜名一一对应（数据一致性）
  *   4. 源码里没有 console.*（应统一走 Logger，否则 release 的 -remove-log 会删光日志）
  *   5. 源码里没有硬编码的 http(s) 密钥形态（sk-...）
+ *   6. 文档里的数字与代码一致（用例数、菜品数）—— 这类不一致最伤"证据化"的可信度
+ *   7. Prompt 快照与 MANIFEST.json 的哈希一致（证明导出后未被手改）
+ *   8. demo/index.html 内联的菜品数与菜品库一致（防止复现台过期后仍然对外展示）
  *
  * 用法：node scripts/verify.mjs
  * 退出码：0 通过，1 失败
@@ -23,6 +26,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import crypto from 'node:crypto';
 
 // 用 fileURLToPath 而不是 import.meta.dirname：后者要 Node 20.11+，
 // 而 DevEco Studio 自带的 node 是 18.x，直接用会直接崩在模块加载阶段。
@@ -149,6 +153,7 @@ const dishesDir = path.join(ROOT, 'entry/src/main/ets/service');
 const dishShards = fs.readdirSync(dishesDir).filter((n) => /^LocalDishes_\d+\.ets$/.test(n));
 const detailFile = path.join(dishesDir, 'DishDetailData.ets');
 
+let dishCount = 0;
 if (dishShards.length === 0 || !fs.existsSync(detailFile)) {
   fail('找不到菜品库分片或详情数据文件');
 } else {
@@ -171,6 +176,7 @@ if (dishShards.length === 0 || !fs.existsSync(detailFile)) {
   if (missingDetail.length > 0) fail(`有 ${missingDetail.length} 道菜缺详情：${missingDetail.slice(0, 5).join('、')}`);
   if (orphanDetail.length > 0) fail(`详情表有 ${orphanDetail.length} 条孤儿记录：${orphanDetail.slice(0, 5).join('、')}`);
   if (missingDetail.length === 0 && orphanDetail.length === 0) {
+    dishCount = dishNames.size;
     ok(`菜品数据一致：${dishNames.size} 道菜 ⇄ ${detailNames.size} 条详情一一对应`);
   }
 }
@@ -197,6 +203,91 @@ if (keyHits.length > 0) {
   fail(`源码中发现疑似明文 API Key：${keyHits.join(', ')}`);
 } else {
   ok('源码中未发现明文 API Key');
+}
+
+
+// ---------- 6. 文档数字与代码一致性 ----------
+// 为什么单列一项：这个项目最大的卖点是"证据化"，而数字对不上恰恰最伤这个形象
+// （历史上 README 写 9 个用例、技术文档写 12 个，实际是 8 + 11）。
+const DOC_FILES = ['README.md', '技术文档.md', '应用介绍.md'];
+const localTest = path.join(ROOT, 'entry/src/test/LocalUnit.test.ets');
+const deviceTest = path.join(ROOT, 'entry/src/ohosTest/ets/test/AiPipelineTest.test.ets');
+const countIt = (p) => (fs.existsSync(p) ? (fs.readFileSync(p, 'utf8').match(/^\s+it\(/gm) || []).length : -1);
+const localIt = countIt(localTest);
+const deviceIt = countIt(deviceTest);
+const allowedCase = new Set([localIt, deviceIt, localIt + deviceIt]);
+const numProblems = [];
+
+for (const name of DOC_FILES) {
+  const p = path.join(ROOT, name);
+  if (!fs.existsSync(p)) continue;
+  const text = fs.readFileSync(p, 'utf8');
+  text.split('\n').forEach((line, i) => {
+    const where = name + ':' + (i + 1);
+    // 用例数量：允许 本地 / 设备 / 合计 三种口径，其它数字一律视为与代码不符
+    for (const m of line.matchAll(/(\d+)\s*个用例/g)) {
+      if (!allowedCase.has(Number(m[1]))) {
+        numProblems.push(where + ' 写"' + m[1] + ' 个用例"，与代码不符（本地 ' + localIt + ' + 设备 ' + deviceIt + '）');
+      }
+    }
+    // 菜品数量：只查 3 位以上数字 + "道"，避免把"3 道菜"这类正文表述当成数据
+    for (const m of line.matchAll(/(\d{3,})\s*道/g)) {
+      if (dishCount > 0 && Number(m[1]) !== dishCount) {
+        numProblems.push(where + ' 写"' + m[1] + ' 道"，实际菜品库 ' + dishCount + ' 道');
+      }
+    }
+  });
+}
+if (numProblems.length > 0) {
+  for (const p of numProblems) fail('文档数字与代码不一致：' + p);
+} else {
+  ok('文档数字一致：用例 ' + localIt + ' + ' + deviceIt + ' = ' + (localIt + deviceIt) + '，菜品 ' + dishCount + ' 道');
+}
+
+// ---------- 7. Prompt 快照清单（是否被手改） ----------
+const promptsDir = path.join(ROOT, 'AI-PROMPTS');
+const manifestPath = path.join(promptsDir, 'MANIFEST.json');
+if (fs.existsSync(manifestPath)) {
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const manifestProblems = [];
+  const seen = new Set();
+  for (const item of manifest.files || []) {
+    seen.add(item.path);
+    const fp = path.join(promptsDir, item.path);
+    if (!fs.existsSync(fp)) {
+      manifestProblems.push('清单里的文件不存在：' + item.path);
+      continue;
+    }
+    const text = fs.readFileSync(fp, 'utf8');
+    const hash = crypto.createHash('sha256').update(text, 'utf8').digest('hex');
+    if (hash !== item.sha256) manifestProblems.push('被手改过：' + item.path);
+  }
+  const extra = fs.readdirSync(promptsDir)
+    .filter((x) => (x.endsWith('.md') || x.endsWith('.json')) && x !== 'MANIFEST.json' && !seen.has(x));
+  for (const x of extra) manifestProblems.push('清单外多出文件：' + x);
+
+  if (manifestProblems.length > 0) {
+    for (const p of manifestProblems) fail('Prompt 快照与清单不一致：' + p);
+  } else {
+    ok('Prompt 快照与清单一致（' + (manifest.files || []).length + ' 个文件未被手改）');
+  }
+}
+
+// ---------- 8. 复现台是否与菜品库同步 ----------
+const demoFile = path.join(ROOT, 'demo/index.html');
+if (fs.existsSync(demoFile)) {
+  const html = fs.readFileSync(demoFile, 'utf8');
+  const m = html.match(/const DISHES = (\[[\s\S]*?\]);\nconst SCENARIOS/);
+  if (!m) {
+    fail('demo/index.html 里找不到内联的 DISHES，无法确认是否过期（改完菜品库请重跑 build-demo.mjs）');
+  } else {
+    const inlineCount = (m[1].match(/"icon":/g) || []).length;
+    if (dishCount > 0 && inlineCount !== dishCount) {
+      fail('demo/index.html 已过期：内联 ' + inlineCount + ' 道，菜品库 ' + dishCount + ' 道 —— 请跑 node tools/eval/build-demo.mjs');
+    } else {
+      ok('复现台与菜品库同步（内联 ' + inlineCount + ' 道）');
+    }
+  }
 }
 
 // ---------- 输出 ----------

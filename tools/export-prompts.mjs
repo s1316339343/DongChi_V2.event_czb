@@ -21,6 +21,7 @@
  * 打码是唯一的改写，且只影响凭据与个人信息，不影响对话内容。
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -409,6 +410,98 @@ ${rows}
 `;
 }
 
+// ---------------------------------------------------------------- 快照清单（防手改）
+//
+// 为什么需要清单
+// --------------
+// 「Prompt 快照是真实的」这句话，评委没法只靠读文件判断 —— 一份 Markdown 完全可以是
+// 事后手写的。清单能证明一件具体且有限的事：**这些文件自导出后没有被改动过**。
+// 它证明不了来源；来源核对需要原始会话日志（含运行环境信息，不在仓库内），
+// 这一点必须在清单和 README 里写清楚，不能含糊成"已验证真实"。
+
+const MANIFEST = 'MANIFEST.json';
+
+function sha256(text) {
+  return crypto.createHash('sha256').update(text, 'utf8').digest('hex');
+}
+
+/** 从 README.md 里回读会话元信息，避免在清单里手写 */
+function readSessionMeta(outDir) {
+  const p = path.join(outDir, 'README.md');
+  if (!fs.existsSync(p)) return null;
+  const text = fs.readFileSync(p, 'utf8');
+  const id = text.match(/会话 id[：:]\s*`?([^`\n]+)`?/);
+  const span = text.match(/时间跨度[：:]\s*([^\n（(]+)/);
+  const scale = text.match(/(\d+)\s*轮对话[、,]\s*(\d+)\s*次工具调用/);
+  return {
+    id: id ? id[1].trim() : null,
+    span: span ? span[1].trim() : null,
+    turns: scale ? Number(scale[1]) : null,
+    tools: scale ? Number(scale[2]) : null
+  };
+}
+
+function buildManifest(outDir) {
+  const files = fs.readdirSync(outDir)
+    .filter((n) => n.endsWith('.md') || n.endsWith('.json'))
+    .filter((n) => n !== MANIFEST)
+    .sort();
+  return {
+    _note: '本清单只证明这些快照自导出后未被手改（逐文件 sha256）。它不能证明来源；' +
+      '来源核对需要原始会话日志（DSH 本地文件，含运行环境信息，不在仓库内）。',
+    _how: '生成：node tools/export-prompts.mjs --manifest ｜ 校验：node tools/export-prompts.mjs --verify',
+    session: readSessionMeta(outDir),
+    files: files.map((n) => {
+      const text = fs.readFileSync(path.join(outDir, n), 'utf8');
+      return { path: n, bytes: Buffer.byteLength(text, 'utf8'), sha256: sha256(text) };
+    })
+  };
+}
+
+function writeManifest(outDir) {
+  const manifest = buildManifest(outDir);
+  fs.writeFileSync(path.join(outDir, MANIFEST), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  return manifest;
+}
+
+function verifyManifest(outDir) {
+  const p = path.join(outDir, MANIFEST);
+  if (!fs.existsSync(p)) {
+    console.error(`缺少 ${path.join(outDir, MANIFEST)}，先跑 --manifest`);
+    return 1;
+  }
+  const manifest = JSON.parse(fs.readFileSync(p, 'utf8'));
+  const problems = [];
+  const seen = new Set();
+  for (const f of manifest.files) {
+    seen.add(f.path);
+    const fp = path.join(outDir, f.path);
+    if (!fs.existsSync(fp)) {
+      problems.push(`清单里的文件不存在：${f.path}`);
+      continue;
+    }
+    const text = fs.readFileSync(fp, 'utf8');
+    if (sha256(text) !== f.sha256) problems.push(`内容与清单不一致（被手改过？）：${f.path}`);
+  }
+  const extra = fs.readdirSync(outDir)
+    .filter((n) => (n.endsWith('.md') || n.endsWith('.json')) && n !== MANIFEST && !seen.has(n));
+  for (const n of extra) problems.push(`清单外的多余文件：${n}`);
+
+  console.log('=== Prompt 快照清单校验 ===');
+  console.log(`  清单文件 ${manifest.files.length} 个，清单外 ${extra.length} 个`);
+  if (manifest.session) {
+    console.log(`  会话 ${manifest.session.id || '?'} ｜ ${manifest.session.span || '?'} ｜ ` +
+      `${manifest.session.turns ?? '?'} 轮 / ${manifest.session.tools ?? '?'} 次工具调用`);
+  }
+  if (problems.length === 0) {
+    console.log('  ✅ 全部一致：快照自导出后未被改动。');
+    console.log('  说明：本校验只覆盖"未被手改"，不覆盖来源真实性（来源需原始会话日志）。');
+    return 0;
+  }
+  for (const p2 of problems) console.log(`  ❌ ${p2}`);
+  return 1;
+}
+
 // ---------------------------------------------------------------- main
 
 const argv = process.argv.slice(2);
@@ -420,8 +513,20 @@ const argOf = (name) => {
 const sessionPath = argOf('--session');
 const outDir = argOf('--out') || 'AI-PROMPTS';
 
+// --manifest / --verify 不需要会话日志：这两个模式只处理"仓库里已有的快照文件"
+if (argv.includes('--verify')) {
+  process.exit(verifyManifest(outDir));
+}
+if (argv.includes('--manifest')) {
+  const m = writeManifest(outDir);
+  console.log(`已写出 ${path.join(outDir, MANIFEST)}：${m.files.length} 个文件`);
+  process.exit(0);
+}
+
 if (!sessionPath) {
   console.error('用法: node tools/export-prompts.mjs --session <session.v4.jsonl.zstd> [--out AI-PROMPTS]');
+  console.error('      node tools/export-prompts.mjs --manifest   生成快照清单（不需要会话日志）');
+  console.error('      node tools/export-prompts.mjs --verify     校验快照是否被手改');
   process.exit(1);
 }
 
@@ -458,3 +563,5 @@ for (const chain of CHAINS) {
   console.log(`  写出 ${p}  ${(size / 1024).toFixed(1)} KB`);
 }
 console.log(`  写出 ${path.join(outDir, 'README.md')}`);
+const manifest = writeManifest(outDir);
+console.log(`  写出 ${path.join(outDir, MANIFEST)}（${manifest.files.length} 个文件，供 --verify 校验是否被手改）`);

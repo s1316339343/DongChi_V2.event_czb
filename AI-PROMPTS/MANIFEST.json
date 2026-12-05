@@ -1,0 +1,37 @@
+{
+  "_note": "本清单只证明这些快照自导出后未被手改（逐文件 sha256）。它不能证明来源；来源核对需要原始会话日志（DSH 本地文件，含运行环境信息，不在仓库内）。",
+  "_how": "生成：node tools/export-prompts.mjs --manifest ｜ 校验：node tools/export-prompts.mjs --verify",
+  "session": {
+    "id": "session-a0009cf5-ec34-4766-bd5e-357d23bf600f",
+    "span": "2026-10-13 14:09:17 ~ 2026-10-22 16:33:12",
+    "turns": 17,
+    "tools": 537
+  },
+  "files": [
+    {
+      "path": "01-代码审计与批量修复.md",
+      "bytes": 7615,
+      "sha256": "2a8ee4261a770bf4f7fe59b265916e0f94a0b82dcc1bac71a62c15c8c8411141"
+    },
+    {
+      "path": "02-架构诊断与AI重构.md",
+      "bytes": 20437,
+      "sha256": "e8c4a7e782b6fc0a7ab3f35cd5647499154fef78ddc9b55bbbf5b7479754962e"
+    },
+    {
+      "path": "03-端到端验证与可追溯性.md",
+      "bytes": 24616,
+      "sha256": "944a28469783ae9f00aa6c3453106b5a0d36556b41469c271b9a0484a790738f"
+    },
+    {
+      "path": "04-密钥治理与公开发布.md",
+      "bytes": 18375,
+      "sha256": "ac21188984971375f00ed48bd21185d7de550f27166ed123c4fd5c2e3d37f342"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2763,
+      "sha256": "c0e1c47129d4f1ee9f2e4683b45c6ccfc25c2467fff0e7278a5cfc0f1c3391b8"
+    }
+  ]
+}
