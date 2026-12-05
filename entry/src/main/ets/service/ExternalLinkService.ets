@@ -89,7 +89,7 @@ export class ExternalLinkService {
     } catch (error) {
       Logger.error('ExternalLinkService: 获取上下文失败 ' + JSON.stringify(error));
     }
-    return { copied: copied, opened: opened, keyword: keyword };
+    return { copied: copied, opened: opened, keyword: keyword } as HandoffResult;
   }
 
   /**
