@@ -11,7 +11,7 @@
 > 本作品是**鸿蒙原生 App**，但评委不必安装 DevEco Studio、也不必持有鸿蒙设备就能验证核心逻辑。
 
 **方式 1 · 最快（1 分钟，零安装）**
-双击 [`demo/index.html`](demo/index.html) —— 一个自包含的单文件页面（222 KB），
+下载 [`demo-offline.html`](https://gitee.com/yunduanss/dong-chi_-v2/releases/download/v2.0.0/demo-offline.html)（Gitee 直链）后双击打开，或直接双击仓库里的 [`demo/index.html`](demo/index.html) —— 一个自包含的单文件页面（222 KB），
 用同一套检索 / 提示词 / 闸门逻辑在浏览器里跑完整条决策链路：
 `本地检索 → 12 个候选（含被排除原因）→ 提示词原文 → 模型返回 → 四道闸门逐条判定 → 断网降级`。
 首屏有明确的定位声明（App 是主交付物，本页是同一套规则的复刻），不是替代品。
@@ -27,7 +27,7 @@
 
 | 评委手里有什么 | 能验证到哪一步 | 走哪条路 | 耗时 |
 |---|---|---|---|
-| 只有浏览器 | 决策链路是否按文档描述的方式工作（检索 / 提示词 / 闸门 / 降级） | **方式 1：双击 `demo/index.html`** | 1 分钟 |
+| 只有浏览器 | 决策链路是否按文档描述的方式工作（检索 / 提示词 / 闸门 / 降级） | **方式 1：下载 `demo-offline.html` 双击打开** | 1 分钟 |
 | 有鸿蒙设备 | 真机界面、动效、冰箱与购物清单闭环 | 方式 2：装 HAP（见 4.1） | 5 分钟 |
 | 有 DevEco Studio | 自己编译、跑单测、看代码 | 方式 3：源码编译（见 4.2） | 10 分钟 |
 | 有 Node.js | 复核 40 场景评测、gold set 校验、显著性检验 | 方式 4：`node tools/eval/...`（见 4.3） | 2 分钟 |
@@ -189,23 +189,26 @@
 > **为什么没有 `package.json` / `npm install`**：这是纯 ArkTS 工程，不是 Web 前端。
 > 依赖由 DevEco 的 SDK 与 ohpm 管理，`oh_modules/` 已在 `.gitignore` 中。
 
-### 4.1 路径 A：直接装包体验（1 分钟）
+### 4.1 路径 A：直接体验（1 分钟）
 
-1. 打开 **Gitee 发行版（国内直连）** [https://gitee.com/yunduanss/dong-chi_-v2/releases](https://gitee.com/yunduanss/dong-chi_-v2/releases)，下载 `entry-default-signed.hap`；
-   若该页暂无附件，改用 [GitHub Releases](https://github.com/s1316339343/DongChi_V2.event_czb/releases/latest)，或向作者索取（提交材料中另附）；
-2. 连上 API 22+ 的鸿蒙设备或模拟器，执行 `hdc install entry-default-signed.hap`（或把包拖进设备窗口）；
+**A1 · 零安装（推荐，不需要鸿蒙设备）**
+
+下载 **[demo-offline.html](https://gitee.com/yunduanss/dong-chi_-v2/releases/download/v2.0.0/demo-offline.html)**（Gitee 直链，国内可访问，222 KB）→ **双击用浏览器打开**。
+这是一个自包含的单文件页面，用同一套检索 / 提示词 / 闸门逻辑跑完整条决策链路，
+详细说明见[评委 60 秒路径](#评委-60-秒路径)。
+
+**A2 · 装到鸿蒙设备（需要 API 22+ 设备或模拟器）**
+
+1. 取得 `entry-default-signed.hap`：见**提交材料附件**（仓库按设计不含签名口令，
+   因此不提供预签名包；需要时可按 [4.5](#45-构建签名包需要直装时才做) 用你自己的证书本地签名）；
+2. `hdc install entry-default-signed.hap`（或把包拖进设备窗口）；
 3. 打开「懂吃」，走一遍三问决策。
 
-> 装包不需要 SDK、不需要编译。**评委若只想看界面效果，走这条。**
+> **为什么发行版里只有复现台、没有 HAP**：HAP 必须用签名证书打包，而把签名口令放进公开仓库
+> 等于泄露凭据（本项目早期曾因此整改并重写了历史）。所以安装包走提交材料附件，仓库只提供源码与复现台。
 >
-> ⚠️ **若下载失败**：GitHub 的 Release 资产域名（`objects.githubusercontent.com`）在国内部分网络不可达，
-> 表现为点下载后一直转圈或超时。这不是文件问题，按顺序试：
-> ① **Gitee 镜像 Release**（国内直连，地址见仓库主页的 Gitee 链接）；
-> ② 向作者索取 HAP（提交材料中另附）；
-> ③ 走 **4.2 从源码编译**（约 8 分钟，最稳）；
-> ④ 浏览器开启代理后重试 GitHub 链接。
->
-> 只想验证**逻辑**而不在意真机界面时，不必装包 —— 走上面的[方式 1：双击 `demo/index.html`](#评委-60-秒路径) 即可。
+> 想自己产出一个可装的包：见 [4.5 构建签名包](#45-构建签名包需要直装时才做)（需自己的
+> `.p12` / `.p7b`，且 `.p7b` 里绑定的 bundleName 必须是 `cn.dongchi.app`）。
 
 ### 4.2 路径 B：从源码编译（约 8 分钟）
 
