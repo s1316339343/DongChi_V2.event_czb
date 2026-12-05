@@ -46,7 +46,7 @@ struct Index {
       Column() {
         this.featureItem('🎯', 'AI三问决策', '口味→条件→食材，精准推荐')
         this.featureItem('🍳', '自己做 vs 外卖', '智能对比，帮你决策')
-        this.featureItem('🚀', '一键跳转', '直达外卖/买菜/教程平台')
+        this.featureItem('🚀', '一键去搜', '复制菜名，跳到外卖 / 菜谱搜索')
       }
       .width('100%')
       .padding({ left: 40, right: 40 })
