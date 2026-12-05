@@ -40,3 +40,6 @@ env.local.*
 # 技术文档导出产物（由 tools/build-doc.py 从 技术文档.md 生成，勿入库）
 /技术文档.docx
 /技术文档.pdf
+
+# 评测工作纸（由 tools/eval/build-worksheet.mjs 生成，一条命令可重建，勿入库）
+/tools/eval/worksheet.md
