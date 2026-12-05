@@ -49,7 +49,9 @@ function arg(name, fallback = null) {
 }
 
 const LIMIT = Number(arg('limit', '0')) || 0;
-const ARMS = (arg('arms', 'rule,rerank,llm')).split(',').map(s => s.trim()).filter(Boolean);
+const DEBUG_ID = arg('debug', '');
+const REPEAT = Math.max(1, Number(arg('repeat', '1')) || 1);
+let ARMS = (arg('arms', DEBUG_ID ? 'rerank' : 'rule,rerank,llm')).split(',').map(s => s.trim()).filter(Boolean);
 const MODEL = arg('model', DEFAULT_MODEL);
 const API_KEY = arg('key', process.env.DASHSCOPE_API_KEY || '');
 const OUT_DIR = join(EVAL_DIR, 'out');
@@ -66,6 +68,13 @@ if (NEEDS_KEY && API_KEY.trim() === '') {
 const dishes = loadDishes();
 const byName = new Map(dishes.map(d => [d.name, d]));
 let scenarios = loadScenarios();
+if (DEBUG_ID) {
+  scenarios = scenarios.filter(s => s.id.toLowerCase() === DEBUG_ID.toLowerCase());
+  if (scenarios.length === 0) {
+    console.error('未找到场景：' + DEBUG_ID + '（可用编号 S01–S40）');
+    process.exit(1);
+  }
+}
 if (LIMIT > 0) scenarios = scenarios.slice(0, LIMIT);
 
 const goldFile = JSON.parse(
@@ -91,6 +100,8 @@ async function armRerank(conditions, priority, userNote) {
   const candidateNames = candidates.map(c => c.name);
   const systemPrompt = buildSystemPrompt();
   const userPrompt = buildRerankPrompt(conditions, candidates, userNote);
+  // --debug 时把整条链路的原文留下：先看模型到底怎么答，再决定改 prompt
+  const trace = DEBUG_ID ? { systemPrompt, userPrompt, candidateNames, attempts: [] } : null;
 
   let tokens = 0;
   let lastErr = '';
@@ -103,12 +114,24 @@ async function armRerank(conditions, priority, userNote) {
       });
       tokens += res.tokens || 0;
       const json = extractJsonObject(res.content);
+      if (trace) {
+        trace.attempts.push({
+          attempt: attempt + 1,
+          temperature: attempt === 0 ? 0.3 : 0.1,
+          raw: res.content, json: json, items: null, dropped: null
+        });
+      }
       if (json === '') {
         lastErr = '返回内容不是合法 JSON';
         continue;
       }
       const payload = JSON.parse(json);
       const { items, dropped } = validateRerank(payload, candidateNames, conditions);
+      if (trace) {
+        const last = trace.attempts[trace.attempts.length - 1];
+        last.items = items;
+        last.dropped = dropped;
+      }
       if (items.length === 0) {
         lastErr = '返回结果未通过约束校验';
         continue;
@@ -119,10 +142,14 @@ async function armRerank(conditions, priority, userNote) {
         latencyMs: Date.now() - started,
         tokens,
         dropped,
-        failReason: ''
+        failReason: '',
+        trace
       };
     } catch (err) {
       lastErr = err.message || String(err);
+      if (trace) {
+        trace.attempts.push({ attempt: attempt + 1, temperature: attempt === 0 ? 0.3 : 0.1, error: lastErr });
+      }
       if (err.status === 401 || err.status === 403) break; // 认证类错误重试无意义
     }
   }
@@ -135,8 +162,58 @@ async function armRerank(conditions, priority, userNote) {
     tokens,
     dropped: null,
     failReason: lastErr,
-    fellBack: true
+    fellBack: true,
+    trace
   };
+}
+
+/** --debug：把一次调用里"模型看到什么、答了什么、被闸门怎么处理"全部打出来 */
+function dumpTrace(sc, result) {
+  const t = result.trace;
+  if (!t) return;
+  const line = (s = '') => console.log(s);
+  const gold = new Set(goldById.get(sc.id) || []);
+  line('');
+  line('='.repeat(78));
+  line(`DEBUG ${sc.id} · ${sc.title}`);
+  line(`条件：${sc.conditions.categoryName} / ${sc.conditions.timeLabel} / ${sc.conditions.budgetLabel}` +
+    ` / 忌口 ${sc.conditions.dietLabels.join('、') || '无'}` +
+    (sc.userNote ? ` / 补充：${sc.userNote}` : ''));
+  line(`gold set：${[...gold].join('、')}`);
+  line('='.repeat(78));
+  line('');
+  line('--- 送给模型的 12 个候选（按本地得分降序，标 T 的表示在 gold 里）---');
+  t.candidateNames.forEach((n, i) => line(`  ${String(i + 1).padStart(2)}. ${n}${gold.has(n) ? '  ← T' : ''}`));
+  line('');
+  line('--- SYSTEM PROMPT ---');
+  line(t.systemPrompt);
+  line('');
+  line('--- USER PROMPT ---');
+  line(t.userPrompt);
+  line('');
+  for (const a of t.attempts) {
+    line(`--- 第 ${a.attempt} 次调用（temperature=${a.temperature}）---`);
+    if (a.error) {
+      line('  调用异常：' + a.error);
+      line('');
+      continue;
+    }
+    line('模型原始输出：');
+    line(a.raw);
+    line('');
+    if (a.dropped) {
+      line(`闸门判定：保留 ${a.items ? a.items.length : 0} 条 | 丢幻觉 ${a.dropped.hallucination}` +
+        ` | 丢违忌口 ${a.dropped.dietBlocked} | 丢重复 ${a.dropped.dup}`);
+      if (a.items && a.items.length) {
+        a.items.forEach((it, i) => line(`  ${i + 1}. ${it.name}（${it.score}）${it.reason}`));
+      }
+    } else if (a.json === '') {
+      line('  无法提取 JSON');
+    }
+    line('');
+  }
+  line(`最终返回：${JSON.stringify(result.names)}${result.fellBack ? '（已降级到本地）' : ''}`);
+  line('='.repeat(78));
 }
 
 /** 一次裸调用：不给候选清单，让模型自由推荐（"早期实现"的对照组） */
@@ -232,23 +309,27 @@ const round = (v, d = 3) => Math.round(v * 10 ** d) / 10 ** d;
 
 const rows = [];
 
-for (const sc of scenarios) {
-  const conditions = sc.conditions;
-  const gold = goldById.get(sc.id) || [];
-  const userNote = sc.userNote || '';
+for (let rep = 0; rep < REPEAT; rep++) {
+  if (REPEAT > 1) console.log(`\n--- 第 ${rep + 1}/${REPEAT} 轮 ---`);
+  for (const sc of scenarios) {
+    const conditions = sc.conditions;
+    const gold = goldById.get(sc.id) || [];
+    const userNote = sc.userNote || '';
 
-  for (const arm of ARMS) {
-    let result;
-    try {
-      if (arm === 'rule') result = await armRule(conditions, sc.priority);
-      else if (arm === 'rerank') result = await armRerank(conditions, sc.priority, userNote);
-      else if (arm === 'llm') result = await armLlmOnly(conditions, sc.priority, userNote);
-      else throw new ArmError('未知方案：' + arm);
-    } catch (err) {
-      result = { names: [], latencyMs: 0, tokens: 0, dropped: null, failReason: err.message || String(err) };
-    }
+    for (const arm of ARMS) {
+      let result;
+      try {
+        if (arm === 'rule') result = await armRule(conditions, sc.priority);
+        else if (arm === 'rerank') result = await armRerank(conditions, sc.priority, userNote);
+        else if (arm === 'llm') result = await armLlmOnly(conditions, sc.priority, userNote);
+        else throw new ArmError('未知方案：' + arm);
+      } catch (err) {
+        result = { names: [], latencyMs: 0, tokens: 0, dropped: null, failReason: err.message || String(err) };
+      }
 
-    const m = evaluate(result.names, conditions, gold);
+      if (DEBUG_ID && arm === 'rerank') dumpTrace(sc, result);
+
+      const m = evaluate(result.names, conditions, gold);
     // 候选覆盖率：gold 有多少进了送给模型的 12 个候选。
     // 这是重排臂的**理论上限**——重排只能在候选内排序，没进的菜再聪明也选不出来。
     // 把"检索没召回"与"重排选错"分开，是这条评测能自证的关键。
@@ -259,6 +340,7 @@ for (const sc of scenarios) {
     }
     rows.push({
       id: sc.id,
+      rep: rep + 1,
       arm,
       top1: result.names[0] || '',
       top2: result.names[1] || '',
@@ -283,6 +365,7 @@ for (const sc of scenarios) {
       `  ${sc.id} ${arm.padEnd(6)} recall=${m.recall.toFixed(2)} 命中${m.hits}/${gold.length}` +
       ` 违反${m.violations} 幻觉${m.hallucinated} ${result.latencyMs}ms${tag}`
     );
+    }
   }
 }
 
@@ -290,12 +373,12 @@ for (const sc of scenarios) {
 
 mkdirSync(OUT_DIR, { recursive: true });
 
-const header = ['scenario', 'arm', 'top1', 'top2', 'top3', 'hits', 'recall', 'gold_in_candidates', 'at_least_1',
+const header = ['scenario', 'rep', 'arm', 'top1', 'top2', 'top3', 'hits', 'recall', 'gold_in_candidates', 'at_least_1',
   'violations', 'hallucinated', 'ok', 'latency_ms', 'tokens', 'fell_back',
   'dropped_hallucination', 'dropped_diet', 'fail_reason'];
 const csvLines = [header.join(',')];
 for (const r of rows) {
-  const cells = [r.id, r.arm, r.top1, r.top2, r.top3, r.hits, r.recall, r.goldInCandidates, r.atLeast1,
+  const cells = [r.id, r.rep, r.arm, r.top1, r.top2, r.top3, r.hits, r.recall, r.goldInCandidates, r.atLeast1,
     r.violations, r.hallucinated, r.ok, r.latencyMs, r.tokens, r.fellBack,
     r.droppedHallucination, r.droppedDiet, r.failReason]
     .map(v => {
@@ -309,8 +392,13 @@ writeFileSync(join(OUT_DIR, 'result.csv'), '\ufeff' + csvLines.join('\n') + '\n'
 const summary = [];
 summary.push('# A4 三方案对照评测');
 summary.push('');
-summary.push(`场景 ${scenarios.length} 个 ｜ 方案 ${ARMS.join(' / ')} ｜ 模型 ${MODEL} ｜ 菜品库 ${dishes.length} 道`);
+summary.push(`场景 ${scenarios.length} 个 ｜ 方案 ${ARMS.join(' / ')} ｜ 模型 ${MODEL} ｜ 菜品库 ${dishes.length} 道 ｜ 重复 ${REPEAT} 次`);
 summary.push('');
+if (REPEAT === 1 && ARMS.some(a => a !== 'rule')) {
+  summary.push('> ⚠️ 本次只跑了 1 轮。带模型的臂使用 temperature=0.3，实测两次运行的 rerank recall@3 为 0.100 / 0.067，');
+  summary.push('> 单次数字不足以支撑结论，正式结论请用 `--repeat 3` 重跑。');
+  summary.push('');
+}
 summary.push('| 方案 | 解析成功率 | recall@3 均值 | 候选覆盖率（上限） | 至少命中 1 道 | 违反率 | 幻觉率 | P50 | P95 | 平均 tokens |');
 summary.push('|---|---|---|---|---|---|---|---|---|---|');
 
@@ -339,7 +427,17 @@ for (const arm of ARMS) {
   };
   const a = agg[arm];
   const covText = a.coverage === null ? '—' : a.coverage.toFixed(3);
-  summary.push(`| ${arm} | ${(a.okRate * 100).toFixed(0)}% | ${a.recall.toFixed(3)} | ${covText} | ` +
+  // 多次重复时，额外给出每一轮的总体 recall，暴露 run-to-run 波动
+  let repText = '';
+  if (REPEAT > 1) {
+    const perRep = [];
+    for (let r = 1; r <= REPEAT; r++) {
+      const rr = rs.filter(x => x.rep === r);
+      perRep.push(rr.reduce((s, x) => s + x.recall, 0) / rr.length);
+    }
+    repText = `（${perRep.map(v => v.toFixed(3)).join(' / ')}）`;
+  }
+  summary.push(`| ${arm} | ${(a.okRate * 100).toFixed(0)}% | ${a.recall.toFixed(3)}${repText} | ${covText} | ` +
     `${(a.atLeast1 * 100).toFixed(0)}% | ${(a.violationRate * 100).toFixed(1)}% | ` +
     `${(a.hallucinationRate * 100).toFixed(1)}% | ${a.p50}ms | ${a.p95}ms | ${Math.round(a.tokens)} |`);
 }
