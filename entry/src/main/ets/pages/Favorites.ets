@@ -1,13 +1,15 @@
 /**
  * Favorites - 我的收藏页面
  *
- * 使用 relationalStore 本地数据库查询收藏的菜品
- * 纯本地，无任何联网功能
+ * 使用 relationalStore 本地数据库查询收藏的菜品。
+ * 数据全部来自本地；唯一的对外动作是"点外卖"——它只把关键词交给外部浏览器，
+ * 不请求、不上传任何数据（见 ExternalLinkService 的取舍说明）。
  */
 import { Logger } from '../service/Logger';
 import { common } from '@kit.AbilityKit';
 import { DbService, FavoriteDish } from '../service/DbService';
 import { RecommendService } from '../service/RecommendService';
+import { ExternalLinkService } from '../service/ExternalLinkService';
 
 @Entry
 @Component
@@ -132,40 +134,38 @@ struct Favorites {
     return cost > 0 ? '约 ¥' + cost : '-';
   }
 
-  // "看教程" — 联网功能暂未开放
-  async openTutorial(): Promise<void> {
+  /**
+   * "看教程" — 本地闭环
+   *
+   * 做法本来就在本地菜品详情页里（步骤 + 营养），旧实现却弹"联网功能暂未开发"，
+   * 等于自己把已经具备的能力堵死。现在直接进详情页。
+   */
+  openTutorial(dish: FavoriteDish): void {
     try {
-      await this.getUIContext().getPromptAction().showDialog({
-        title: '联网功能暂未开发',
-        message: '联网功能暂未开发，敬请期待',
-        buttons: [
-          {
-            text: '好的',
-            color: $r('app.color.state_success')
-          }
-        ]
+      this.getUIContext().getRouter().pushUrl({
+        url: 'pages/DishDetail',
+        params: {
+          name: dish.dishName,
+          icon: dish.dishIcon,
+          reason: dish.reason,
+          difficulty: dish.difficulty,
+          time: dish.time,
+          cost: dish.cost
+        }
       });
-    } catch (_) {
-      Logger.error('对话框取消或出错');
+    } catch (error) {
+      Logger.error('Favorites: 打开菜品详情失败 ' + JSON.stringify(error));
     }
   }
 
-  // "点外卖" — 联网功能暂未开放
-  async openDelivery(): Promise<void> {
-    try {
-      await this.getUIContext().getPromptAction().showDialog({
-        title: '联网功能暂未开发',
-        message: '联网功能暂未开发，敬请期待',
-        buttons: [
-          {
-            text: '好的',
-            color: $r('app.color.state_success')
-          }
-        ]
-      });
-    } catch (_) {
-      Logger.error('对话框取消或出错');
-    }
+  /**
+   * "点外卖" — 外部交接：复制"菜名 + 外卖"，并尝试打开该词的搜索结果。
+   * 交接不是下单，绝不伪造业务状态。
+   */
+  async openDelivery(dish: FavoriteDish): Promise<void> {
+    const ui = this.getUIContext();
+    const result = await ExternalLinkService.handoff(ui, dish.dishName + ' 外卖');
+    ExternalLinkService.toastHandoff(ui, result);
   }
 
   build() {
@@ -389,7 +389,7 @@ struct Favorites {
           .borderRadius(14)
           .margin({ top: 8 })
           .onClick(() => {
-            this.openTutorial();
+            this.openTutorial(dish);
           })
         }
         .layoutWeight(1)
@@ -431,7 +431,7 @@ struct Favorites {
           .borderRadius(14)
           .margin({ top: 8 })
           .onClick(async () => {
-            await this.openDelivery();
+            await this.openDelivery(dish);
           })
         }
         .layoutWeight(1)

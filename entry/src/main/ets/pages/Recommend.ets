@@ -7,6 +7,7 @@ import { DbService, DecisionRecord, FavoriteDish } from '../service/DbService';
 import { LOCAL_DISHES } from '../service/LocalDishes';
 import { RecommendSpeaker, DishOverview } from '../service/TtsService';
 import { Dish, DishResultData, dishToPayload } from '../model/DishModel';
+import { ExternalLinkService } from '../service/ExternalLinkService';
 
 
 @Entry
@@ -1110,22 +1111,18 @@ struct Recommend {
     }
   }
 
-  // [单机化] "点外卖" — 联网功能暂未开放
+  /**
+   * "点外卖" — 一次外部交接，不是下单
+   *
+   * 懂吃不替用户下单（外卖平台没有公开可申请的搜索接口，硬编深链在未安装时
+   * 会静默失败），但也不该用一句"暂未开发"把刚做完决策的用户拦在最后一米。
+   * 这里做的是真实可用的交接：复制"菜名 + 外卖"，并尝试打开该词的搜索结果；
+   * 两步都失败时，提示会明确告诉用户手动记下什么。
+   */
   async openDelivery(dish: Dish): Promise<void> {
-    try {
-      await this.getUIContext().getPromptAction().showDialog({
-        title: '联网功能暂未开发',
-        message: '联网功能暂未开发，敬请期待',
-        buttons: [
-          {
-            text: '好的',
-            color: $r('app.color.state_success')
-          }
-        ]
-      });
-    } catch (_) {
-      Logger.error('对话框取消或出错');
-    }
+    const ui = this.getUIContext();
+    const result = await ExternalLinkService.handoff(ui, dish.name + ' 外卖');
+    ExternalLinkService.toastHandoff(ui, result);
   }
 
   /**
