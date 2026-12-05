@@ -200,6 +200,7 @@ function buildWorksheet(dishes, scenarios) {
   lines.push('| R4 可执行性 | 食材越少、步骤越简单，越符合"能马上吃到"的场景预期 |');
   lines.push('| 排除 | 名字都对但场合不对的（重口分类里的白粥），宁缺勿滥 |');
   lines.push('| 数量 | 3 道为下限，5 道为上限；池子不足 3 道时有几道写几道，并在 `note` 说明 |');
+  lines.push('| 库外理想菜 | 你很想选、但库里没有的菜，写进 `missing` 而不是 `picks`。它不是错误，会汇总成"需求缺口"证据 |');
   lines.push('');
   lines.push('> 独立性要求：**凭直觉先写，再对照本表核验**。如果你先读完整个池子再写，gold');
   lines.push('> 会不自觉地向"列表里眼熟的那些"收敛，评测就变成自证。');
@@ -237,14 +238,15 @@ function buildWorksheet(dishes, scenarios) {
 function buildTemplate(dishes, scenarios) {
   return {
     version: '1.0.0',
-    _readme: 'A2 gold set：每个场景 3–5 道"合理菜"。picks 里的菜名必须与 LocalDishes 完全一致（脚本 --check 会校验）。note 用于记录例外与判断依据。',
+    _readme: 'A2 gold set：每个场景 3–5 道"合理菜"，菜名必须与 LocalDishes 完全一致。你在库里找不到、但确实想吃的菜写进 missing（不算错，会汇总成"需求缺口"），note 记录判断依据与例外。',
     _rules: [
       'R1 硬约束由 build-worksheet 的池子保证',
       'R2 场景贴合（口味/时间/预算档位）',
       'R3 处境合理（软条件要当真）',
       'R4 越简单越可执行越好',
       '排除名字对但场合不对的菜；3–5 道，宁缺勿滥',
-      '池子不足 3 道时，有几道写几道，--check 不会因此报错'
+      '池子不足 3 道时，有几道写几道，--check 不会因此报错',
+      'idealButMissing：库里没有但你真会选的菜写进 missing，不得写进 picks（picks 必须库内命中）'
     ],
     annotator: '',
     annotatedAt: '',
@@ -253,6 +255,7 @@ function buildTemplate(dishes, scenarios) {
       title: sc.title,
       poolSize: referencePool(dishes, sc.conditions).length,
       picks: [],
+      missing: [],
       note: ''
     }))
   };
@@ -271,12 +274,23 @@ function checkGoldset(dishes, scenarios) {
   const byId = new Map(scenarios.map(s => [s.id, s]));
   const byName = new Map(dishes.map(d => [d.name, d]));
   const problems = [];
+  const gaps = [];
   const filled = data.goldset.filter(g => Array.isArray(g.picks) && g.picks.length > 0);
   for (const g of data.goldset) {
     const sc = byId.get(g.id);
     if (!sc) {
       problems.push(`${g.id}: 场景不存在`);
       continue;
+    }
+    // missing 是"用户想要但库里没有"的菜：不是错误，而是需求缺口证据
+    if (Array.isArray(g.missing)) {
+      for (const name of g.missing) {
+        if (byName.has(name)) {
+          problems.push(`${g.id}: 「${name}」其实在库里，应写进 picks 而不是 missing`);
+        } else {
+          gaps.push({ id: g.id, name });
+        }
+      }
     }
     if (!Array.isArray(g.picks) || g.picks.length === 0) {
       problems.push(`${g.id}: 未标注`);
@@ -300,6 +314,11 @@ function checkGoldset(dishes, scenarios) {
     }
   }
   console.log(`场景 ${data.goldset.length} 个，已标注 ${filled.length} 个，总标注 ${filled.reduce((s, g) => s + g.picks.length, 0)} 道`);
+  if (gaps.length > 0) {
+    const names = [...new Set(gaps.map(g => g.name))];
+    console.log(`需求缺口（想要但库里没有）：${gaps.length} 条 / ${names.length} 个不同菜名 —— ${names.join('、')}`);
+    console.log('  ↑ 这不是错误，是菜品库的覆盖证据，可直接进技术文档的"已知局限"。');
+  }
   if (problems.length === 0) {
     console.log('✅ gold set 校验通过：菜名都存在、硬约束都满足、数量都在 3–5 之间。');
   } else {
