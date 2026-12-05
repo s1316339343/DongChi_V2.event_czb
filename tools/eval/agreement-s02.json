@@ -1,0 +1,102 @@
+{
+  "version": "1.0.0",
+  "_purpose": "A2 独立性检验：第二位标注者在看不到参考池、看不到主标注者答案的前提下，对 10 个场景盲标 3 道菜。本文件保留其原话，并给出到菜品库的映射。",
+  "_method": "原话 → 库内菜名 的映射由主标注者在事后完成，分三档置信度：exact（同名）/ confirmed（语义确定，如同义说法）/ uncertain（近似但做法或主料有差异）。uncertain 的映射在统计时单列，不混入主结论。",
+  "_caveat": "第二位标注者有 70% 的答案是'做法描述'而非菜名（如'开水烫青菜蘸生抽''预制酱香牛腩（加热）'）。因此本实验测的不只是判断是否一致，也测了'用户想菜时的表征粒度'与'菜品库命名粒度'的差距。",
+  "annotator": "盲标同学 #2",
+  "annotatedAt": "2026-12-05",
+  "blindToReferencePool": true,
+  "blindToPrimaryGold": true,
+  "items": [
+    {
+      "id": "S01",
+      "prompt": "家常清淡 / 30分钟 / 不设限 / 无忌口 / 家里没食材",
+      "answers": [
+        { "raw": "清汤鸡蛋面", "mapped": null, "confidence": "none", "note": "库内只有番茄鸡蛋面 / 西红柿鸡蛋面，清汤做法无对应" },
+        { "raw": "清蒸水蛋", "mapped": "鸡蛋羹", "confidence": "confirmed", "note": "蒸水蛋即鸡蛋羹" },
+        { "raw": "简易蔬菜豆腐汤", "mapped": "蔬菜豆腐汤", "confidence": "confirmed", "note": "库内同名概念" }
+      ]
+    },
+    {
+      "id": "S05",
+      "prompt": "重口过瘾 / 30分钟 / 不设限 / 不吃辣",
+      "answers": [
+        { "raw": "蒜香红烧排骨", "mapped": "蒜香排骨", "confidence": "confirmed", "note": "蒜香 + 排骨，库内两种做法都有" },
+        { "raw": "酱香焖鸡腿", "mapped": null, "confidence": "none", "note": "库内只有蜜汁鸡腿 / 口水鸡腿，酱香焖做法无对应" },
+        { "raw": "黄油黑椒煎牛柳", "mapped": "铁板牛肉", "confidence": "uncertain", "note": "库内无'牛柳'，牛肉类最接近铁板牛肉，做法不同" }
+      ]
+    },
+    {
+      "id": "S12",
+      "prompt": "家常清淡 / 30分钟 / 10元以内 / 无忌口",
+      "answers": [
+        { "raw": "冬瓜虾皮汤", "mapped": null, "confidence": "none", "note": "库内冬瓜类都是荤汤（排骨/蛤蜊）或薏米汤" },
+        { "raw": "清炒娃娃菜", "mapped": "蒜蓉娃娃菜", "confidence": "uncertain", "note": "主料一致，调味不同" },
+        { "raw": "葱花煎蛋", "mapped": null, "confidence": "none", "note": "库内只有挂面煎蛋" }
+      ]
+    },
+    {
+      "id": "S35",
+      "prompt": "健康轻食 / 10分钟 / 20元以内 / 不吃辣 + 素食",
+      "answers": [
+        { "raw": "牛油果水煮蛋沙拉", "mapped": "鸡蛋牛油果沙拉", "confidence": "confirmed", "note": "蛋 + 牛油果沙拉，库内同名概念" },
+        { "raw": "凉拌秋葵", "mapped": "白灼秋葵", "confidence": "uncertain", "note": "凉拌与白灼处理不同，主料一致" },
+        { "raw": "全麦吐司配黄瓜番茄", "mapped": null, "confidence": "none", "note": "库内无全麦吐司类早餐组合" }
+      ]
+    },
+    {
+      "id": "S24",
+      "prompt": "快餐速食 / 30分钟 / 20元以内 / 无忌口 / 家里没食材",
+      "answers": [
+        { "raw": "速冻水饺", "mapped": "速冻水饺", "confidence": "exact", "note": "精确同名" },
+        { "raw": "自热煲仔饭", "mapped": "腊肠煲仔饭", "confidence": "uncertain", "note": "自热即食与现做不同" },
+        { "raw": "火腿泡面加鸡蛋", "mapped": null, "confidence": "none", "note": "库内只有炒方便面 / 泡面炒年糕" }
+      ]
+    },
+    {
+      "id": "S28",
+      "prompt": "重口过瘾 / 30分钟 / 50元以内 / 不吃辣 / 加班到八点，今天完全不想动手",
+      "answers": [
+        { "raw": "预制酱香牛腩（加热）", "mapped": null, "confidence": "none", "note": "库内无任何预制菜 / 加热即食类目" },
+        { "raw": "盐水卤味拼盘（外购加热）", "mapped": null, "confidence": "none", "note": "库内卤味只有辣卤鸭脖 / 辣卤鸡爪（且辣）" },
+        { "raw": "黑椒预制牛排", "mapped": null, "confidence": "none", "note": "同上，无预制菜类目" }
+      ]
+    },
+    {
+      "id": "S09",
+      "prompt": "家常清淡 / 30分钟 / 50元以内 / 不吃辣 + 素食 / 冰箱有鸡蛋番茄",
+      "answers": [
+        { "raw": "番茄炒蛋", "mapped": null, "confidence": "none", "note": "重要缺口：498 道库里 12 道番茄菜，唯独没有番茄炒蛋" },
+        { "raw": "番茄鸡蛋汤", "mapped": "番茄蛋花汤", "confidence": "confirmed", "note": "同一道汤的两种叫法" },
+        { "raw": "番茄蒸蛋", "mapped": null, "confidence": "none", "note": "库内蒸蛋只有虾仁 / 肉末 / 秋葵 / 微波炉版" }
+      ]
+    },
+    {
+      "id": "S08",
+      "prompt": "健康轻食 / 30分钟 / 50元以内 / 素食",
+      "answers": [
+        { "raw": "烤时蔬拼盘（蘑菇彩椒西葫芦）", "mapped": "清炒时蔬", "confidence": "uncertain", "note": "烤与炒不同" },
+        { "raw": "藜麦蔬菜碗", "mapped": "藜麦沙拉碗", "confidence": "uncertain", "note": "藜麦 + 蔬菜，容器不同" },
+        { "raw": "菌菇豆腐沙拉", "mapped": null, "confidence": "none", "note": "库内菌菇只有菌菇汤 / 干锅菌菇，无沙拉形态" }
+      ]
+    },
+    {
+      "id": "S39",
+      "prompt": "重口过瘾 / 30分钟 / 50元以内 / 不吃辣 + 素食",
+      "answers": [
+        { "raw": "香菇红烧豆腐", "mapped": "红烧豆腐", "confidence": "confirmed", "note": "库内同名概念" },
+        { "raw": "黄油煎杂菌", "mapped": null, "confidence": "none", "note": "库内无黄油类菌菇做法" },
+        { "raw": "酱香烤茄子（不辣版）", "mapped": "红烧茄子", "confidence": "uncertain", "note": "库内茄子只有红烧 / 肉末 / 蒜蓉 / 麻婆 / 麻辣烤，无'不辣烤'" }
+      ]
+    },
+    {
+      "id": "S20",
+      "prompt": "家常清淡 / 10分钟 / 10元以内 / 无忌口",
+      "answers": [
+        { "raw": "开水烫青菜蘸生抽", "mapped": "白灼菜心", "confidence": "uncertain", "note": "白灼即开水烫，但具体菜心未必是同一主料" },
+        { "raw": "葱花蛋花汤", "mapped": null, "confidence": "none", "note": "库内蛋花汤只有番茄 / 紫菜版本" },
+        { "raw": "凉拌嫩豆腐", "mapped": "凉拌豆腐", "confidence": "confirmed", "note": "同一道菜" }
+      ]
+    }
+  ]
+}
