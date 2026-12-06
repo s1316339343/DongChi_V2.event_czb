@@ -169,6 +169,14 @@ def parse(md_text):
                 break
             buf.append(lines[i].strip())
             i += 1
+        # 防御：若第一行就命中 break 条件，循环体一次都没执行 → i 不前进 → 死循环。
+        # 这正是"表格中间夹了一个空行/引用行"时发生的事：
+        # 后面的孤立表格行无法进入表格分支（前一行不是分隔行），又立刻被段落分支 break，
+        # 于是构建脚本挂死（不报错、不出文件，比报错更难查）。
+        # 处理：吃掉这一行当普通段落，保证每次迭代 i 必然前进。
+        if not buf:
+            buf.append(lines[i].strip())
+            i += 1
         blocks.append(('para', ' '.join(buf)))
     return blocks
 

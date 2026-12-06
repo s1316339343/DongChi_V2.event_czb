@@ -251,7 +251,7 @@ Copy-Item env.example.ps1 env.local.ps1   # 把里面的 DevEcoRoot 改成自己
 
 分两层，**都不依赖网络**：
 
-**① 本地单测（32 个用例，不需要真机）** —— `entry/src/test/LocalUnit.test.ets`
+**① 本地单测（63 个用例，不需要真机）** —— `entry/src/test/LocalUnit.test.ets`
 覆盖菜品数据完整性：499 道菜 ⇄ 499 条详情一一对应、每道菜步骤结构正确、
 营养字段齐全、标签常量长度、食材分类不重复。
 
@@ -376,7 +376,7 @@ entry/src/ohosTest/ets/test/  设备侧测试
 └── List.test.ets           测试聚合入口
 
 entry/src/test/               本地单测（无需真机）
-├── LocalUnit.test.ets      菜品数据完整性 / 标签常量 / 食材分类唯一性 / 详情表与菜品库对齐（32 个用例）
+├── LocalUnit.test.ets      菜品数据完整性 / 标签常量 / 食材分类唯一性 / 详情表与菜品库对齐（63 个用例）
 └── List.test.ets           测试聚合入口
 
 scripts/verify.mjs            仓库自检（CI 门禁，见 .github/workflows/ci.yml）
