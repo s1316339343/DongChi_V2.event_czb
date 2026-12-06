@@ -26,6 +26,8 @@ struct Recommend {
   @State animTrigger: boolean = false;
   @State isLoading: boolean = true;
   @State isLocalRecommend: boolean = false;
+  /** C1/C2：当前条件是否把候选压得太死（由 ConstraintService 确定性判定） */
+  @State conflictHint: string = '';
   @State priorityActive: string = 'balanced'; // 实际生效的优先级
   /** 预计算的条件摘要 — 避免每次渲染重复拼接字符串 */
   @State conditionSummary: string = '';
@@ -227,6 +229,7 @@ struct Recommend {
 
       // 转换为 Dish 对象
       this.dishes = result.dishes.map(ai => Dish.fromAiDish(ai));
+      this.refreshConflictHint();
 
       // 入场动画
       this.getUIContext().animateTo({ duration: 600, curve: Curve.Smooth }, () => {
@@ -242,6 +245,7 @@ struct Recommend {
           this.category, this.time, this.budget, this.diet, this.ingredients, this.hasNoIngredients, this.priorityActive
         );
         this.dishes = result.map(ai => Dish.fromAiDish(ai));
+        this.refreshConflictHint();
       } catch (_) {
         // 极端情况下的硬编码兜底
         this.dishes = [
@@ -442,6 +446,32 @@ struct Recommend {
   /**
    * AI 失败降级本地推荐时的原因提示弹窗
    */
+  /**
+   * C1/C2 的页面侧收口：条件把候选压得太死时，给出一句人话解释。
+   * 正式的澄清交互（点选项放宽并重算）留给 C4；这里先把"为什么只有这几道"讲清楚。
+   */
+  private refreshConflictHint(): void {
+    try {
+      const analysis = RecommendService.analyzeConstraintsRaw(
+        this.category, this.time, this.budget, this.diet,
+        this.ingredients, this.hasNoIngredients, this.priorityActive
+      );
+      if (!analysis.triggered) {
+        this.conflictHint = '';
+        return;
+      }
+      if (analysis.options.length > 0) {
+        this.conflictHint = analysis.reason + '。' + analysis.options[0].label + '，可选菜会更多。';
+      } else {
+        this.conflictHint = analysis.reason + '。当前已无更宽松的档位，换个口味方向试试。';
+      }
+    } catch (e) {
+      // 提示失败不能影响推荐结果本身
+      this.conflictHint = '';
+      Logger.error('约束冲突分析失败：' + (e instanceof Error ? e.message : JSON.stringify(e)));
+    }
+  }
+
   async showLocalFallbackDialog(reason: string): Promise<void> {
     try {
       await this.getUIContext().getPromptAction().showDialog({
@@ -627,6 +657,25 @@ struct Recommend {
         .border({ width: 1, color: 'rgba(218,165,32,0.35)' })
         .margin({ bottom: 16 })
         .padding({ left: 16, right: 16 })
+      }
+
+      // 条件过紧提示条（C1/C2）：解释"为什么只有这几道"
+      if (this.conflictHint.length > 0) {
+        Row() {
+          Text('🧭')
+            .fontSize(15)
+            .margin({ right: 8 })
+          Text(this.conflictHint)
+            .fontSize(12)
+            .fontColor('#1F5C99')
+            .layoutWeight(1)
+        }
+        .width('100%')
+        .padding({ top: 10, bottom: 10, left: 16, right: 16 })
+        .backgroundColor('rgba(33,150,243,0.08)')
+        .borderRadius(12)
+        .border({ width: 1, color: 'rgba(33,150,243,0.25)' })
+        .margin({ bottom: 12 })
       }
 
       // ===== 推荐优先级切换按钮 =====

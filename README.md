@@ -1,4 +1,4 @@
-# 懂吃 DongChi · 今天吃什么，不再纠结
+# 懂吃 DongChi · 把"今天吃什么"和"这顿花多少钱"一次决定
 
 > 第九届传智杯全国大学生数智创新与AI应用大赛 · **AI 创新应用挑战赛（个人赛）** 参赛作品
 > 平台：HarmonyOS 6.0.2（API 22）｜语言：ArkTS / ArkUI
@@ -252,7 +252,7 @@ Copy-Item env.example.ps1 env.local.ps1   # 把里面的 DevEcoRoot 改成自己
 覆盖菜品数据完整性：499 道菜 ⇄ 499 条详情一一对应、每道菜步骤结构正确、
 营养字段齐全、标签常量长度、食材分类不重复。
 
-**② 设备侧测试（11 个用例，需真机或模拟器）** —— `entry/src/ohosTest/ets/test/AiPipelineTest.test.ets`
+**② 设备侧测试（21 个用例，需真机或模拟器）** —— `entry/src/ohosTest/ets/test/AiPipelineTest.test.ets`
 
 ```powershell
 & $env:HVIGOR_BAT assembleHap --mode module -p module=entry@ohosTest -p product=default
@@ -368,7 +368,7 @@ entry/src/main/ets/
 └── resources/              资源（base / dark 两套主题色，无预置凭据）
 
 entry/src/ohosTest/ets/test/  设备侧测试
-├── AiPipelineTest.test.ets AI 链路单元测试（11 个用例）
+├── AiPipelineTest.test.ets AI 链路单元测试（21 个用例）
 └── List.test.ets           测试聚合入口
 
 entry/src/test/               本地单测（无需真机）

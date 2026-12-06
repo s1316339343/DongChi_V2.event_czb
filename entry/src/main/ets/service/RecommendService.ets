@@ -7,6 +7,7 @@ import { AiDish, LocalDish, RecommendConditions, RecommendResult, ScoredDish, CA
 import { LOCAL_DISHES } from './LocalDishes';
 import { CloudAiService, CandidateDish, RerankItem, RerankResult } from './CloudAiService';
 import { DbService } from './DbService';
+import { ConstraintService, ConflictAnalysis } from './ConstraintService';
 
 // ========== 用户偏好画像（P1：个性化反馈闭环）==========
 // 从收藏 + 最近决策记录聚合而来，用于注入 AI prompt 与本地推荐打分
@@ -760,5 +761,44 @@ export class RecommendService {
    */
   public static markProfileDirty(): void {
     RecommendService.profileDirty = true;
+  }
+
+  /**
+   * C1/C2 的唯一入口：页面不直接依赖 ConstraintService 与菜品库。
+   *
+   * 这里把"将要展示的候选"作为 focus 传下去 —— 冲突判定必须对着用户真正看到的几道菜，
+   * 而不是对着整个合规池（后者实测在 40 个场景里触发 0 次）。
+   */
+  public static analyzeConstraints(
+    conditions: RecommendConditions,
+    priority: string = 'balanced',
+    profile: UserPreferenceProfile | null = null
+  ): ConflictAnalysis {
+    const scored = RecommendService.retrieveCandidates(conditions, priority, profile);
+    const focus: LocalDish[] = [];
+    const limit = Math.min(3, scored.length);
+    for (let i = 0; i < limit; i++) {
+      focus.push(scored[i].dish);
+    }
+    return ConstraintService.analyze(LOCAL_DISHES, conditions, focus);
+  }
+
+  /**
+   * 同 analyzeConstraints，但接受页面已经在用的原始参数 —— 避免页面自己拼 RecommendConditions
+   * （拼错了不会报错，只会静默给出错误的紧度证据）。
+   */
+  public static analyzeConstraintsRaw(
+    category: number,
+    time: number,
+    budget: number,
+    diet: number[],
+    ingredients: string[],
+    hasNoIngredients: boolean,
+    priority: string = 'balanced'
+  ): ConflictAnalysis {
+    const conditions = RecommendService.buildConditions(
+      category, time, budget, diet, ingredients, hasNoIngredients
+    );
+    return RecommendService.analyzeConstraints(conditions, priority, null);
   }
 }

@@ -1,4 +1,5 @@
 import aiPipelineTest from './AiPipelineTest.test';
+import clarityTest from './ClarityTest.test';
 
 /**
  * ohosTest 测试聚合入口。
@@ -12,4 +13,5 @@ import aiPipelineTest from './AiPipelineTest.test';
  */
 export default function testsuite() {
   aiPipelineTest();
+  clarityTest();
 }

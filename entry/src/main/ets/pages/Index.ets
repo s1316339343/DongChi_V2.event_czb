@@ -30,7 +30,7 @@ struct Index {
           .fontColor($r('app.color.text_primary'))
           .letterSpacing(8)
 
-        Text('今天吃什么？不再纠结')
+        Text('吃什么 · 花多少，一次决定')
           .fontSize(16)
           .fontColor($r('app.color.text_secondary'))
           .margin({ top: 12 })

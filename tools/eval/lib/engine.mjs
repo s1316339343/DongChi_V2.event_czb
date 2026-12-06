@@ -160,7 +160,7 @@ export function scoreDishes(dishes, conditions, priority = 'balanced') {
 }
 
 /** 本地推荐（对应 pickAndExplain，offset 固定 0） */
-export function pickLocalTop3(scored, conditions) {
+export function pickLocalDishes(scored, conditions) {
   const selected = [];
   const used = new Set();
 
@@ -189,7 +189,11 @@ export function pickLocalTop3(scored, conditions) {
       selected.push(s.dish);
     }
   }
-  return selected.slice(0, RESULT_COUNT).map(d => d.name);
+  return selected.slice(0, RESULT_COUNT);
+}
+
+export function pickLocalTop3(scored, conditions) {
+  return pickLocalDishes(scored, conditions).map(d => d.name);
 }
 
 // ---- 本地模板理由（逐字对齐 RecommendService.pickAndExplain 的文案）----
@@ -220,34 +224,7 @@ export function hasRequiredIngredients(required, userIngredients) {
 
 /** 本地推荐的完整返回（含理由）：对应 pickAndExplain 的挑选 + 理由生成 */
 export function localPicks(scored, conditions) {
-  const dishes = scored.length === 0 ? [] : (() => {
-    const selected = [];
-    const used = new Set();
-    const pickUnique = (predicate, count) => {
-      let eligible = 0;
-      for (const s of scored) if (predicate(s.dish)) eligible++;
-      if (eligible === 0) return;
-      for (const s of scored) {
-        if (selected.length >= count) break;
-        const dish = s.dish;
-        if (!predicate(dish)) continue;
-        if (used.has(dish.name)) continue;
-        used.add(dish.name);
-        selected.push(dish);
-      }
-    };
-    pickUnique(d => d.category === conditions.category, 5);
-    pickUnique(d => d.category !== conditions.category, 5);
-    if (selected.length < 3) {
-      for (const s of scored) {
-        if (selected.length >= 3) break;
-        if (used.has(s.dish.name)) continue;
-        used.add(s.dish.name);
-        selected.push(s.dish);
-      }
-    }
-    return selected.slice(0, RESULT_COUNT);
-  })();
+  const dishes = pickLocalDishes(scored, conditions);
 
   return dishes.map((dish, index) => {
     const required = dish.requiredIngredients || [];
