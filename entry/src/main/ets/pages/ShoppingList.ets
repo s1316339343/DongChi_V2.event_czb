@@ -3,6 +3,7 @@ import { UiAction } from '../service/UiAction';
 import { Logger } from '../service/Logger';
 import { fileIo as fs, picker } from '@kit.CoreFileKit';
 import pasteboard from '@ohos.pasteboard';
+import { PageHeader } from '../components/PageHeader';
 
 // 食材用量预估
 interface IngredientItem {
@@ -205,30 +206,7 @@ struct ShoppingList {
   build() {
     Column() {
       // ===== 顶部导航栏 =====
-      Row() {
-        Text('←')
-          .fontSize(22)
-          .fontColor($r('app.color.text_primary'))
-          .onClick(() => {
-            this.getUIContext().getRouter().back();
-          })
-
-        Blank()
-
-        Text('购物清单')
-          .fontSize(18)
-          .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
-
-        Blank()
-
-        // 占位，保持标题居中
-        Text('  ')
-          .fontSize(22)
-      }
-      .width('100%')
-      .padding({ left: 20, right: 20, top: 16, bottom: 16 })
-      .alignItems(VerticalAlign.Center)
+      PageHeader({ title: '购物清单' })
 
       if (this.dishes.length === 0) {
         // 空状态

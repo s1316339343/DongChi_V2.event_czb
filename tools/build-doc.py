@@ -276,11 +276,11 @@ def build(md_path, docx_path):
                 else:
                     p.add_run().add_break(WD_BREAK.PAGE)   # 每章另起一页
                 p.paragraph_format.space_after = Pt(8)
-                set_run_font(p.add_run(text), CJK_FONT, 17, True, RGBColor(0x1A, 0x1A, 0x1A))
+                set_run_font(p.add_run(text), CJK_FONT, 16, True, RGBColor(0x1A, 0x1A, 0x1A))
                 first_h1 = False
             elif level == 3:
-                p.paragraph_format.space_before = Pt(12)
-                p.paragraph_format.space_after = Pt(5)
+                p.paragraph_format.space_before = Pt(10)
+                p.paragraph_format.space_after = Pt(4)
                 set_run_font(p.add_run(text), CJK_FONT, 13, True, ACCENT)
             else:
                 p.paragraph_format.space_before = Pt(8)

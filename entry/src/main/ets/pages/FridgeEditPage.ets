@@ -10,6 +10,7 @@ import { Logger } from '../service/Logger';
  */
 import { DbService } from '../service/DbService';
 import { IngredientCategory, INGREDIENT_CATEGORIES } from '../service/IngredientCategories';
+import { PageHeader } from '../components/PageHeader';
 
 
 @Entry
@@ -161,35 +162,7 @@ struct FridgeEditPage {
   build() {
     Column() {
       // ===== 顶部导航栏 =====
-      Row() {
-        Text('←')
-          .fontSize(22)
-          .fontColor($r('app.color.text_primary'))
-          .onClick(() => {
-            this.getUIContext().getRouter().back();
-          })
-
-        Blank()
-
-        Column() {
-          Text(this.fridgeName || '新建冰箱')
-            .fontSize(18)
-            .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.text_primary'))
-          Text('勾选放入冰箱的食材')
-            .fontSize(11)
-            .fontColor($r('app.color.text_light'))
-        }
-        .alignItems(HorizontalAlign.Center)
-
-        Blank()
-
-        Text('  ')
-          .fontSize(22)
-      }
-      .width('100%')
-      .padding({ left: 20, right: 20, top: 16, bottom: 8 })
-      .alignItems(VerticalAlign.Center)
+      PageHeader({ title: '勾选放入冰箱的食材' })
 
       // ===== 已选食材概览 =====
       if (this.selectedIngredients.length > 0) {

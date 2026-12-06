@@ -8,6 +8,7 @@ import { Logger } from '../service/Logger';
 import { common } from '@kit.AbilityKit';
 import { DbService, DecisionRecord } from '../service/DbService';
 import { RecommendService } from '../service/RecommendService';
+import { BasicDataSource } from '../model/BasicDataSource';
 
 interface DisplayDish {
   name: string;
@@ -29,6 +30,8 @@ interface RecommendParams {
 struct DecisionRecords {
   @State showContent: boolean = false;
   @State records: DecisionRecord[] = [];
+  /** E5：LazyForEach 数据源（与收藏页同口径） */
+  private recSource: BasicDataSource<DecisionRecord> = new BasicDataSource<DecisionRecord>();
   @State isLoading: boolean = true;
   /** 记录 id → 解析后的菜品列表。缓存起来，避免每帧在 ForEach 里重新 JSON.parse */
   @State parsedDishMap: Map<number, DisplayDish[]> = new Map();
@@ -56,6 +59,7 @@ struct DecisionRecords {
     try {
       const records = await DbService.getAllDecisions(context);
       this.records = records;
+      this.recSource.reload(records);
       // 一次性解析所有记录的菜品，供渲染直接读取
       const cache: Map<number, DisplayDish[]> = new Map();
       for (const record of records) {
@@ -67,6 +71,7 @@ struct DecisionRecords {
     } catch (error) {
       Logger.error('加载决策记录失败：' + JSON.stringify(error));
       this.records = [];
+      this.recSource.reload([]);
       this.parsedDishMap = new Map();
     } finally {
       this.isLoading = false;
@@ -354,17 +359,17 @@ struct DecisionRecords {
         .alignItems(HorizontalAlign.Center)
       } else {
         // 记录列表
-        Scroll() {
-          Column() {
-            ForEach(this.records, (record: DecisionRecord, index: number) => {
-              this.recordCard(record, index)
+        List() {
+            LazyForEach(this.recSource, (record: DecisionRecord, index: number) => {
+              ListItem() {
+                this.recordCard(record, index)
+              }
             }, (record: DecisionRecord, index: number) => (record.id ?? index).toString())
           }
           .width('100%')
-.padding({ left: 20, right: 20, bottom: 36 })
-        }
-        .edgeEffect(EdgeEffect.Spring)
-        .layoutWeight(1)
+          .padding({ left: 20, right: 20, bottom: 36 })
+          .edgeEffect(EdgeEffect.Spring)
+          .layoutWeight(1)
       }
     }
     .width('100%')

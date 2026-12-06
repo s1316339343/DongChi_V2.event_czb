@@ -1,4 +1,5 @@
 
+import { PageHeader } from '../components/PageHeader';
 @Entry
 @Component
 struct ProfileDetail {
@@ -22,29 +23,7 @@ struct ProfileDetail {
   build() {
     Column() {
       // 顶部导航栏
-      Row() {
-        Text('←')
-          .fontSize(22)
-          .fontColor($r('app.color.text_primary'))
-          .onClick(() => {
-            this.getUIContext().getRouter().back();
-          })
-
-        Blank()
-
-        Text('个人资料')
-          .fontSize(18)
-          .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
-
-        Blank()
-
-        Text('  ')
-          .fontSize(22)
-      }
-      .width('100%')
-      .padding({ left: 20, right: 20, top: 16, bottom: 16 })
-      .alignItems(VerticalAlign.Center)
+      PageHeader({ title: '个人资料' })
 
       // 头像
       Column() {

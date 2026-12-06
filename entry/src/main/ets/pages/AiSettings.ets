@@ -18,6 +18,7 @@ import { UiAction } from '../service/UiAction';
 import { common } from '@kit.AbilityKit';
 import { CloudAiService } from '../service/CloudAiService';
 import { CloudAiConfig, CloudAiTestResult } from '../service/AiTypes';
+import { PageHeader } from '../components/PageHeader';
 
 /** 百炼控制台 API Key 页面（提示用户去哪里申请） */
 const CONSOLE_HINT = 'https://bailian.console.aliyun.com/settings/api-key';
@@ -100,29 +101,7 @@ struct AiSettings {
   build() {
     Column() {
       // ========== 顶部导航栏 ==========
-      Row() {
-        Text('←')
-          .fontSize(22)
-          .fontColor($r('app.color.text_primary'))
-          .onClick(() => {
-            this.getUIContext().getRouter().back();
-          })
-
-        Blank()
-
-        Text('AI 能力设置')
-          .fontSize(18)
-          .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
-
-        Blank()
-
-        Text('  ')
-          .fontSize(22)
-      }
-      .width('100%')
-      .padding({ left: 20, right: 20, top: 16, bottom: 16 })
-      .alignItems(VerticalAlign.Center)
+      PageHeader({ title: 'AI 能力设置' })
 
       Scroll() {
         Column() {

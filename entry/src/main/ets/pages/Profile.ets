@@ -1,4 +1,5 @@
 
+import { PageHeader } from '../components/PageHeader';
 // 默认账号（自动登录用）
 const DEFAULT_ACCOUNT: string = 'admin';
 const DEFAULT_USERNAME: string = '本地测试';
@@ -22,30 +23,7 @@ struct Profile {
       // ========== 主页面内容 ==========
       Column() {
         // 顶部导航栏
-        Row() {
-          Text('←')
-            .fontSize(22)
-            .fontColor($r('app.color.text_primary'))
-            .onClick(() => {
-              this.getUIContext().getRouter().back();
-            })
-
-          Blank()
-
-          Text('我的')
-            .fontSize(18)
-            .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.text_primary'))
-
-          Blank()
-
-          // 占位，保持标题居中
-          Text('  ')
-            .fontSize(22)
-        }
-        .width('100%')
-        .padding({ left: 20, right: 20, top: 16, bottom: 16 })
-        .alignItems(VerticalAlign.Center)
+        PageHeader({ title: '我的' })
 
         // 头像/用户区域 - 点击查看个人资料
         Column() {

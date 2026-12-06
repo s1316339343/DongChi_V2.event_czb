@@ -10,12 +10,19 @@ import { common } from '@kit.AbilityKit';
 import { DbService, FavoriteDish } from '../service/DbService';
 import { RecommendService } from '../service/RecommendService';
 import { ExternalLinkService } from '../service/ExternalLinkService';
+import { BasicDataSource } from '../model/BasicDataSource';
 
 @Entry
 @Component
 struct Favorites {
   @State showContent: boolean = false;
   @State favorites: FavoriteDish[] = [];
+  /**
+   * E5：LazyForEach 的数据源。
+   * 为什么同时保留 @State favorites：页面里还有"是否为空""共 N 条"等判断，
+   * 它们读数组更直接；数据源只负责让 List 逐项构建。
+   */
+  private favSource: BasicDataSource<FavoriteDish> = new BasicDataSource<FavoriteDish>();
   @State isLoading: boolean = true;
 
   aboutToAppear(): void {
@@ -40,9 +47,11 @@ struct Favorites {
     this.isLoading = true;
     try {
       this.favorites = await DbService.getAllFavorites(context);
+      this.favSource.reload(this.favorites);
     } catch (error) {
       Logger.error('加载收藏列表失败：' + JSON.stringify(error));
       this.favorites = [];
+      this.favSource.reload([]);
     } finally {
       this.isLoading = false;
     }
@@ -282,17 +291,17 @@ struct Favorites {
         .alignItems(HorizontalAlign.Center)
       } else {
         // 收藏列表
-        Scroll() {
-          Column() {
-            ForEach(this.favorites, (dish: FavoriteDish, index: number) => {
-              this.favoriteCard(dish, index)
+        List() {
+            LazyForEach(this.favSource, (dish: FavoriteDish, index: number) => {
+              ListItem() {
+                this.favoriteCard(dish, index)
+              }
             }, (dish: FavoriteDish, index: number) => (dish.id ?? index).toString())
           }
           .width('100%')
           .padding({ left: 20, right: 20, bottom: 36 })
-        }
-        .edgeEffect(EdgeEffect.Spring)
-        .layoutWeight(1)
+          .edgeEffect(EdgeEffect.Spring)
+          .layoutWeight(1)
       }
     }
     .width('100%')
