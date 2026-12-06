@@ -1,4 +1,4 @@
-import { DISH_DETAIL_DATA } from '../service/DishDetailData';
+import { getDishDetail } from '../service/DishDetailData';
 import { DishDetailInfo } from '../service/DishTypes';
 
 @Entry
@@ -30,7 +30,7 @@ struct DishDetail {
         this.requiredIngredients = [];
       }
       // 从预置数据中查找详情
-      this.detail = DISH_DETAIL_DATA[this.dishName] || null;
+      this.detail = getDishDetail(this.dishName);
       if (this.detail) {
         this.stepsExpanded = true;
       }

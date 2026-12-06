@@ -596,24 +596,53 @@ const DETAIL_INDEX: Record<string, DetailEntry> = {
  * 按索引表组装出对外的详情表。
  * 在模块加载时执行一次，调用方无感知。
  */
-function buildDishDetailData(): Record<string, DishDetailInfo> {
-  const table: Record<string, DishDetailInfo> = {};
-  const names: string[] = Object.keys(DETAIL_INDEX);
-  for (const name of names) {
-    const entry: DetailEntry = DETAIL_INDEX[name];
-    const method: string[] = METHOD_POOL[entry.method];
-    const steps: string[] = [];
-    steps.push('准备食材：' + entry.prep + '等');
-    for (const step of method) {
-      steps.push(step);
-    }
-    const detail: DishDetailInfo = {
-      steps: steps,
-      nutrition: NUTRITION_POOL[entry.nutrition]
-    };
-    table[name] = detail;
+function buildOne(name: string): DishDetailInfo | null {
+  const entry: DetailEntry = DETAIL_INDEX[name];
+  if (entry === undefined) {
+    return null;
   }
-  return table;
+  const method: string[] = METHOD_POOL[entry.method];
+  const steps: string[] = [];
+  steps.push('准备食材：' + entry.prep + '等');
+  for (const step of method) {
+    steps.push(step);
+  }
+  return {
+    steps: steps,
+    nutrition: NUTRITION_POOL[entry.nutrition]
+  } as DishDetailInfo;
 }
 
-export const DISH_DETAIL_DATA: Record<string, DishDetailInfo> = buildDishDetailData();
+/**
+ * 详情缓存：只缓存**真正看过**的菜。
+ *
+ * 为什么改成按需构造（E3）
+ * ----------------------
+ * 原先这个文件在末尾用一句 export const 把 499 条详情一次性构造出来，
+ * 每条都含 steps 数组。而全应用只有详情页会读它 ——
+ * 也就是说 99% 的启动都不需要这 499 条。
+ * 现在首次访问某道菜时才构造该条（并缓存），启动期构造量从 499 降到 0。
+ *
+ * 为什么不做成"按分类分片懒加载"：菜品数据是编译进模块的静态字面量，
+ * 真正的分片懒加载需要动态 import（异步），而 ArkUI 的 build() 不能 await，
+ * 那样会把异步传染到所有页面。相比之下，这里的收益是确定的，改动只有 2 处调用点。
+ */
+const detailCache: Record<string, DishDetailInfo> = {};
+
+/** 取某道菜的步骤与营养；菜名不存在返回 null。首次访问才构造。 */
+export function getDishDetail(name: string): DishDetailInfo | null {
+  const cached: DishDetailInfo | undefined = detailCache[name];
+  if (cached !== undefined) {
+    return cached;
+  }
+  const built: DishDetailInfo | null = buildOne(name);
+  if (built !== null) {
+    detailCache[name] = built;
+  }
+  return built;
+}
+
+/** 详情表覆盖的全部菜名（不构造对象，只返回索引键） */
+export function getDetailNames(): string[] {
+  return Object.keys(DETAIL_INDEX);
+}

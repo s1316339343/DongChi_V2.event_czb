@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { DISH_DETAIL_DATA } from '../main/ets/service/DishDetailData';
+import { getDishDetail, getDetailNames } from '../main/ets/service/DishDetailData';
 import { LOCAL_DISHES } from '../main/ets/service/LocalDishes';
 import { DishDetailInfo, NutritionInfo, CATEGORY_NAMES, TIME_LABELS, BUDGET_LABELS, DIET_LABELS } from '../main/ets/service/DishTypes';
 import { INGREDIENT_CATEGORIES, IngredientCategory } from '../main/ets/service/IngredientCategories';
@@ -16,7 +16,7 @@ import { INGREDIENT_CATEGORIES, IngredientCategory } from '../main/ets/service/I
  */
 export default function localUnitTest() {
   describe('DishDetailData', () => {
-    const names: string[] = Object.keys(DISH_DETAIL_DATA);
+    const names: string[] = getDetailNames();
 
     it('详情表应与菜品库一一对应', 0, () => {
       // 不写死具体条数：菜品库增删时，这条断言应该跟着变，而不是反过来要求
@@ -31,7 +31,7 @@ export default function localUnitTest() {
     it('每道菜都应有可用的步骤与营养', 0, () => {
       let bad: string = '';
       for (const name of names) {
-        const d: DishDetailInfo | undefined = DISH_DETAIL_DATA[name];
+        const d: DishDetailInfo | null = getDishDetail(name);
         if (d === undefined) { bad = name; break; }
         // 组装结果 = 1 步备料 + 4 步通用做法
         if (d.steps.length !== 5) { bad = `${name}(步骤${d.steps.length})`; break; }
@@ -48,7 +48,7 @@ export default function localUnitTest() {
     it('步骤文本不应出现空串', 0, () => {
       let empty: number = 0;
       for (const name of names) {
-        for (const step of DISH_DETAIL_DATA[name].steps) {
+        for (const step of (getDishDetail(name) as DishDetailInfo).steps) {
           if (step.trim().length === 0) empty++;
         }
       }
