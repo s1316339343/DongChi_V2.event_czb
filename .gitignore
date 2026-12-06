@@ -48,3 +48,7 @@ env.local.*
 # 文档渲染中间产物（预览图与文本抽取，可随时重建）
 /preview-pdf*/
 /check-doc.txt
+# 问卷与任务测试的原始答卷（可能含昵称/联系方式，不入库）
+# 入库的是清洗脱敏后的 *-anonymized.csv 与 *-summary.md
+/docs/research/*-responses.xlsx
+/docs/research/*-responses.csv
