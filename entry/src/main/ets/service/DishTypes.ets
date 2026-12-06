@@ -61,6 +61,32 @@ export interface RecommendResult {
   isLocal: boolean;
   /** AI 失败的具体原因（isLocal 为 true 时填写，用于弹窗告知用户） */
   failReason?: string;
+  /**
+   * F6：「为什么是这 3 道」的漏斗数据。
+   *
+   * 口径与 Web 复现台（demo/index.html）保持一致：菜品库 → 硬过滤池 → 送模型候选 → 通过校验。
+   * 为什么要有它：用户看到 3 道菜时，唯一能问的问题是"为什么不是别的"，
+   * 而这四个数字正好回答了"一共考虑了多少、被什么筛掉了多少、最后剩多少"。
+   */
+  explain?: RecommendExplain;
+}
+
+/** F6 的漏斗数据（全部是确定性计数，不含任何模型输出） */
+export interface RecommendExplain {
+  /** 菜品库总数 */
+  totalDishes: number;
+  /** 硬约束（忌口 + 预算）过滤后的合规池 */
+  poolSize: number;
+  /** 真正送进模型的候选数；本地模式等于 poolSize */
+  candidateCount: number;
+  /** 最终通过校验、展示给用户的道数 */
+  gatePassed: number;
+  /** 云端重排耗时（毫秒）；本地模式为 0 */
+  rerankMs: number;
+  /** 是否走了本地引擎 */
+  isLocal: boolean;
+  /** 非空表示本次发生过降级，内容是原因 */
+  failureReason: string;
 }
 
 // 带分数的推荐菜品

@@ -3,7 +3,7 @@ import { common } from '@kit.AbilityKit';
 import { RecommendService, RecommendStage } from '../service/RecommendService';
 import { ClarifyOption } from '../service/ConstraintService';
 import { CloudAiService } from '../service/CloudAiService';
-import { AiDish, CATEGORY_NAMES, TIME_LABELS, BUDGET_LABELS, DIET_LABELS } from '../service/DishTypes';
+import { AiDish, RecommendExplain, CATEGORY_NAMES, TIME_LABELS, BUDGET_LABELS, DIET_LABELS } from '../service/DishTypes';
 import { DbService, DecisionRecord, FavoriteDish } from '../service/DbService';
 import { LOCAL_DISHES } from '../service/LocalDishes';
 import { RecommendSpeaker, DishOverview } from '../service/TtsService';
@@ -56,6 +56,19 @@ struct Recommend {
   @State stageFailed: boolean = false;
   /** 模型流式输出的实时文本（只保留尾部，避免状态无限增长） */
   @State aiStreamText: string = '';
+  /** F1：人话事件流（替代把原始 JSON 直接糊在屏幕上） */
+  @State aiEvents: string[] = [];
+  /** F1：原始返回默认折叠 */
+  @State showRawStream: boolean = false;
+  /** F6：「为什么是这 3 道」漏斗数据（拆成原始字段，避免 build 里做对象判空） */
+  @State exTotal: number = 0;
+  @State exPool: number = 0;
+  @State exCand: number = 0;
+  @State exPassed: number = 0;
+  @State exMs: number = 0;
+  @State exLocal: boolean = false;
+  @State exFail: string = '';
+  @State showExplain: boolean = false;
   /** 已接收字符数，给用户"模型还在写"的量化感知 */
   @State aiStreamChars: number = 0;
 
@@ -190,6 +203,16 @@ struct Recommend {
     this.stageFailed = false;
     this.stageDetail = '正在本地筛选符合忌口与预算的候选…';
     this.aiStreamText = '';
+    this.aiEvents = [];
+    this.showRawStream = false;
+    this.exTotal = 0;
+    this.exPool = 0;
+    this.exCand = 0;
+    this.exPassed = 0;
+    this.exMs = 0;
+    this.exLocal = false;
+    this.exFail = '';
+    this.showExplain = false;
     this.aiStreamChars = 0;
     // 复位"内置兜底"标记：它只应在"本轮真的走了硬编码兜底"时为 true。
     // 不复位的话，本页一旦出现过一次兜底，之后每次成功推荐都会在 saveCurrentDecision
@@ -224,6 +247,7 @@ struct Recommend {
       );
 
       this.isLocalRecommend = result.isLocal;
+      this.applyExplain(result.explain);
 
       // 进入本地推荐模式时弹窗告知用户具体原因。
       // 每个会话只弹一次：未配置 Key 是默认状态，若每次进页面、每次"换一批"都弹模态框，
@@ -251,6 +275,9 @@ struct Recommend {
           this.category, this.time, this.budget, this.diet, this.ingredients, this.hasNoIngredients, this.priorityActive
         );
         this.dishes = result.map(ai => Dish.fromAiDish(ai));
+        this.applyExplain(undefined);
+        this.exLocal = true;
+        this.exFail = '云端与本地推荐均异常，已使用内置兜底数据';
         this.refreshConflictHint();
       } catch (_) {
         // 极端情况下的硬编码兜底
@@ -302,7 +329,54 @@ struct Recommend {
       this.stageFailed = false;
     }
     this.stageDetail = detail;
-  }
+      // F1：把每个阶段变成一条人话，而不是让用户去解析 JSON
+      this.pushEvent(this.stageLabel(stage) + detail);
+    }
+
+    /** F1：阶段前缀（① 检索 / ② 重排 / ③ 校验 / ⚠ 降级） */
+    stageLabel(stage: RecommendStage): string {
+      if (stage === RecommendStage.RETRIEVE) {
+        return '① ';
+      }
+      if (stage === RecommendStage.RERANK) {
+        return '② ';
+      }
+      if (stage === RecommendStage.VALIDATE) {
+        return '③ ';
+      }
+      return '⚠️ ';
+    }
+
+    /** F1：只保留最近 6 条，避免长会话把面板撑爆 */
+    pushEvent(text: string): void {
+      if (text.length === 0) {
+        return;
+      }
+      const next: string[] = this.aiEvents.slice();
+      next.push(text);
+      this.aiEvents = next.slice(-6);
+    }
+
+    /** F6：把 explain 落到原始状态字段上（undefined 时全部清零） */
+    applyExplain(explain: RecommendExplain | undefined): void {
+      if (explain === undefined) {
+        this.exTotal = 0;
+        this.exPool = 0;
+        this.exCand = 0;
+        this.exPassed = 0;
+        this.exMs = 0;
+        this.exLocal = false;
+        this.exFail = '';
+        return;
+      }
+      this.exTotal = explain.totalDishes;
+      this.exPool = explain.poolSize;
+      this.exCand = explain.candidateCount;
+      this.exPassed = explain.gatePassed;
+      this.exMs = explain.rerankMs;
+      this.exLocal = explain.isLocal;
+      this.exFail = explain.failureReason;
+    }
 
   /**
    * 流式增量 → 追加到「模型实时输出」
@@ -748,6 +822,68 @@ struct Recommend {
         .border({ width: 1, color: 'rgba(33,150,243,0.25)' })
         .margin({ bottom: 12 })
       }
+      // ===== F6：为什么是这 3 道（漏斗，与复现台同口径） =====
+      if (!this.isLoading && this.dishes.length > 0 && this.exTotal > 0) {
+        Column() {
+          Row() {
+            Text('🔍 为什么是这 ' + this.dishes.length + ' 道')
+              .fontSize(12)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
+            Blank()
+            Text(this.showExplain ? '收起' : '展开')
+              .fontSize(11)
+              .fontColor($r('app.color.app_primary'))
+          }
+          .width('100%')
+          .onClick(() => {
+            this.showExplain = !this.showExplain;
+          })
+
+          if (this.showExplain) {
+            Column() {
+              Text('菜品库 ' + this.exTotal + ' 道')
+                .fontSize(11)
+                .fontColor($r('app.color.text_secondary'))
+                .margin({ top: 8 })
+              Text('↓ 忌口 + 预算硬过滤后 ' + this.exPool + ' 道')
+                .fontSize(11)
+                .fontColor($r('app.color.text_secondary'))
+                .margin({ top: 4 })
+              Text('↓ 送进模型的候选 ' + this.exCand + ' 道')
+                .fontSize(11)
+                .fontColor($r('app.color.text_secondary'))
+                .margin({ top: 4 })
+              Text('↓ 通过校验并展示 ' + this.exPassed + ' 道')
+                .fontSize(11)
+                .fontColor($r('app.color.app_primary'))
+                .margin({ top: 4 })
+
+              Text(this.exLocal
+                ? '本次由本地引擎完成（未调用模型），耗时 ' + this.exMs + 'ms'
+                : '云端重排耗时 ' + this.exMs + 'ms；时间/成本/食材均取自本地数据，未由模型生成')
+                .fontSize(10)
+                .fontColor($r('app.color.text_light'))
+                .margin({ top: 8 })
+
+              if (this.exFail.length > 0) {
+                Text('降级原因：' + this.exFail)
+                  .fontSize(10)
+                  .fontColor('#B8860B')
+                  .margin({ top: 6 })
+              }
+            }
+            .width('100%')
+            .alignItems(HorizontalAlign.Start)
+          }
+        }
+        .width('100%')
+        .padding({ left: 16, right: 16, top: 12, bottom: 12 })
+        .backgroundColor($r('app.color.card_bg'))
+        .borderRadius(12)
+        .margin({ left: 16, right: 16, bottom: 12 })
+      }
+
 
       // ===== 推荐优先级切换按钮 =====
       if (!this.isLoading && this.dishes.length > 0) {
@@ -858,33 +994,47 @@ struct Recommend {
               .textAlign(TextAlign.Center)
           }
 
-          // 模型流式输出的实时内容
-          if (this.aiStreamChars > 0) {
+                    // F1：人话事件流（替代把模型原始 JSON 直接糊在屏幕上）
+          if (this.aiEvents.length > 0) {
             Column() {
-              Row() {
-                Text('✦ 模型实时输出')
-                  .fontSize(11)
-                  .fontColor($r('app.color.app_primary'))
-                Blank()
-                Text(this.aiStreamChars + ' 字')
+              ForEach(this.aiEvents, (line: string, idx: number) => {
+                Row() {
+                  Text(line)
+                    .fontSize(11)
+                    .fontColor(idx === this.aiEvents.length - 1 ? $r('app.color.app_primary') : '#5B6470')
+                    .lineHeight(16)
+                    .layoutWeight(1)
+                }
+                .width('100%')
+                .margin({ bottom: 4 })
+              }, (line: string, idx: number) => idx.toString() + line)
+
+              // 原始返回默认折叠：需要核对时能展开，不需要时它不该占屏幕
+              if (this.aiStreamText.length > 0) {
+                Text(this.showRawStream ? '收起模型原始输出' : '查看模型原始输出（' + this.aiStreamChars + ' 字）')
                   .fontSize(10)
                   .fontColor($r('app.color.text_light'))
-              }
-              .width('100%')
-              .margin({ bottom: 6 })
-
-              Scroll() {
-                Text(this.aiStreamText + '▍')
-                  .fontSize(10)
-                  .fontColor('#5B6470')
-                  .lineHeight(15)
+                  .margin({ top: 4 })
+                  .onClick(() => {
+                    this.showRawStream = !this.showRawStream;
+                  })
+                if (this.showRawStream) {
+                  Scroll() {
+                    Text(this.aiStreamText + '▍')
+                      .fontSize(10)
+                      .fontColor('#5B6470')
+                      .lineHeight(15)
+                      .width('100%')
+                  }
+                  .height(110)
                   .width('100%')
+                  .margin({ top: 6 })
+                  .scrollBar(BarState.Off)
+                }
               }
-              .height(110)
-              .width('100%')
-              .scrollBar(BarState.Off)
             }
             .width('100%')
+            .alignItems(HorizontalAlign.Start)
             .padding(12)
             .margin({ top: 10 })
             .backgroundColor($r('app.color.surface_alt'))

@@ -3,7 +3,7 @@
 // 都在 CloudAiService 里，两者通过 CandidateDish / RerankItem 这类显式结构通信。
 import { common } from '@kit.AbilityKit';
 import { Logger } from './Logger';
-import { AiDish, LocalDish, RecommendConditions, RecommendResult, ScoredDish, CATEGORY_NAMES, TIME_LABELS, BUDGET_LABELS, DIET_LABELS } from './DishTypes';
+import { AiDish, LocalDish, RecommendConditions, RecommendResult, RecommendExplain, ScoredDish, CATEGORY_NAMES, TIME_LABELS, BUDGET_LABELS, DIET_LABELS } from './DishTypes';
 import { LOCAL_DISHES } from './LocalDishes';
 import { CloudAiService } from './CloudAiService';
 import { CandidateDish, RerankItem, RerankResult } from './AiTypes';
@@ -191,7 +191,16 @@ export class RecommendService {
       return {
         dishes: local,
         isLocal: true,
-        failReason: '没有同时满足全部忌口与预算条件的菜品，已放宽口味方向'
+        failReason: '没有同时满足全部忌口与预算条件的菜品，已放宽口味方向',
+        explain: {
+          totalDishes: LOCAL_DISHES.length,
+          poolSize: 0,
+          candidateCount: 0,
+          gatePassed: local.length,
+          rerankMs: 0,
+          isLocal: true,
+          failureReason: '没有同时满足全部忌口与预算条件的菜品'
+        } as RecommendExplain
       } as RecommendResult;
     }
 
@@ -208,7 +217,16 @@ export class RecommendService {
       return {
         dishes: local,
         isLocal: true,
-        failReason: enabled ? '尚未配置云端 AI 密钥' : '云端 AI 已在设置中关闭'
+        failReason: enabled ? '尚未配置云端 AI 密钥' : '云端 AI 已在设置中关闭',
+        explain: {
+          totalDishes: LOCAL_DISHES.length,
+          poolSize: retrieved.length,
+          candidateCount: retrieved.length,
+          gatePassed: local.length,
+          rerankMs: 0,
+          isLocal: true,
+          failureReason: enabled ? '尚未配置云端 AI 密钥' : '云端 AI 已在设置中关闭'
+        } as RecommendExplain
       } as RecommendResult;
     }
 
@@ -223,8 +241,10 @@ export class RecommendService {
       }
 
       await CloudAiService.init(context);
+      const rerankStarted: number = Date.now();
       const rerank: RerankResult = await CloudAiService.rerankCandidates(
         conditions, candidates, summary, userNote, onToken);
+      const rerankMs: number = Date.now() - rerankStarted;
 
       if (!rerank.ok || rerank.items.length === 0) {
         throw new Error(rerank.failReason.length > 0 ? rerank.failReason : '云端重排未返回有效结果');
@@ -240,7 +260,19 @@ export class RecommendService {
       }
       // 成功：清空降级提示标记，让下次真失败时仍能提示
       CloudAiService.resetDegradeNotice();
-      return { dishes: dishes, isLocal: false } as RecommendResult;
+      return {
+        dishes: dishes,
+        isLocal: false,
+        explain: {
+          totalDishes: LOCAL_DISHES.length,
+          poolSize: retrieved.length,
+          candidateCount: candidates.length,
+          gatePassed: dishes.length,
+          rerankMs: rerankMs,
+          isLocal: false,
+          failureReason: ''
+        } as RecommendExplain
+      } as RecommendResult;
     } catch (error) {
       // ===== 第三段：降级（断网 / 额度用尽 / 输出不合规） =====
       const errMsg = error instanceof Error ? error.message : JSON.stringify(error);
@@ -252,7 +284,16 @@ export class RecommendService {
       return {
         dishes: local,
         isLocal: true,
-        failReason: errMsg
+        failReason: errMsg,
+        explain: {
+          totalDishes: LOCAL_DISHES.length,
+          poolSize: retrieved.length,
+          candidateCount: retrieved.length,
+          gatePassed: local.length,
+          rerankMs: 0,
+          isLocal: true,
+          failureReason: errMsg
+        } as RecommendExplain
       } as RecommendResult;
     }
   }
