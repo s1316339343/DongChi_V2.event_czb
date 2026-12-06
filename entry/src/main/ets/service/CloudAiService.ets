@@ -32,6 +32,9 @@ import { common } from '@kit.AbilityKit';
 import { http } from '@kit.NetworkKit';
 import { util } from '@kit.ArkTS';
 import { RecommendConditions } from './DishTypes';
+import { CandidateDish, RerankItem, RerankResult, CloudAiConfig, CloudAiTestResult, ChatMessage, ChatRequestBody, ChatResponse, StreamChatResponse, DeltaListener, RawRerankPayload, RESULT_COUNT, MAX_REASON_LEN, CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS } from './AiTypes';
+import { AiResponseValidator } from './AiResponseValidator';
+import { AiHttpClient } from './AiHttpClient';
 
 // ===== 默认配置 =====
 const PREF_NAME = 'cloud_ai_config';
@@ -61,129 +64,6 @@ const DEFAULT_MODEL = 'qwen-flash';
 const DEFAULT_API_KEY: string = '';
 
 // ===== 超时与限制 =====
-const CONNECT_TIMEOUT_MS = 8000;
-const READ_TIMEOUT_MS = 60000;
-/** 返回给用户的菜品数量 */
-const RESULT_COUNT = 3;
-/** 推荐理由长度上限（防止模型长篇大论撑坏卡片布局） */
-const MAX_REASON_LEN = 40;
-
-/** 候选菜品（送给模型重排的精简结构，只带模型判断所需的字段） */
-export interface CandidateDish {
-  name: string;
-  icon: string;
-  category: string;
-  cookTime: string;
-  cookCost: number;
-  deliveryTime: string;
-  deliveryCost: number;
-  requiredIngredients: string[];
-  /** 家里已有的所需食材数量 */
-  ownedCount: number;
-  /** 本地评分（供模型参考，不要求它照抄） */
-  localScore: number;
-}
-
-/** 模型重排后的结果 */
-export interface RerankItem {
-  name: string;
-  /** 0~100，模型对"最适合这位用户"的主观打分 */
-  score: number;
-  /** 个性化推荐理由（面向用户展示） */
-  reason: string;
-}
-
-/** 重排调用的结果 */
-export interface RerankResult {
-  ok: boolean;
-  items: RerankItem[];
-  /** 失败原因（ok 为 false 时填写） */
-  failReason: string;
-}
-
-/**
- * 流式增量回调：模型每吐出一段文本就对调用方触发一次。
- * UI 用它把"AI 正在生成"变成用户可见的实时过程，而不是一个转圈的菊花。
- */
-export type DeltaListener = (delta: string) => void;
-
-/** 设置页使用的 AI 配置 */
-export interface CloudAiConfig {
-  apiKey: string;
-  model: string;
-  enabled: boolean;
-  baseUrl: string;
-}
-
-/** 连接检测结果 */
-export interface CloudAiTestResult {
-  ok: boolean;
-  message: string;
-  /** 实测耗时（毫秒） */
-  latencyMs: number;
-}
-
-// ===== HTTP 请求体结构 =====
-interface ChatMessage {
-  role: string;
-  content: string;
-}
-
-interface ChatRequestBody {
-  model: string;
-  messages: ChatMessage[];
-  temperature: number;
-  max_tokens: number;
-  /** true 时服务端以 SSE 逐段返回（stream: true） */
-  stream?: boolean;
-  response_format?: ResponseFormat;
-}
-
-interface ResponseFormat {
-  type: string;
-}
-
-interface ChoiceMessage {
-  content?: string;
-}
-
-interface ChatChoice {
-  message?: ChoiceMessage;
-}
-
-interface ChatResponse {
-  choices?: ChatChoice[];
-  error?: ChatError;
-}
-
-interface ChatError {
-  message?: string;
-  code?: string;
-}
-
-// ===== 流式（SSE）响应结构：choices[0].delta.content =====
-interface DeltaContent {
-  content?: string;
-}
-
-interface DeltaChoice {
-  delta?: DeltaContent;
-}
-
-interface StreamChatResponse {
-  choices?: DeltaChoice[];
-}
-
-/** 模型返回的单项（解析目标，字段全部可选以便逐项校验） */
-interface RawRerankItem {
-  name?: string;
-  score?: number;
-  reason?: string;
-}
-
-interface RawRerankPayload {
-  items?: RawRerankItem[];
-}
 
 export class CloudAiService {
   private static prefs: preferences.Preferences | null = null;
@@ -193,6 +73,10 @@ export class CloudAiService {
   // ==================== 配置读写 ====================
 
   static async init(context: common.Context): Promise<void> {
+    // E1 拆分后必须在这里注入"如何取 baseUrl"：
+    // HTTP 层（AiHttpClient）不再反向依赖配置层，改为接收一个 provider。
+    // 放在判断 prefs 之前，保证即使提前返回过，provider 也一定被设置。
+    AiHttpClient.configure((): Promise<string> => CloudAiService.getBaseUrl());
     if (CloudAiService.prefs) {
       return;
     }
@@ -324,7 +208,7 @@ export class CloudAiService {
   static async testConnection(apiKey: string, model: string): Promise<CloudAiTestResult> {
     const start = Date.now();
     try {
-      const reply = await CloudAiService.callChat(
+      const reply = await AiHttpClient.callChat(
         apiKey.trim(),
         model.trim() === '' ? DEFAULT_MODEL : model.trim(),
         '你是连通性测试助手，只回复 OK。',
@@ -411,18 +295,18 @@ export class CloudAiService {
         const useStream: boolean = onDelta !== null && attempt === 0;
         let raw: string;
         if (useStream && onDelta !== null) {
-          raw = await CloudAiService.callChatStream(
+          raw = await AiHttpClient.callChatStream(
             apiKey, model, systemPrompt, userPrompt, 900, temperature, onDelta);
         } else {
-          raw = await CloudAiService.callChat(apiKey, model, systemPrompt, userPrompt, 900, temperature);
+          raw = await AiHttpClient.callChat(apiKey, model, systemPrompt, userPrompt, 900, temperature);
         }
-        const parsed = CloudAiService.parseRerank(raw);
+        const parsed = AiResponseValidator.parseRerank(raw);
         if (parsed === null) {
           lastErr = '返回内容不是合法 JSON';
           Logger.warn('CloudAiService: 第 ' + (attempt + 1) + ' 次解析失败');
           continue;
         }
-        const validated = CloudAiService.validateRerank(parsed, candidates, conditions);
+        const validated = AiResponseValidator.validateRerank(parsed, candidates, conditions);
         if (validated.length === 0) {
           lastErr = '返回结果未通过约束校验';
           Logger.warn('CloudAiService: 第 ' + (attempt + 1) + ' 次校验失败');
@@ -510,509 +394,17 @@ export class CloudAiService {
     return lines.join('\n');
   }
 
-  // ==================== 解析与校验 ====================
+  // ---------------- 委托：保留这两个测试入口，避免打断既有测试 ----------------
 
-  /**
-   * 解析模型返回的 JSON。
-   * 兼容三种常见情况：纯 JSON、被 markdown 代码块包裹、前后带解释文字。
-   */
-  private static parseRerank(text: string): RawRerankPayload | null {
-    const cleaned = CloudAiService.extractJsonObject(text);
-    if (cleaned === '') {
-      return null;
-    }
-    try {
-      const parsed = JSON.parse(cleaned) as RawRerankPayload;
-      if (parsed === null || parsed.items === undefined || !Array.isArray(parsed.items)) {
-        return null;
-      }
-      return parsed;
-    } catch (e) {
-      Logger.warn('CloudAiService: JSON 解析异常 ' + JSON.stringify(e));
-      return null;
-    }
-  }
-
-  /**
-   * 从可能含噪声的文本中提取第一个完整的 JSON 对象。
-   * 做法是"从第一个 { 开始，逐个尝试收缩到每个 } 解析"，比贪婪正则可靠：
-   * 贪婪匹配在模型输出解释文字时会一次性吞掉过多内容导致必然解析失败。
-   */
-  private static extractJsonObject(text: string): string {
-    const start = text.indexOf('{');
-    if (start < 0) {
-      return '';
-    }
-    // 去掉 markdown 代码块围栏，避免影响括号配对
-    const body = text.replace(/```json/g, '').replace(/```/g, '');
-    const realStart = body.indexOf('{');
-    if (realStart < 0) {
-      return '';
-    }
-    let depth = 0;
-    let inString = false;
-    let escaped = false;
-    for (let i = realStart; i < body.length; i++) {
-      const ch = body.charAt(i);
-      if (escaped) {
-        escaped = false;
-        continue;
-      }
-      if (ch === '\\') {
-        escaped = true;
-        continue;
-      }
-      if (ch === '"') {
-        inString = !inString;
-        continue;
-      }
-      if (inString) {
-        continue;
-      }
-      if (ch === '{') {
-        depth++;
-      } else if (ch === '}') {
-        depth--;
-        if (depth === 0) {
-          return body.substring(realStart, i + 1);
-        }
-      }
-    }
-    return '';
-  }
-
-  /**
-   * 校验并清洗模型结果的**可测试入口**。
-   *
-   * 之所以是 public static 而非 private：这套校验是"防止大模型幻觉与约束违反"的
-   * 最后一道闸门，必须在单元测试里被直接覆盖（见 ohosTest），
-   * 否则只能靠联网手测，回归成本过高。
-   * 生产调用请用 rerankCandidates()，不要直接调用本方法。
-   */
   static validateRerankForTest(
-    payloadText: string,
+    rawText: string,
     candidates: CandidateDish[],
     conditions: RecommendConditions
   ): RerankItem[] {
-    const parsed = CloudAiService.parseRerank(payloadText);
-    if (parsed === null) {
-      return [];
-    }
-    return CloudAiService.validateRerank(parsed, candidates, conditions);
+    return AiResponseValidator.validateRerankForTest(rawText, candidates, conditions);
   }
 
-  /**
-   * 解析模型返回文本（可测试入口，理由同上）
-   */
   static extractJsonForTest(text: string): string {
-    return CloudAiService.extractJsonObject(text);
-  }
-
-  /**
-   * 校验并清洗模型结果。
-   * 任何一项不满足就丢弃该项；全部无效则返回空数组，由上层降级到本地排序。
-   */
-  private static validateRerank(
-    payload: RawRerankPayload,
-    candidates: CandidateDish[],
-    conditions: RecommendConditions
-  ): RerankItem[] {
-    const items = payload.items;
-    if (items === undefined) {
-      return [];
-    }
-
-    // 候选菜名白名单：杜绝幻觉出的菜
-    const allowed = new Set<string>();
-    for (const c of candidates) {
-      allowed.add(c.name);
-    }
-
-    const noSpicy = conditions.diet.indexOf(0) >= 0;
-    const noCoriander = conditions.diet.indexOf(1) >= 0;
-    const noSeafood = conditions.diet.indexOf(2) >= 0;
-    const vegetarian = conditions.diet.indexOf(3) >= 0;
-
-    const result: RerankItem[] = [];
-    const used = new Set<string>();
-
-    for (const raw of items) {
-      const name = (raw.name === undefined ? '' : raw.name).trim();
-      if (name === '' || !allowed.has(name)) {
-        Logger.warn('CloudAiService: 丢弃非候选菜名（疑似幻觉）：' + name);
-        continue;
-      }
-      if (used.has(name)) {
-        continue;
-      }
-      // 二次忌口校验：即使候选是本地过滤过的，也不信任模型不会串味
-      if (!CloudAiService.dietSafe(name, noSpicy, noCoriander, noSeafood, vegetarian)) {
-        Logger.warn('CloudAiService: 丢弃违反忌口的菜：' + name);
-        continue;
-      }
-
-      let score = raw.score === undefined ? 60 : Number(raw.score);
-      if (!Number.isFinite(score)) {
-        score = 60;
-      }
-      score = Math.max(0, Math.min(100, Math.round(score)));
-
-      let reason = (raw.reason === undefined ? '' : raw.reason).trim();
-      reason = reason.replace(/\s+/g, ' ');
-      if (reason.length > MAX_REASON_LEN) {
-        reason = reason.substring(0, MAX_REASON_LEN);
-      }
-      if (reason === '') {
-        // 理由为空不算致命，用中性句兜底
-        reason = '综合你的时间和预算，这道菜最合适';
-      }
-
-      used.add(name);
-      result.push({ name: name, score: score, reason: reason } as RerankItem);
-    }
-
-    // 先对"全部有效项"按适合度降序，再截断到 RESULT_COUNT。
-    // 反过来（先截前 3 再排序）在模型升序或乱序输出时，留下的会是"排在最前面的 3 道"，
-    // 而不是分数最高的 3 道——与"挑最适合这位用户的"语义相反。
-    result.sort((a, b) => b.score - a.score);
-    return result.slice(0, RESULT_COUNT);
-  }
-
-  /** 菜名级忌口兜底校验（与本地关键词规则保持一致） */
-  private static dietSafe(
-    name: string,
-    noSpicy: boolean,
-    noCoriander: boolean,
-    noSeafood: boolean,
-    vegetarian: boolean
-  ): boolean {
-    if (noSpicy && name.indexOf('辣') >= 0) {
-      return false;
-    }
-    if (noCoriander && name.indexOf('香菜') >= 0) {
-      return false;
-    }
-    if (noSeafood && CloudAiService.containsAny(name, ['虾', '蟹', '鱼', '贝', '蛤', '鱿', '鲍', '海参', '海鲜'])) {
-      return false;
-    }
-    if (vegetarian && CloudAiService.containsAny(name,
-      ['猪', '牛', '羊', '鸡', '鸭', '鹅', '肉', '排骨', '培根', '火腿', '香肠', '虾', '蟹', '鱼', '贝', '蛤', '鱿'])) {
-      return false;
-    }
-    return true;
-  }
-
-  private static containsAny(text: string, keywords: string[]): boolean {
-    for (const k of keywords) {
-      if (text.indexOf(k) >= 0) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  // ==================== 底层 HTTP ====================
-
-  /**
-   * 单轮流式对话（SSE）：把模型输出按增量回调给调用方，最后返回完整文本。
-   *
-   * 为什么值得单独实现一套：真正的流式把"首字延迟"从「整段生成完」降到「第一个 token」，
-   * 用户看到的是模型在一步步写，而不是一个不知道要转多久的菊花灯。
-   *
-   * 关键实现点：
-   * - requestInStream + on('dataReceive') 拿到的是原始 ArrayBuffer；
-   * - TextDecoder 必须开 stream 模式：一个 UTF-8 汉字可能被拆进两个 chunk，否则必乱码；
-   * - SSE 按行解析，`data:` 后面可能是 JSON，也可能是 `[DONE]`；
-   * - 非 200 的响应体不是 SSE，单独收集后交给 friendlyError 翻译。
-   */
-  private static callChatStream(
-    apiKey: string,
-    model: string,
-    systemPrompt: string,
-    userPrompt: string,
-    maxTokens: number,
-    temperature: number,
-    onDelta: DeltaListener
-  ): Promise<string> {
-    return new Promise<string>((resolve, reject) => {
-      CloudAiService.getBaseUrl().then((baseUrl) => {
-        const url = baseUrl + '/chat/completions';
-        const httpRequest = http.createHttp();
-        const messages: ChatMessage[] = [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt }
-        ];
-        const requestBody: ChatRequestBody = {
-          model: model,
-          messages: messages,
-          temperature: temperature,
-          max_tokens: maxTokens,
-          stream: true
-        };
-        const bodyStr = JSON.stringify(requestBody);
-        const decoder = util.TextDecoder.create('utf-8');
-        const decodeOptions: util.DecodeToStringOptions = { stream: true };
-
-        let full: string = '';
-        let sseBuffer: string = '';
-        let nonSseBody: string = '';
-        let ended: boolean = false;
-        let gotCode: number = 0;
-        let codeKnown: boolean = false;
-        let settled: boolean = false;
-
-        const settle = (err: Error | null): void => {
-          if (settled) {
-            return;
-          }
-          settled = true;
-          try {
-            httpRequest.off('dataReceive');
-            httpRequest.off('dataEnd');
-            httpRequest.off('headersReceive');
-          } catch (e) {
-            // 取消订阅失败不影响主流程
-          }
-          httpRequest.destroy();
-          if (err !== null) {
-            reject(err);
-          } else {
-            resolve(full);
-          }
-        };
-
-        const maybeSettle = (): void => {
-          if (settled) {
-            return;
-          }
-          if (codeKnown && gotCode !== 200) {
-            const detail = nonSseBody.length > 0 ? nonSseBody : '流式响应失败';
-            settle(new Error('HTTP ' + gotCode + '：' + detail));
-            return;
-          }
-          if (!ended) {
-            return;
-          }
-          if (full.length > 0) {
-            settle(null);
-            return;
-          }
-          // 部分网关会忽略 stream:true 直接返回整段 JSON，这里兼容掉，
-          // 避免"服务端不支持流式"被误判成 AI 不可用
-          const whole = CloudAiService.tryWholeResponse(nonSseBody);
-          if (whole !== null) {
-            full = whole;
-            onDelta(whole);
-            settle(null);
-            return;
-          }
-          if (nonSseBody.length > 0) {
-            settle(new Error('HTTP 响应异常：' + nonSseBody));
-          } else {
-            settle(new Error('模型返回内容为空'));
-          }
-        };
-
-        const handleSseLine = (line: string): void => {
-          const trimmed = line.trim();
-          if (trimmed.length === 0 || trimmed.indexOf('data:') !== 0) {
-            return;
-          }
-          const payload = trimmed.substring(5).trim();
-          if (payload.length === 0) {
-            return;
-          }
-          if (payload === '[DONE]') {
-            // 网关发完 [DONE] 不一定会立刻断开连接。不在这里结算的话，
-            // Promise 会一直挂到 readTimeout（60s），UI 就卡在"AI 正在生成"。
-            ended = true;
-            maybeSettle();
-            return;
-          }
-          try {
-            const parsed = JSON.parse(payload) as StreamChatResponse;
-            const choices = parsed.choices;
-            if (choices === undefined || choices.length === 0) {
-              return;
-            }
-            const delta = choices[0].delta;
-            if (delta === undefined || delta.content === undefined || delta.content.length === 0) {
-              return;
-            }
-            full += delta.content;
-            onDelta(delta.content);
-          } catch (e) {
-            // 单行解析失败不应中断整条流
-          }
-        };
-
-        const feed = (text: string): void => {
-          if (full.length === 0 && text.indexOf('data:') < 0) {
-            nonSseBody += text;
-          }
-          sseBuffer += text;
-          let idx = sseBuffer.indexOf('\n');
-          while (idx >= 0) {
-            handleSseLine(sseBuffer.substring(0, idx));
-            sseBuffer = sseBuffer.substring(idx + 1);
-            idx = sseBuffer.indexOf('\n');
-          }
-        };
-
-        httpRequest.on('headersReceive', () => {
-          // 拿到响应即开始收数据，头部无需额外处理
-        });
-        httpRequest.on('dataReceive', (chunk: ArrayBuffer) => {
-          if (settled) {
-            return;   // 已结算（成功或降级）后不再向 UI 推送增量
-          }
-          try {
-            const bytes: Uint8Array = new Uint8Array(chunk);
-            feed(decoder.decodeToString(bytes, decodeOptions));
-          } catch (e) {
-            // 解码异常仅丢弃该分片
-          }
-        });
-        httpRequest.on('dataEnd', () => {
-          ended = true;
-          maybeSettle();
-        });
-
-        httpRequest.requestInStream(
-          url,
-          {
-            method: http.RequestMethod.POST,
-            header: {
-              'Content-Type': 'application/json',
-              'Accept': 'text/event-stream',
-              'Authorization': 'Bearer ' + apiKey
-            },
-            extraData: bodyStr,
-            expectDataType: http.HttpDataType.STRING,
-            connectTimeout: CONNECT_TIMEOUT_MS,
-            readTimeout: READ_TIMEOUT_MS
-          },
-          (err: Error, code: number) => {
-            if (err) {
-              settle(new Error('网络请求失败：' + JSON.stringify(err)));
-              return;
-            }
-            gotCode = code;
-            codeKnown = true;
-            maybeSettle();
-          }
-        );
-      }).catch((e: Error) => {
-        reject(e);
-      });
-    });
-  }
-
-  /** 兼容"服务端忽略 stream 参数、直接返回整段 JSON"的情况 */
-  private static tryWholeResponse(body: string): string | null {
-    if (body.length === 0) {
-      return null;
-    }
-    try {
-      const parsed = JSON.parse(body) as ChatResponse;
-      const choices = parsed.choices;
-      if (choices === undefined || choices.length === 0) {
-        return null;
-      }
-      const message = choices[0].message;
-      if (message === undefined || message.content === undefined) {
-        return null;
-      }
-      return message.content;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  /** 单轮对话，返回模型文本内容 */
-  private static callChat(
-    apiKey: string,
-    model: string,
-    systemPrompt: string,
-    userPrompt: string,
-    maxTokens: number,
-    temperature: number = 0.3
-  ): Promise<string> {
-    return new Promise<string>((resolve, reject) => {
-      CloudAiService.getBaseUrl().then((baseUrl) => {
-        const url = baseUrl + '/chat/completions';
-        const httpRequest = http.createHttp();
-        const messages: ChatMessage[] = [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt }
-        ];
-        const requestBody: ChatRequestBody = {
-          model: model,
-          messages: messages,
-          temperature: temperature,
-          max_tokens: maxTokens
-        };
-        const bodyStr = JSON.stringify(requestBody);
-
-        httpRequest.request(
-          url,
-          {
-            method: http.RequestMethod.POST,
-            header: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + apiKey
-            },
-            extraData: bodyStr,
-            expectDataType: http.HttpDataType.STRING,
-            connectTimeout: CONNECT_TIMEOUT_MS,
-            readTimeout: READ_TIMEOUT_MS
-          },
-          (err: Error, data: http.HttpResponse) => {
-            if (err) {
-              httpRequest.destroy();
-              reject(new Error('网络请求失败：' + JSON.stringify(err)));
-              return;
-            }
-            const code = data.responseCode;
-            const body = typeof data.result === 'string' ? data.result : JSON.stringify(data.result);
-            httpRequest.destroy();
-
-            if (code !== 200) {
-              // 尽量把服务端返回的错误信息透出来，便于定位
-              let detail = body;
-              try {
-                const parsed = JSON.parse(body) as ChatResponse;
-                if (parsed.error !== undefined && parsed.error.message !== undefined) {
-                  detail = parsed.error.message;
-                }
-              } catch (e) {
-                // 保持原始 body
-              }
-              reject(new Error('HTTP ' + code + '：' + detail));
-              return;
-            }
-
-            try {
-              const parsed = JSON.parse(body) as ChatResponse;
-              const choices = parsed.choices;
-              if (choices === undefined || choices.length === 0) {
-                reject(new Error('模型返回内容为空'));
-                return;
-              }
-              const message = choices[0].message;
-              if (message === undefined || message.content === undefined) {
-                reject(new Error('模型返回结构异常'));
-                return;
-              }
-              resolve(message.content);
-            } catch (e) {
-              reject(new Error('响应解析失败：' + JSON.stringify(e)));
-            }
-          }
-        );
-      }).catch((e: Error) => {
-        reject(e);
-      });
-    });
+    return AiResponseValidator.extractJsonForTest(text);
   }
 }

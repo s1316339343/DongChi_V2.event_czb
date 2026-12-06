@@ -1,5 +1,6 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { CloudAiService, CandidateDish, RerankItem } from '../../../main/ets/service/CloudAiService';
+import { CloudAiService } from '../../../main/ets/service/CloudAiService';
+import { CandidateDish, RerankItem } from '../../../main/ets/service/AiTypes';
 import { RecommendConditions } from '../../../main/ets/service/DishTypes';
 
 /**

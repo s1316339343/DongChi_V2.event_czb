@@ -5,7 +5,8 @@ import { common } from '@kit.AbilityKit';
 import { Logger } from './Logger';
 import { AiDish, LocalDish, RecommendConditions, RecommendResult, ScoredDish, CATEGORY_NAMES, TIME_LABELS, BUDGET_LABELS, DIET_LABELS } from './DishTypes';
 import { LOCAL_DISHES } from './LocalDishes';
-import { CloudAiService, CandidateDish, RerankItem, RerankResult } from './CloudAiService';
+import { CloudAiService } from './CloudAiService';
+import { CandidateDish, RerankItem, RerankResult } from './AiTypes';
 import { DbService } from './DbService';
 import { ConstraintService, ConflictAnalysis } from './ConstraintService';
 

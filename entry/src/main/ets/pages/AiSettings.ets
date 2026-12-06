@@ -16,7 +16,8 @@
 import { Logger } from '../service/Logger';
 import { UiAction } from '../service/UiAction';
 import { common } from '@kit.AbilityKit';
-import { CloudAiService, CloudAiConfig, CloudAiTestResult } from '../service/CloudAiService';
+import { CloudAiService } from '../service/CloudAiService';
+import { CloudAiConfig, CloudAiTestResult } from '../service/AiTypes';
 
 /** 百炼控制台 API Key 页面（提示用户去哪里申请） */
 const CONSOLE_HINT = 'https://bailian.console.aliyun.com/settings/api-key';

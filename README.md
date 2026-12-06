@@ -270,7 +270,7 @@ Copy-Item env.example.ps1 env.local.ps1   # 把里面的 DevEcoRoot 改成自己
 ```powershell
 node scripts/verify.mjs
 ```
-检查 8 项：无构建产物/签名材料/本地密钥入库、所有 JSON 配置可解析、菜品数据一致（499 ⇄ 499）、
+检查 9 项：无构建产物/签名材料/本地密钥入库、所有 JSON 配置可解析、菜品数据一致（499 ⇄ 499）、
 源码无 `console.*` 残留、源码无明文 Key、**文档数字与代码一致**（用例数、菜品数）、
 **Prompt 快照与 MANIFEST.json 哈希一致**（导出后未被手改）、**复现台与菜品库同步**（防止 demo 过期）。
 

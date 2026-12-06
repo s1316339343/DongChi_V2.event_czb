@@ -16,6 +16,7 @@
  *   6. 文档里的数字与代码一致（用例数、菜品数）—— 这类不一致最伤"证据化"的可信度
  *   7. Prompt 快照与 MANIFEST.json 的哈希一致（证明导出后未被手改）
  *   8. demo/index.html 内联的菜品数与菜品库一致（防止复现台过期后仍然对外展示）
+ *   9. AI 常量唯一真源：AiTypes 之外的 AI 模块不得重新声明同名常量（防止拆分后数值漂移）
  *
  * 用法：node scripts/verify.mjs
  * 退出码：0 通过，1 失败
@@ -257,6 +258,37 @@ if (numProblems.length > 0) {
   for (const p of numProblems) fail('文档数字与代码不一致：' + p);
 } else {
   ok('文档数字一致：用例 ' + localIt + ' + ' + deviceIt + ' = ' + (localIt + deviceIt) + '，菜品 ' + dishCount + ' 道');
+}
+
+// ---------- 9. AI 常量唯一真源 ----------
+// 背景：E1 把 CloudAiService 拆成 AiTypes / AiHttpClient / AiResponseValidator / CloudAiService 四个模块。
+// 拆分最容易出的事故是"某个常量被复制了一份"——改一处忘另一处，线上行为就变了，
+// 而这类不一致不会有任何编译错误。所以把"只允许在 AiTypes 里声明"做成门禁。
+{
+  const svcDir = path.join(ROOT, 'entry/src/main/ets/service');
+  const aiFiles = ['AiHttpClient.ets', 'AiResponseValidator.ets', 'CloudAiService.ets'];
+  const OWNED = ['CONNECT_TIMEOUT_MS', 'READ_TIMEOUT_MS', 'RESULT_COUNT', 'MAX_REASON_LEN'];
+  const typesPath = path.join(svcDir, 'AiTypes.ets');
+  const typesText = fs.existsSync(typesPath) ? fs.readFileSync(typesPath, 'utf8') : '';
+  const problems = [];
+  for (const constName of OWNED) {
+    if (!new RegExp('export const ' + constName + '\\b').test(typesText)) {
+      problems.push('AiTypes.ets 里缺少 export const ' + constName);
+    }
+    for (const file of aiFiles) {
+      const p = path.join(svcDir, file);
+      if (!fs.existsSync(p)) continue;
+      const text = fs.readFileSync(p, 'utf8');
+      if (new RegExp('^\\s*(export )?const ' + constName + '\\b', 'm').test(text)) {
+        problems.push(file + ' 重复声明了 ' + constName + '（唯一真源在 AiTypes.ets）');
+      }
+    }
+  }
+  if (problems.length > 0) {
+    for (const p of problems) fail('AI 常量不一致：' + p);
+  } else {
+    ok('AI 常量唯一真源（' + OWNED.length + ' 个常量只在 AiTypes.ets 声明）');
+  }
 }
 
 // ---------- 7. Prompt 快照清单（是否被手改） ----------
