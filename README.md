@@ -437,6 +437,7 @@ scripts/verify.mjs            仓库自检（CI 门禁，见 .github/workflows/c
 | [AI-PROMPTS/](AI-PROMPTS/README.md) | **AI 对话原始记录**：**9 条完整 Prompt 链**（省赛 4 条 + 国赛 5 条，47 轮对话、925 次工具调用；逐轮原文 + 落盘文件 + 工具动作） |
 | [AI-PROMPTS.md](AI-PROMPTS.md) | 上述记录的导读：工具分工、关键对话清单、返工记录 |
 | [HISTORY.md](HISTORY.md) | 提交历史重建说明（为什么重建、改了什么、如何核对与回滚） |
+| [docs/research/](docs/research/) | **需求与竞品证据**：问卷与任务测试物料、成本量化（可一条命令重算）、四维竞品对比 |
 | [应用介绍.md](应用介绍.md) | 面向用户的功能与场景介绍 |
 
 ---
