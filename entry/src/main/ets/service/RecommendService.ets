@@ -9,6 +9,8 @@ import { CloudAiService } from './CloudAiService';
 import { CandidateDish, RerankItem, RerankResult } from './AiTypes';
 import { DbService } from './DbService';
 import { ConstraintService, ConflictAnalysis } from './ConstraintService';
+import { ToolOrchestrator, OrchestrationResult } from './ToolOrchestrator';
+import { ToolContext } from './ToolRegistry';
 
 // ========== 用户偏好画像（P1：个性化反馈闭环）==========
 // 从收藏 + 最近决策记录聚合而来，用于注入 AI prompt 与本地推荐打分
@@ -829,6 +831,36 @@ export class RecommendService {
    * 同 analyzeConstraints，但接受页面已经在用的原始参数 —— 避免页面自己拼 RecommendConditions
    * （拼错了不会报错，只会静默给出错误的紧度证据）。
    */
+  /**
+   * C5–C7 的页面入口：跑一遍确定性工具编排，返回轨迹给 UI。
+   *
+   * 为什么放在服务层：页面手里只有 Dish 视图模型，没有 AiDish；
+   * 而工具需要 cookCost / deliveryCost / requiredIngredients 这些原始字段。
+   * 在这里统一取一次本地推荐结果，页面只负责把轨迹上屏。
+   */
+  public static async runToolPass(
+    context: common.Context,
+    category: number,
+    time: number,
+    budget: number,
+    diet: number[],
+    ingredients: string[],
+    hasNoIngredients: boolean,
+    priority: string = 'balanced'
+  ): Promise<OrchestrationResult> {
+    const conditions = RecommendService.buildConditions(
+      category, time, budget, diet, ingredients, hasNoIngredients);
+    const candidates: AiDish[] = RecommendService.getLocalRecommendations(
+      category, time, budget, diet, ingredients, hasNoIngredients, priority, null);
+    const ctx: ToolContext = {
+      context: context,
+      candidates: candidates,
+      ingredients: ingredients,
+      hasNoIngredients: hasNoIngredients
+    } as ToolContext;
+    return await ToolOrchestrator.run(ctx);
+  }
+
   public static analyzeConstraintsRaw(
     category: number,
     time: number,

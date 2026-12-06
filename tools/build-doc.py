@@ -185,17 +185,17 @@ def build(md_path, docx_path):
     sec = doc.sections[0]
     sec.page_width = Cm(21.0)
     sec.page_height = Cm(29.7)
-    sec.left_margin = Cm(2.2)
-    sec.right_margin = Cm(2.2)
-    sec.top_margin = Cm(2.0)
-    sec.bottom_margin = Cm(2.0)
+    sec.left_margin = Cm(2.0)
+    sec.right_margin = Cm(2.0)
+    sec.top_margin = Cm(1.8)
+    sec.bottom_margin = Cm(1.8)
 
     # 正文默认样式
     normal = doc.styles['Normal']
     normal.font.name = CJK_FONT
     normal.font.size = Pt(10.5)
-    normal.paragraph_format.line_spacing = 1.35
-    normal.paragraph_format.space_after = Pt(4)
+    normal.paragraph_format.line_spacing = 1.30
+    normal.paragraph_format.space_after = Pt(3)
 
     # ---- 封面 ----
     for _ in range(4):
@@ -261,7 +261,9 @@ def build(md_path, docx_path):
                 continue
             p = doc.add_paragraph()
             if level == 2:
-                if first_h1:
+                # 摘要紧随"章节速览"，不单独起页：13 章各起一页会白白吃掉 1 页，
+                # 而 30 页是硬上限，余量必须留出来。
+                if first_h1 or text == '摘要':
                     p.paragraph_format.space_before = Pt(6)
                 else:
                     p.add_run().add_break(WD_BREAK.PAGE)   # 每章另起一页
