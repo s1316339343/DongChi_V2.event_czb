@@ -31,6 +31,8 @@ struct Recommend {
   @State conflictHint: string = '';
   /** C4：可点的放宽选项（点击后放宽一个档位并重新推荐） */
   @State conflictOptions: ClarifyOption[] = [];
+  /** C4：用户放宽条件后的确认提示（让"我点了"有可见反馈） */
+  @State relaxedNote: string = '';
   @State priorityActive: string = 'balanced'; // 实际生效的优先级
   /** 预计算的条件摘要 — 避免每次渲染重复拼接字符串 */
   @State conditionSummary: string = '';
@@ -232,6 +234,7 @@ struct Recommend {
 
       // 转换为 Dish 对象
       this.dishes = result.dishes.map(ai => Dish.fromAiDish(ai));
+      this.relaxedNote = '';
       this.refreshConflictHint();
 
       // 入场动画
@@ -465,6 +468,8 @@ struct Recommend {
     } else if (option.key === 'time') {
       this.time = option.value;
     }
+    // 明确告知"已按你的选择放宽"，否则用户不确定点击是否生效
+    this.relaxedNote = '已' + option.label + '，正在重新推荐';
     this.conflictHint = '';
     this.conflictOptions = [];
     this.fetchAIRecommendations(this.priorityActive, true);
@@ -680,6 +685,24 @@ struct Recommend {
         .border({ width: 1, color: 'rgba(218,165,32,0.35)' })
         .margin({ bottom: 16 })
         .padding({ left: 16, right: 16 })
+      }
+
+      // 放宽确认（C4）
+      if (this.relaxedNote.length > 0) {
+        Row() {
+          Text('✅')
+            .fontSize(14)
+            .margin({ right: 6 })
+          Text(this.relaxedNote)
+            .fontSize(12)
+            .fontColor('#2E7D32')
+            .layoutWeight(1)
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8, left: 16, right: 16 })
+        .backgroundColor('rgba(76,175,80,0.10)')
+        .borderRadius(12)
+        .margin({ bottom: 10 })
       }
 
       // 条件过紧提示条（C1/C2）+ 可点的放宽选项（C4）
