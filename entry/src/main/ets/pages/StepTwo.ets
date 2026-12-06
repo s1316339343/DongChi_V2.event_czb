@@ -1,4 +1,5 @@
 import { CATEGORY_NAMES, TIME_LABELS, BUDGET_LABELS, DIET_LABELS } from '../service/DishTypes';
+import { Logger } from '../service/Logger';
 
 @Entry
 @Component
@@ -239,15 +240,28 @@ struct StepTwo {
 
   /** F-A：统一跳转入口。time/budget 传 -1 表示"不限"，服务层按无限制处理。 */
   goNext(time: number, budget: number): void {
-    this.getUIContext().getRouter().pushUrl({
-      url: 'pages/StepThree',
-      params: {
-        category: this.category,
-        time: time,
-        budget: budget,
-        diet: this.dietSelect
+    // E8：pushUrl 会抛异常（路由不存在 / 栈满），必须收口；
+    // 跳转失败时给用户可读反馈，而不是静默停在原地。
+    try {
+      this.getUIContext().getRouter().pushUrl({
+        url: 'pages/StepThree',
+        params: {
+          category: this.category,
+          time: time,
+          budget: budget,
+          diet: this.dietSelect
+        }
+      });
+    } catch (e) {
+      Logger.error('StepTwo: 跳转第三问失败 ' +
+        (e instanceof Error ? e.message : JSON.stringify(e)));
+      // E8：showToast 自身也可能抛（无 UI 上下文），再包一层避免二次异常
+      try {
+        this.getUIContext().getPromptAction().showToast({ message: '页面跳转失败，请返回重试' });
+      } catch (_) {
+        Logger.warn('StepTwo: 跳转失败提示也无法显示');
       }
-    });
+    }
   }
 
   isSelected(type: string, index: number): boolean {

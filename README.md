@@ -245,7 +245,8 @@ Copy-Item env.example.ps1 env.local.ps1   # 把里面的 DevEcoRoot 改成自己
 
 **③ 运行**：DevEco Studio 打开项目 → 等同步完成 → 连设备或启动模拟器 → 点 Run。
 
-**④ 本机实测基线**：编译 19–28 秒，输出 `BUILD SUCCESSFUL`，**0 error、0 warning**。
+**④ 本机实测基线**：编译 19–28 秒，输出 `BUILD SUCCESSFUL`，**0 error**；
+代码级告警已清零，仅剩两处**环境/工具层面**的提示（详见下方"告警口径"）。
 
 ### 4.3 路径 C：跑测试（约 5 分钟）
 
@@ -409,7 +410,16 @@ scripts/verify.mjs            仓库自检（CI 门禁，见 .github/workflows/c
 - TTS 初始化使用 in-flight Promise，防止并发初始化泄漏引擎
 - DB 访问统一 `try/finally` 释放 ResultSet，`close()` 失败不会覆盖真实业务异常
 - 页面跳转 / 轻提示集中兜底，跳转失败只记日志，不产生无上下文的崩溃
-- **编译 0 error / 0 warning**（debug、release、ohosTest 三个目标均验证）
+- **编译 0 error**（debug / release / ohosTest 三目标均验证）；告警口径见下：
+
+  **告警口径（不写"0 warning"是因为它不是真的）**：
+  一次 **clean build** 后剩两处提示，都不是代码问题——
+  ① `No signingConfig found for product default`：仓库刻意不含证书与口令（见 4.3），
+     本地产签名包用 `scripts/build-signed.mjs` 注入后即消失；
+  ② `'start_window_background' conflict`：只在 ohosTest 目标出现，
+     起因是浅色与深色各自声明了启动背景色（`base` #FFFFFF / `dark` #000000），
+     属于构建工具在测试目标合并资源时的提示；删掉深色声明会让深色模式启动页变白，不值得。
+  代码级 ArkTS 告警（`Function may throw exceptions`，共 29 条）已在 E8 中全部修掉。
 
 ---
 

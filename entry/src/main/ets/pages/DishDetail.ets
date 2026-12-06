@@ -73,7 +73,7 @@ struct DishDetail {
     const cost = Number(this.actualCost);
     const minutes = Number(this.actualMinutes);
     if (isNaN(cost) || cost < 0 || isNaN(minutes) || minutes <= 0) {
-      this.getUIContext().getPromptAction().showToast({ message: '请填写有效金额与分钟数' });
+      this.toast('请填写有效金额与分钟数');
       return;
     }
     try {
@@ -85,7 +85,20 @@ struct DishDetail {
       });
     } catch (e) {
       Logger.error('DishDetail: 保存实际记录失败 ' + (e instanceof Error ? e.message : JSON.stringify(e)));
-      this.getUIContext().getPromptAction().showToast({ message: '保存失败，请稍后再试' });
+      this.toast('保存失败，请稍后再试');
+    }
+  }
+
+  /**
+   * E8：统一 toast 入口。
+   * showToast 本身可能抛异常（无 UI 上下文时），直接调用会触发
+   * "Function may throw exceptions" 告警；包一层既消告警也避免真实崩溃。
+   */
+  private toast(message: string): void {
+    try {
+      this.getUIContext().getPromptAction().showToast({ message: message });
+    } catch (e) {
+      Logger.warn('DishDetail: toast 失败 ' + (e instanceof Error ? e.message : JSON.stringify(e)));
     }
   }
 

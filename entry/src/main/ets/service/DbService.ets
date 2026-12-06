@@ -582,6 +582,7 @@ export class DbService {
    */
   static async saveDishActual(context: common.Context, dishName: string, cookCost: number,
     cookMinutes: number): Promise<void> {
+    try {
     if (dishName === '' || cookCost < 0 || cookMinutes <= 0) {
       return;
     }
@@ -611,10 +612,18 @@ export class DbService {
       updatedAt: now
     };
     await db.update(bucket, pred);
+    } catch (e) {
+      // E8：rdb 的 insert/update/query 都可能抛异常，统一收口并记录，
+      // 不让它冒到页面层——回填/读取失败不该影响用户看菜。
+      Logger.warn('DbService: saveDishActual 失败 ' +
+        (e instanceof Error ? e.message : JSON.stringify(e)));
+      return;
+  }
   }
 
   /** 读一道菜的实际记录；没有则返回 null（调用方据此保持估算值） */
   static async getDishActual(context: common.Context, dishName: string): Promise<DishActual | null> {
+    try {
     const db = await DbService.ensureDb(context);
     const pred = new relationalStore.RdbPredicates(TABLE_DISH_ACTUAL);
     pred.equalTo('dishName', dishName);
@@ -633,10 +642,18 @@ export class DbService {
     } finally {
       DbService.closeQuietly(rs);
     }
+    } catch (e) {
+      // E8：rdb 的 query/insert/update 都可能抛异常，统一收口并记录，
+      // 不让它冒到页面层——读取失败不该影响用户看菜。
+      Logger.warn('DbService: getDishActual 失败 ' +
+        (e instanceof Error ? e.message : JSON.stringify(e)));
+      return null;
+  }
   }
 
   /** 一次读出全部实际记录（推荐时批量覆盖用，避免每道菜查一次库） */
   static async getAllDishActuals(context: common.Context): Promise<DishActual[]> {
+    try {
     const db = await DbService.ensureDb(context);
     const pred = new relationalStore.RdbPredicates(TABLE_DISH_ACTUAL);
     const rs = await db.query(pred, ['dishName', 'cookCost', 'cookMinutes', 'samples', 'updatedAt']);
@@ -655,6 +672,13 @@ export class DbService {
       DbService.closeQuietly(rs);
     }
     return list;
+    } catch (e) {
+      // E8：rdb 的 query/insert/update 都可能抛异常，统一收口并记录，
+      // 不让它冒到页面层——读取失败不该影响用户看菜。
+      Logger.warn('DbService: getAllDishActuals 失败 ' +
+        (e instanceof Error ? e.message : JSON.stringify(e)));
+      return [];
+  }
   }
 
   static async getNextFridgeName(context: common.Context): Promise<string> {
