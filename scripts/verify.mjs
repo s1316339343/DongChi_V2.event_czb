@@ -210,23 +210,26 @@ if (keyHits.length > 0) {
 // 为什么单列一项：这个项目最大的卖点是"证据化"，而数字对不上恰恰最伤这个形象
 // （历史上 README 写 9 个用例、技术文档写 12 个，实际是 8 + 11）。
 const DOC_FILES = ['README.md', '技术文档.md', '应用介绍.md'];
-const localTest = path.join(ROOT, 'entry/src/test/LocalUnit.test.ets');
 const countIt = (p) => (fs.existsSync(p) ? (fs.readFileSync(p, 'utf8').match(/^\s+it\(/gm) || []).length : -1);
+
+/** 扫一个测试目录下所有 *.test.ets（排除聚合入口），统计 it() 总数。
+ *  早期这里把两个文件名写死，结果新增测试文件门禁完全看不见 —— 文档少写用例也照样通过。
+ *  门禁的价值在于"新增文件也不会漏"。 */
+function countDir(dir) {
+  if (!fs.existsSync(dir)) return -1;
+  let total = 0;
+  for (const name of fs.readdirSync(dir)) {
+    if (!name.endsWith('.test.ets') || name === 'List.test.ets') continue;
+    total += Math.max(0, countIt(path.join(dir, name)));
+  }
+  return total;
+}
 
 // 设备侧用例：把所有 *.test.ets 都算进来。
 // 早期这里只统计 AiPipelineTest.test.ets，结果新增 ClarityTest 后门禁完全看不见它
 // —— 文档少写 10 个用例也照样通过。门禁的价值在于"新增文件也不会漏"，所以改成扫目录。
-const deviceTestDir = path.join(ROOT, 'entry/src/ohosTest/ets/test');
-let deviceIt = 0;
-if (fs.existsSync(deviceTestDir)) {
-  for (const name of fs.readdirSync(deviceTestDir)) {
-    if (!name.endsWith('.test.ets') || name === 'List.test.ets') continue;
-    deviceIt += Math.max(0, countIt(path.join(deviceTestDir, name)));
-  }
-} else {
-  deviceIt = -1;
-}
-const localIt = countIt(localTest);
+const deviceIt = countDir(path.join(ROOT, 'entry/src/ohosTest/ets/test'));
+const localIt = countDir(path.join(ROOT, 'entry/src/test'));
 const allowedCase = new Set([localIt, deviceIt, localIt + deviceIt]);
 const numProblems = [];
 

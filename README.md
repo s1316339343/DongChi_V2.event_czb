@@ -1,5 +1,8 @@
 # 懂吃 DongChi · 把"今天吃什么"和"这顿花多少钱"一次决定
 
+[![verify](https://github.com/s1316339343/DongChi_V2.event_czb/actions/workflows/verify.yml/badge.svg)](https://github.com/s1316339343/DongChi_V2.event_czb/actions/workflows/verify.yml)
+[![Gitee](https://img.shields.io/badge/Gitee-%E5%9B%BD%E5%86%85%E9%95%9C%E5%83%8F-c71d23)](https://gitee.com/yunduanss/dong-chi_-v2)
+
 > 第九届传智杯全国大学生数智创新与AI应用大赛 · **AI 创新应用挑战赛（个人赛）** 参赛作品
 > 平台：HarmonyOS 6.0.2（API 22）｜语言：ArkTS / ArkUI
 >
@@ -248,11 +251,11 @@ Copy-Item env.example.ps1 env.local.ps1   # 把里面的 DevEcoRoot 改成自己
 
 分两层，**都不依赖网络**：
 
-**① 本地单测（9 个用例，不需要真机）** —— `entry/src/test/LocalUnit.test.ets`
+**① 本地单测（25 个用例，不需要真机）** —— `entry/src/test/LocalUnit.test.ets`
 覆盖菜品数据完整性：499 道菜 ⇄ 499 条详情一一对应、每道菜步骤结构正确、
 营养字段齐全、标签常量长度、食材分类不重复。
 
-**② 设备侧测试（21 个用例，需真机或模拟器）** —— `entry/src/ohosTest/ets/test/AiPipelineTest.test.ets`
+**② 设备侧测试（11 个用例，需真机或模拟器）** —— `entry/src/ohosTest/ets/test/AiPipelineTest.test.ets`
 
 ```powershell
 & $env:HVIGOR_BAT assembleHap --mode module -p module=entry@ohosTest -p product=default
@@ -368,11 +371,11 @@ entry/src/main/ets/
 └── resources/              资源（base / dark 两套主题色，无预置凭据）
 
 entry/src/ohosTest/ets/test/  设备侧测试
-├── AiPipelineTest.test.ets AI 链路单元测试（21 个用例）
+├── AiPipelineTest.test.ets AI 链路单元测试（11 个用例）
 └── List.test.ets           测试聚合入口
 
 entry/src/test/               本地单测（无需真机）
-├── LocalUnit.test.ets      菜品数据完整性 / 标签常量 / 食材分类唯一性 / 详情表与菜品库对齐（9 个用例）
+├── LocalUnit.test.ets      菜品数据完整性 / 标签常量 / 食材分类唯一性 / 详情表与菜品库对齐（25 个用例）
 └── List.test.ets           测试聚合入口
 
 scripts/verify.mjs            仓库自检（CI 门禁，见 .github/workflows/ci.yml）
@@ -437,6 +440,7 @@ scripts/verify.mjs            仓库自检（CI 门禁，见 .github/workflows/c
 | [AI-PROMPTS/](AI-PROMPTS/README.md) | **AI 对话原始记录**：**9 条完整 Prompt 链**（省赛 4 条 + 国赛 5 条，47 轮对话、925 次工具调用；逐轮原文 + 落盘文件 + 工具动作） |
 | [AI-PROMPTS.md](AI-PROMPTS.md) | 上述记录的导读：工具分工、关键对话清单、返工记录 |
 | [HISTORY.md](HISTORY.md) | 提交历史重建说明（为什么重建、改了什么、如何核对与回滚） |
+| [docs/architecture.md](docs/architecture.md) | **三层能力架构图**（确定性约束层 / 生成式语义层 / 校验闸门 + 6 条降级链），含 Mermaid 与纯文本两版 |
 | [docs/research/](docs/research/) | **需求与竞品证据**：问卷与任务测试物料、成本量化（可一条命令重算）、四维竞品对比 |
 | [应用介绍.md](应用介绍.md) | 面向用户的功能与场景介绍 |
 

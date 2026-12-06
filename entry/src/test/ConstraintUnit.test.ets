@@ -1,19 +1,19 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { ConstraintService, ClarifyPayload, ConflictAnalysis } from '../../../main/ets/service/ConstraintService';
-import { RecommendConditions, LocalDish } from '../../../main/ets/service/DishTypes';
-import { LOCAL_DISHES } from '../../../main/ets/service/LocalDishes';
+import { ConstraintService, ClarifyPayload, ConflictAnalysis } from '../main/ets/service/ConstraintService';
+import { RecommendConditions, LocalDish } from '../main/ets/service/DishTypes';
+import { LOCAL_DISHES } from '../main/ets/service/LocalDishes';
 
 /**
- * ClarityTest — C1/C2/C3 的确定性测试
+ * ConstraintUnit — C1/C2/C3 的确定性测试（**本地跑，不需要设备**）
  *
- * 覆盖三件事，全部不依赖网络：
+ * 最初这 10 个用例放在 ohosTest 里，但它们全是纯函数：不碰网络、不碰 DB、不碰 UI。
+ * 放在设备侧测试里意味着"没有真机就跑不了"，而这几条恰恰是最该在每次提交前跑的。
+ * 所以整体挪到 src/test（本地），设备侧只保留真正依赖运行时的 AI 链路用例。
+ *
+ * 覆盖三件事：
  *   C1 冲突检测：什么条件下触发、什么条件下不触发
- *   C2 紧度归因：预算放宽会多出候选；**时间放宽候选不变**（这是代码结构决定的事实）
+ *   C2 紧度归因：预算放宽会多出候选；**时间放宽候选不变**（代码结构决定的事实）
  *   C3 澄清闸门：问题句长度、选项必须在允许集合内、不许重复
- *
- * 为什么"时间放宽候选不变"必须有一条断言：
- * 它是澄清 UI 不提供"延长时间"选项的依据。若哪天有人把时间改成硬过滤，
- * 这条用例会失败，从而强制他重新考虑 UI 的选项列表。
  */
 
 function makeConditions(diet: number[], budget: number, time: number): RecommendConditions {
@@ -53,7 +53,7 @@ function findShoppingHeavyDishes(only: string): LocalDish[] {
   return picked;
 }
 
-export default function clarityTest() {
+export default function constraintUnit() {
   describe('C1 冲突检测', () => {
     it('条件宽松且候选充足时不应触发', 0, () => {
       const conditions = makeConditions([], 3, 1);
@@ -75,17 +75,17 @@ export default function clarityTest() {
   });
 
   describe('C2 紧度归因', () => {
-    it('预算放宽应当增加候选，并生成一个预算选项', 0, () => {
+    it('预算放宽应当增加候选，并生成预算选项', 0, () => {
       const conditions = makeConditions([], 0, 1);
       const analysis = ConstraintService.analyze(LOCAL_DISHES, conditions);
-      let budgetEvidence = -1;
+      let budgetIdx = -1;
       let i = 0;
       for (const e of analysis.evidence) {
-        if (e.key === 'budget') budgetEvidence = i;
+        if (e.key === 'budget') budgetIdx = i;
         i++;
       }
-      expect(budgetEvidence >= 0).assertTrue();
-      expect(analysis.evidence[budgetEvidence].gain > 0).assertTrue();
+      expect(budgetIdx >= 0).assertTrue();
+      expect(analysis.evidence[budgetIdx].gain > 0).assertTrue();
       expect(analysis.options.length > 0).assertTrue();
       expect(analysis.options[0].key).assertEqual('budget');
     });
@@ -101,9 +101,8 @@ export default function clarityTest() {
         }
       }
       expect(found).assertTrue();
-      // 因此选项里不应出现 time
       for (const opt of analysis.options) {
-        expect(opt.key === 'budget').assertTrue();
+        expect((opt.key as string) === 'budget').assertTrue();
       }
     });
 
@@ -121,8 +120,10 @@ export default function clarityTest() {
     it('合法载荷应通过', 0, () => {
       const conditions = makeConditions([], 0, 1);
       const analysis = ConstraintService.analyze(LOCAL_DISHES, conditions);
-      const ids: string[] = [analysis.options[0].id];
-      const payload: ClarifyPayload = { question: '要不要把预算放宽一档试试？', optionIds: ids };
+      const payload: ClarifyPayload = {
+        question: '要不要把预算放宽一档试试？',
+        optionIds: [analysis.options[0].id]
+      };
       const result = ConstraintService.validate(payload, analysis);
       expect(result.ok).assertTrue();
       expect(result.options.length).assertEqual(1);

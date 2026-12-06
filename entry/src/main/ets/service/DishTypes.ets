@@ -19,7 +19,7 @@ export interface AiDish {
    * 【为什么是可选】这是**运行时**按用户冰箱食材算出来的派生值，
    * 静态菜品库（LocalDishes_*）里不存这一位 —— 早先每道菜都硬编码
    * `hasIngredients: false`，导致本地推荐路径永远显示"需要购买食材"，
-   * 而 498 条恒为 false 的字面量也纯属冗余。现在只在运行时赋值。
+   * 而数百条恒为 false 的字面量也纯属冗余（数量随菜品库变化，不写死）。现在只在运行时赋值。
    */
   hasIngredients?: boolean;
   cookTime: string;    // 具体做菜时间，如"15分钟"

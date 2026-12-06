@@ -1,6 +1,7 @@
 import { Logger } from '../service/Logger';
 import { common } from '@kit.AbilityKit';
 import { RecommendService, RecommendStage } from '../service/RecommendService';
+import { ClarifyOption } from '../service/ConstraintService';
 import { CloudAiService } from '../service/CloudAiService';
 import { AiDish, CATEGORY_NAMES, TIME_LABELS, BUDGET_LABELS, DIET_LABELS } from '../service/DishTypes';
 import { DbService, DecisionRecord, FavoriteDish } from '../service/DbService';
@@ -28,6 +29,8 @@ struct Recommend {
   @State isLocalRecommend: boolean = false;
   /** C1/C2：当前条件是否把候选压得太死（由 ConstraintService 确定性判定） */
   @State conflictHint: string = '';
+  /** C4：可点的放宽选项（点击后放宽一个档位并重新推荐） */
+  @State conflictOptions: ClarifyOption[] = [];
   @State priorityActive: string = 'balanced'; // 实际生效的优先级
   /** 预计算的条件摘要 — 避免每次渲染重复拼接字符串 */
   @State conditionSummary: string = '';
@@ -450,6 +453,23 @@ struct Recommend {
    * C1/C2 的页面侧收口：条件把候选压得太死时，给出一句人话解释。
    * 正式的澄清交互（点选项放宽并重算）留给 C4；这里先把"为什么只有这几道"讲清楚。
    */
+  /**
+   * C4：用户点了某个放宽选项 —— 只改一个字段、只放宽，然后重新推荐。
+   *
+   * 为什么改完必须清空提示再重算：refreshConflictHint 会在新结果回来后重算，
+   * 若不放宽成功（例如已经没有更宽的档位），提示会重新出现，用户不会以为"点了没反应"。
+   */
+  private applyConflictOption(option: ClarifyOption): void {
+    if (option.key === 'budget') {
+      this.budget = option.value;
+    } else if (option.key === 'time') {
+      this.time = option.value;
+    }
+    this.conflictHint = '';
+    this.conflictOptions = [];
+    this.fetchAIRecommendations(this.priorityActive, true);
+  }
+
   private refreshConflictHint(): void {
     try {
       const analysis = RecommendService.analyzeConstraintsRaw(
@@ -458,8 +478,10 @@ struct Recommend {
       );
       if (!analysis.triggered) {
         this.conflictHint = '';
+        this.conflictOptions = [];
         return;
       }
+      this.conflictOptions = analysis.options;
       if (analysis.options.length > 0) {
         this.conflictHint = analysis.reason + '。' + analysis.options[0].label + '，可选菜会更多。';
       } else {
@@ -468,6 +490,7 @@ struct Recommend {
     } catch (e) {
       // 提示失败不能影响推荐结果本身
       this.conflictHint = '';
+      this.conflictOptions = [];
       Logger.error('约束冲突分析失败：' + (e instanceof Error ? e.message : JSON.stringify(e)));
     }
   }
@@ -659,16 +682,41 @@ struct Recommend {
         .padding({ left: 16, right: 16 })
       }
 
-      // 条件过紧提示条（C1/C2）：解释"为什么只有这几道"
+      // 条件过紧提示条（C1/C2）+ 可点的放宽选项（C4）
       if (this.conflictHint.length > 0) {
-        Row() {
-          Text('🧭')
-            .fontSize(15)
-            .margin({ right: 8 })
-          Text(this.conflictHint)
-            .fontSize(12)
-            .fontColor('#1F5C99')
-            .layoutWeight(1)
+        Column() {
+          Row() {
+            Text('🧭')
+              .fontSize(15)
+              .margin({ right: 8 })
+            Text(this.conflictHint)
+              .fontSize(12)
+              .fontColor('#1F5C99')
+              .layoutWeight(1)
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Top)
+
+          if (this.conflictOptions.length > 0) {
+            Row() {
+              ForEach(this.conflictOptions, (option: ClarifyOption) => {
+                Text(option.label)
+                  .fontSize(12)
+                  .fontColor('#1F5C99')
+                  .fontWeight(FontWeight.Medium)
+                  .padding({ left: 10, right: 10, top: 6, bottom: 6 })
+                  .backgroundColor(Color.White)
+                  .borderRadius(14)
+                  .border({ width: 1, color: 'rgba(33,150,243,0.45)' })
+                  .margin({ right: 8 })
+                  .onClick(() => {
+                    this.applyConflictOption(option);
+                  })
+              }, (option: ClarifyOption) => option.id)
+            }
+            .width('100%')
+            .margin({ top: 8 })
+          }
         }
         .width('100%')
         .padding({ top: 10, bottom: 10, left: 16, right: 16 })

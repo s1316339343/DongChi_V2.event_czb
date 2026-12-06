@@ -1,0 +1,46 @@
+name: verify
+
+# 为什么要有这个工作流
+# --------------------
+# 仓库自检（scripts/verify.mjs）原本只能在自己的电脑上跑，评委会看到"她说全绿"，
+# 但看不到证据。把这条命令搬到公开 CI 上，任何人点开 Actions 就能看到最近一次运行结果。
+#
+# 这个工作流只做一件事：跑 node scripts/verify.mjs。
+# 它检查 8 项：构建产物/签名/密钥是否入库、配置可解析、菜品数与详情数一致、
+# 统一日志、明文 Key、文档数字与代码一致、Prompt 快照哈希、复现台是否过期。
+# 任何一项不过就红——门禁的价值在于它真的会失败。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 仓库自检（8 项）
+        run: node scripts/verify.mjs
+
+      - name: 留档运行结果
+        if: always()
+        run: |
+          {
+            echo "## verify 运行留档"
+            echo ""
+            echo "- 时间（UTC）：$(date -u '+%Y-%m-%d %H:%M:%S')"
+            echo "- 提交：${{ github.sha }}"
+            echo "- Node：$(node -v)"
+            echo ""
+            echo '```'
+            node scripts/verify.mjs || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
