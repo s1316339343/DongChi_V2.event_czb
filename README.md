@@ -290,7 +290,8 @@ App 内填写（唯一方式）：
 **获取 API Key**：登录 [阿里云百炼控制台](https://bailian.console.aliyun.com/settings/api-key) 创建。
 新用户每个模型约有 100 万 Token 免费额度，有效期 90 天。默认模型 `qwen-flash` 在免费额度覆盖范围内。
 
-> **安全说明（重要）**：密钥**只**保存到应用私有的 Preferences，发布包内不携带任何凭据。
+> **安全说明（重要）**：密钥保存到**系统密钥库（Asset Store，硬件级加密）**，不再明文写入 Preferences；
+> 老版本升级时会在启动阶段自动迁移（先写密钥库、成功后再删明文）。发布包内不携带任何凭据。
 > 本项目曾支持从 `rawfile/ai-config.local.json` 预置密钥，该机制已移除 ——
 > rawfile 会被完整打包进 HAP，`.gitignore` 只能挡住版本库、挡不住安装包，
 > 任何拿到 HAP 的人都能解包取出其中的 Key。
@@ -420,7 +421,7 @@ scripts/verify.mjs            仓库自检（CI 门禁，见 .github/workflows/c
 |---|---|---|
 | 签名口令 | `signing/signing-config.local.json` | ❌ 已 gitignore |
 | 签名证书 `.p12/.p7b/.cer` | 项目外（本地路径由上面文件指向） | ❌ 已 gitignore |
-| 百炼 API Key | 仅应用私有 Preferences（用户在 App 内填写） | ❌ 不随包分发 |
+| 百炼 API Key | 系统密钥库 Asset Store（用户在 App 内填写；老的明文值启动时自动迁移） | ❌ 不随包分发 |
 | 签名配置模板 | `signing/signing-config.example.json` | ✅ 可入库 |
 
 > **为什么不再有 rawfile 密钥模板**：`rawfile/` 会被完整打包进 HAP，
@@ -452,7 +453,7 @@ scripts/verify.mjs            仓库自检（CI 门禁，见 .github/workflows/c
 |---|---|
 | 营养数据为区间估算 | 按菜系粗分，页面已标注"仅供参考" |
 | 步骤为通用做法 | 8 套方法池组合，页面已标注"通用做法" |
-| 客户端持有密钥 | Key 存在应用私有 Preferences，发布包内不含预置凭据；但用户填过的 Key 在设备上仍可被有 root 权限者提取，生产建议改服务端代理 |
+| 客户端持有密钥 | Key 存系统密钥库（Asset Store），发布包内不含预置凭据；但客户端持有密钥本身仍有风险，生产建议改服务端代理 |
 | 未做 Navigation 重构 | 已把 `@ohos.router` 模块级调用全部迁到 `UIContext.getRouter()`（非废弃接口）。进一步改成 `Navigation` + `NavPathStack` 属于导航架构重写，需真机回归，本机无设备故未做 |
 | 暗色主题只覆盖调色板 | `dark/element/color.json` 已补全 21 个语义色，token 化的组件会跟随系统深色；但画布图表配色是数据可视化色板，不随主题变化 |
 | 长列表未虚拟化 | 收藏/记录/冰箱页使用 `Scroll`+`ForEach`，数据量到数百条以上建议换 `LazyForEach`+`IDataSource` |

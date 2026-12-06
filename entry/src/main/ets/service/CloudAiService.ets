@@ -35,6 +35,7 @@ import { RecommendConditions } from './DishTypes';
 import { CandidateDish, RerankItem, RerankResult, CloudAiConfig, CloudAiTestResult, ChatMessage, ChatRequestBody, ChatResponse, StreamChatResponse, DeltaListener, RawRerankPayload, RESULT_COUNT, MAX_REASON_LEN, CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS } from './AiTypes';
 import { AiResponseValidator } from './AiResponseValidator';
 import { AiHttpClient } from './AiHttpClient';
+import { ApiKeyStore } from './ApiKeyStore';
 
 // ===== 默认配置 =====
 const PREF_NAME = 'cloud_ai_config';
@@ -85,7 +86,20 @@ export class CloudAiService {
 
       // 密钥只可能来自用户在「AI 设置」页的输入（已持久化在 Preferences）。
       // 发布包内不携带任何预置凭据，未配置时自动走本地推荐引擎。
-      const saved: string = await CloudAiService.prefs.get(KEY_API_KEY, '') as string;
+        // E2：把老版本写在 Preferences 里的明文 Key 迁移到系统密钥库。
+        // 顺序必须是"先写密钥库、成功后再删明文" —— 先删后写，一旦密钥库失败 Key 就没了。
+        const legacy: string = await CloudAiService.prefs.get(KEY_API_KEY, '') as string;
+        if (legacy !== '') {
+          const moved: boolean = await ApiKeyStore.save(legacy);
+          if (moved) {
+            await CloudAiService.prefs.delete(KEY_API_KEY);
+            await CloudAiService.prefs.flush();
+            Logger.info('CloudAiService: 已将明文 API Key 迁移到系统密钥库，并清除 Preferences 中的明文');
+          } else {
+            Logger.warn('CloudAiService: 密钥库不可用，明文 Key 暂留 Preferences（降级状态）');
+          }
+        }
+        const saved: string = await CloudAiService.getApiKey();
       if (saved === '') {
         Logger.info('CloudAiService: 未配置 API Key，当前使用本地推荐引擎；可在「AI 设置」页填写');
       }
@@ -98,6 +112,11 @@ export class CloudAiService {
   }
 
   static async getApiKey(): Promise<string> {
+    // 顺序：系统密钥库 → Preferences（历史明文，仅降级兜底）
+    const fromStore: string = await ApiKeyStore.get();
+    if (fromStore !== '') {
+      return fromStore;
+    }
     if (!CloudAiService.prefs) {
       return DEFAULT_API_KEY;
     }
@@ -158,7 +177,17 @@ export class CloudAiService {
       throw new Error('配置存储未初始化，无法保存');
     }
     try {
-      await CloudAiService.prefs.put(KEY_API_KEY, config.apiKey.trim());
+      const keyText: string = config.apiKey.trim();
+        const stored: boolean = await ApiKeyStore.save(keyText);
+        if (stored) {
+          // 密钥库写入成功 → 顺手清掉历史明文，避免两处并存
+          await CloudAiService.prefs.delete(KEY_API_KEY);
+        } else {
+          // 密钥库不可用：降级为明文，但必须显式标记并告警，不能静默
+          ApiKeyStore.markPlaintextFallback();
+          await CloudAiService.prefs.put(KEY_API_KEY, keyText);
+          Logger.warn('CloudAiService: 系统密钥库不可用，API Key 降级为明文存储（Preferences）');
+        }
       await CloudAiService.prefs.put(KEY_MODEL, config.model.trim() === '' ? DEFAULT_MODEL : config.model.trim());
       await CloudAiService.prefs.put(KEY_ENABLED, config.enabled ? 1 : 0);
       await CloudAiService.prefs.put(KEY_BASE_URL,
