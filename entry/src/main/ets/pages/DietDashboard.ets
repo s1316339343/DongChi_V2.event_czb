@@ -12,6 +12,7 @@
  */
 import { Logger } from '../service/Logger';
 import { common } from '@kit.AbilityKit';
+import { resourceManager } from '@kit.LocalizationKit';
 import { DecisionRecord, DbService } from '../service/DbService';
 import { CATEGORY_NAMES } from '../service/DishTypes';
 
@@ -109,10 +110,53 @@ const CATEGORY_ACCENT_COLORS: string[] = [
   '#60A0E0', // 快餐速食
 ];
 
+/**
+ * F3：画布用的双色板。
+ *
+ * 为什么必须单独定义：Canvas 的 fillStyle 只认颜色字符串，**不会跟随主题资源**。
+ * 原先这里十余处硬编码（#2D2D2D / #999999 / #E0E0E0 …），深色模式下等于
+ * 深灰字画在深色背景上 —— 图能画出来，但基本看不清。
+ * 组件可以用 $r('app.color.xxx')，画布不行，所以只能自己切色板。
+ *
+ * 注意：CHART_COLORS 这类**品牌系列色**是刻意固定的，不随主题变（数据可视化里
+ * 同一类别的颜色必须稳定，否则深浅色切换会让用户重新学习配色）。
+ */
+interface ChartPalette {
+  textPrimary: string;
+  textSecondary: string;
+  textMuted: string;
+  axis: string;
+  grid: string;
+  accent: string;
+  onArc: string;
+}
+
+const LIGHT_PALETTE: ChartPalette = {
+  textPrimary: '#2D2D2D',
+  textSecondary: '#666666',
+  textMuted: '#999999',
+  axis: '#E0E0E0',
+  grid: '#F0F0F0',
+  accent: '#FF6B35',
+  onArc: '#FFFFFF'
+};
+
+const DARK_PALETTE: ChartPalette = {
+  textPrimary: '#ECECEC',
+  textSecondary: '#B0B6BD',
+  textMuted: '#8A9096',
+  axis: '#3A3A3A',
+  grid: '#2E2E2E',
+  accent: '#FF8A5C',
+  onArc: '#FFFFFF'
+};
+
 @Entry
 @Component
 struct DietDashboard {
   @State showContent: boolean = false;
+  /** F3：当前画布色板（按系统深浅色切换） */
+  palette: ChartPalette = LIGHT_PALETTE;
   @State isLoading: boolean = true;
   @State hasData: boolean = false;
 
@@ -135,7 +179,25 @@ struct DietDashboard {
   // Canvas 尺寸
   private pieSize: number = 220;
 
+
+  /** F3：按系统深浅色切换画布色板；每次显示都重判（用户可能中途切主题） */
+  private detectPalette(): void {
+    let dark = false;
+    try {
+      const ctx = this.getUIContext().getHostContext();
+      if (ctx !== undefined && ctx !== null) {
+        // Context 上取不到 config，走 resourceManager 的同步配置
+        const cfg = ctx.resourceManager.getConfigurationSync();
+        dark = cfg.colorMode === resourceManager.ColorMode.DARK;
+      }
+    } catch (e) {
+      dark = false;
+    }
+    this.palette = dark ? DARK_PALETTE : LIGHT_PALETTE;
+  }
+
   aboutToAppear(): void {
+    this.detectPalette();
     this.getUIContext().animateTo({ duration: 500, curve: Curve.Smooth }, () => {
       this.showContent = true;
     });
@@ -372,7 +434,7 @@ struct DietDashboard {
       const pct = Math.round((item.value / total) * 100);
       if (pct >= 5) {
         canvas.font = '18px sans-serif';
-        canvas.fillStyle = '#FFFFFF';
+        canvas.fillStyle = this.palette.onArc;
         canvas.textAlign = 'center';
         canvas.textBaseline = 'middle';
         canvas.fillText(`${pct}%`, lx, ly);
@@ -399,7 +461,7 @@ struct DietDashboard {
 
     // 标题
     canvas.font = '18px sans-serif';
-    canvas.fillStyle = '#2D2D2D';
+    canvas.fillStyle = this.palette.textPrimary;
     canvas.textAlign = 'center';
     canvas.textBaseline = 'top';
     canvas.fillText(title, chartX + maxBarLen / 2, chartY - 32);
@@ -411,7 +473,7 @@ struct DietDashboard {
 
       // 排名数字
       canvas.font = '17px sans-serif';
-      canvas.fillStyle = '#999999';
+      canvas.fillStyle = this.palette.textMuted;
       canvas.textAlign = 'end';
       canvas.textBaseline = 'middle';
       canvas.fillText(`${i + 1}`, chartX - 8, y + barWidth / 2);
@@ -443,7 +505,7 @@ struct DietDashboard {
 
       // 数值标签
       canvas.font = '15px sans-serif';
-      canvas.fillStyle = '#666666';
+      canvas.fillStyle = this.palette.textSecondary;
       canvas.textAlign = 'start';
       const textWidth: number = canvas.measureText(displayName).width || 0;
       if (barLen <= 80) {
@@ -464,7 +526,7 @@ struct DietDashboard {
 
     if (data.length < 2) {
       canvas.font = '18px sans-serif';
-      canvas.fillStyle = '#999999';
+      canvas.fillStyle = this.palette.textMuted;
       canvas.textAlign = 'center';
       canvas.textBaseline = 'middle';
       canvas.fillText('数据不足，需要至少2个月的数据', canvas.width / 2, canvas.height / 2);
@@ -483,12 +545,12 @@ struct DietDashboard {
 
     // 标题
     canvas.font = '18px sans-serif';
-    canvas.fillStyle = '#2D2D2D';
+    canvas.fillStyle = this.palette.textPrimary;
     canvas.textAlign = 'center';
     canvas.fillText('平均花费趋势', chartX + chartW / 2, chartY + 9);
 
     // Y轴
-    canvas.strokeStyle = '#E0E0E0';
+    canvas.strokeStyle = this.palette.axis;
     canvas.lineWidth = 1;
     canvas.beginPath();
     canvas.moveTo(plotX, plotY);
@@ -504,7 +566,7 @@ struct DietDashboard {
     // Y轴刻度
     const ySteps = 4;
     canvas.font = '14px sans-serif';
-    canvas.fillStyle = '#999999';
+    canvas.fillStyle = this.palette.textMuted;
     canvas.textAlign = 'end';
     canvas.textBaseline = 'middle';
     for (let i = 0; i <= ySteps; i++) {
@@ -512,7 +574,7 @@ struct DietDashboard {
       const y = plotY + plotH - (i / ySteps) * plotH;
       canvas.fillText(`¥${Math.round(val)}`, plotX - 8, y);
       // 横网格线
-      canvas.strokeStyle = '#F0F0F0';
+      canvas.strokeStyle = this.palette.grid;
       canvas.lineWidth = 1;
       canvas.beginPath();
       canvas.moveTo(plotX, y);
@@ -522,13 +584,13 @@ struct DietDashboard {
 
     // X轴标签
     canvas.font = '15px sans-serif';
-    canvas.fillStyle = '#666666';
+    canvas.fillStyle = this.palette.textSecondary;
     canvas.textAlign = 'center';
     canvas.textBaseline = 'top';
     const stepX = plotW / (data.length - 1);
 
     // 绘制折线
-    canvas.strokeStyle = '#FF6B35';
+    canvas.strokeStyle = this.palette.accent;
     canvas.lineWidth = 3;
     canvas.beginPath();
     for (let i = 0; i < data.length; i++) {
@@ -547,25 +609,25 @@ struct DietDashboard {
       const x = plotX + i * stepX;
       const y = plotY + plotH - (data[i].avgCost / maxCost) * plotH;
 
-      canvas.fillStyle = '#FF6B35';
+      canvas.fillStyle = this.palette.accent;
       canvas.beginPath();
       canvas.arc(x, y, 5, 0, 2 * Math.PI);
       canvas.fill();
 
-      canvas.fillStyle = '#FFFFFF';
+      canvas.fillStyle = this.palette.onArc;
       canvas.beginPath();
       canvas.arc(x, y, 2.5, 0, 2 * Math.PI);
       canvas.fill();
 
       // 标签
       canvas.font = '15px sans-serif';
-      canvas.fillStyle = '#2D2D2D';
+      canvas.fillStyle = this.palette.textPrimary;
       canvas.textAlign = 'center';
       canvas.textBaseline = 'bottom';
       canvas.fillText(`¥${data[i].avgCost}`, x, y - 10);
 
       // X轴刻度
-      canvas.fillStyle = '#666666';
+      canvas.fillStyle = this.palette.textSecondary;
       canvas.textBaseline = 'top';
       canvas.fillText(data[i].label, x, plotY + plotH + 8);
     }
@@ -592,7 +654,7 @@ struct DietDashboard {
 
     // 标题
     canvas.font = '18px sans-serif';
-    canvas.fillStyle = '#2D2D2D';
+    canvas.fillStyle = this.palette.textPrimary;
     canvas.textAlign = 'center';
     canvas.fillText(title, chartX + chartW / 2, chartY + 9);
 
@@ -601,7 +663,7 @@ struct DietDashboard {
     const barW = Math.min((plotW - barGap * (barCount + 1)) / barCount, 60);
 
     // 基线
-    canvas.strokeStyle = '#E0E0E0';
+    canvas.strokeStyle = this.palette.axis;
     canvas.lineWidth = 1;
     canvas.beginPath();
     canvas.moveTo(plotX, plotY + plotH);
@@ -619,13 +681,13 @@ struct DietDashboard {
 
       // 数值
       canvas.font = '18px sans-serif';
-      canvas.fillStyle = '#2D2D2D';
+      canvas.fillStyle = this.palette.textPrimary;
       canvas.textAlign = 'center';
       canvas.textBaseline = 'bottom';
       canvas.fillText(`${values[i]}次`, x + barW / 2, y - 6);
 
       // X轴标签
-      canvas.fillStyle = '#666666';
+      canvas.fillStyle = this.palette.textSecondary;
       canvas.textBaseline = 'top';
       canvas.font = '15px sans-serif';
       canvas.fillText(labels[i], x + barW / 2, plotY + plotH + 8);

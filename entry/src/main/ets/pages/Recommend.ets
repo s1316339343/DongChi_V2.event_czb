@@ -1046,6 +1046,62 @@ struct Recommend {
         .padding({ left: 20, right: 20 })
         .justifyContent(FlexAlign.Center)
       } else {
+        // F2：候选不足空态。原先 dishes 为空时这一块什么都不渲染，
+        // 用户看到的是"白屏" —— 会以为 App 坏了，而不是"条件太严"。
+        if (!this.isLoading && this.dishes.length === 0) {
+          Column() {
+            Text('🍽️')
+              .fontSize(56)
+              .margin({ bottom: 12 })
+            Text('这次没筛出合适的菜')
+              .fontSize(17)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
+              .margin({ bottom: 6 })
+            Text('条件可能太严了。可以放宽预算或换个口味方向再试一次')
+              .fontSize(13)
+              .fontColor($r('app.color.text_light'))
+              .textAlign(TextAlign.Center)
+              .margin({ bottom: 18 })
+
+            Row() {
+              Button() {
+                Text('换个口味方向')
+                  .fontSize(14)
+                  .fontColor($r('app.color.app_primary'))
+              }
+              .height(44)
+              .padding({ left: 18, right: 18 })
+              .backgroundColor($r('app.color.card_bg'))
+              .borderRadius(22)
+              .border({ width: 1, color: $r('app.color.app_primary') })
+              .onClick(() => {
+                this.category = (this.category + 1) % this.categories.length;
+                this.fetchAIRecommendations(this.priorityActive, true);
+              })
+
+              Button() {
+                Text('返回第一问')
+                  .fontSize(14)
+                  .fontColor(Color.White)
+              }
+              .height(44)
+              .padding({ left: 18, right: 18 })
+              .backgroundColor($r('app.color.app_primary'))
+              .borderRadius(22)
+              .margin({ left: 10 })
+              .onClick(() => {
+                this.getUIContext().getRouter().pushUrl({ url: 'pages/StepOne' });
+              })
+            }
+          }
+          .width('100%')
+          .height('60%')
+          .justifyContent(FlexAlign.Center)
+          .alignItems(HorizontalAlign.Center)
+          .padding({ left: 32, right: 32 })
+        }
+
         // 菜品推荐列表
         Scroll() {
           Column() {
@@ -1322,7 +1378,7 @@ struct Recommend {
           .justifyContent(FlexAlign.Center)
         }
         .width('100%')
-        .height(40)
+        .height(44)
         .backgroundColor($r('app.color.app_primary'))
         .borderRadius(20)
         .shadow({ radius: 6, color: 'rgba(255,107,53,0.30)', offsetY: 3 })

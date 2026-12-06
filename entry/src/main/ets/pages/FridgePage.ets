@@ -247,21 +247,41 @@ struct FridgePage {
 
       // ===== 内容区 =====
       if (this.isLoading) {
-        // 加载中
-        Column() {
-          LoadingProgress()
-            .width(48)
-            .height(48)
-            .color($r('app.color.app_primary'))
-            .margin({ bottom: 16 })
-          Text('加载中...')
-            .fontSize(15)
-            .fontColor($r('app.color.text_secondary'))
-        }
-        .width('100%')
-        .height('70%')
-        .justifyContent(FlexAlign.Center)
-        .alignItems(HorizontalAlign.Center)
+          // F2：骨架屏（与收藏页同口径）。本页空态已有「添加冰箱」按钮，引导动作不缺，只换加载态。
+          Column() {
+            ForEach([0, 1], (row: number) => {
+              Column() {
+                Row() {
+                  Column()
+                    .width(28)
+                    .height(28)
+                    .borderRadius(8)
+                    .backgroundColor($r('app.color.surface_alt'))
+                  Column()
+                    .width(80)
+                    .height(12)
+                    .borderRadius(6)
+                    .backgroundColor($r('app.color.surface_alt'))
+                    .margin({ left: 10 })
+                }
+                .width('100%')
+                Row() {
+                  Column().width(72).height(9).borderRadius(5).backgroundColor($r('app.color.surface_alt'))
+                  Column().width(56).height(9).borderRadius(5).backgroundColor($r('app.color.surface_alt')).margin({ left: 8 })
+                }
+                .width('100%')
+                .margin({ top: 10 })
+              }
+              .width('100%')
+              .padding(16)
+              .backgroundColor($r('app.color.card_bg'))
+              .borderRadius(14)
+              .margin({ bottom: 12 })
+            }, (row: number) => row.toString())
+          }
+          .width('100%')
+          .padding({ left: 16, right: 16, top: 8 })
+          .opacity(0.7)
       } else if (this.fridges.length === 0 && !FridgeState.triggerMode) {
         // 空状态
         Column() {

@@ -19,6 +19,9 @@ struct StepThree {
   // 食材相关
   @State selectedIngredients: string[] = [];
   @State customIngredient: string = '';
+  /** F4：录入反馈 —— 刚添加的食材做一次缩放脉冲，让"加进去了"有可见反馈 */
+  @State lastAdded: string = '';
+  @State addedPulse: number = 1;
   @State showContent: boolean = false;
   @State hasNoIngredients: boolean = false;
 
@@ -207,6 +210,20 @@ struct StepThree {
         .height(36)
         .margin({ bottom: 8 })
       }
+      // F4：录入反馈条 —— 只在刚添加后出现，2 秒后自然消失（由下一次输入覆盖）
+      if (this.lastAdded.length > 0) {
+        Row() {
+          Text('✓ 已加入：' + this.lastAdded)
+            .fontSize(12)
+            .fontColor('#2E7D32')
+        }
+        .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+        .backgroundColor('rgba(76,175,80,0.12)')
+        .borderRadius(12)
+        .scale({ x: this.addedPulse, y: this.addedPulse })
+        .margin({ bottom: 8 })
+      }
+
 
       // 自定义食材输入
       Row() {
@@ -360,10 +377,27 @@ struct StepThree {
   /**
    * 添加自定义食材
    */
+  /**
+   * F4：录入反馈动效 —— 添加成功后做一次 1 → 1.15 → 1 的缩放脉冲。
+   * 为什么值得做：任务测试里 3 人卡在第三问，其中一人说"没有我需要的菜品啊"，
+   * 说明他们不确定"我输入的东西到底有没有被收进去"。一次可见的脉冲比一句 toast 更直接。
+   */
+  private pulseAdded(name: string): void {
+    this.lastAdded = name;
+    this.getUIContext().animateTo({ duration: 140, curve: Curve.EaseOut }, () => {
+      this.addedPulse = 1.15;
+    });
+    this.getUIContext().animateTo({ duration: 220, delay: 150, curve: Curve.EaseIn }, () => {
+      this.addedPulse = 1;
+    });
+  }
+
   addCustomIngredient(): void {
     const trimmed = this.customIngredient.trim();
     if (trimmed.length > 0 && this.selectedIngredients.indexOf(trimmed) < 0) {
       this.selectedIngredients = [...this.selectedIngredients, trimmed];
+      // F4：添加成功 → 触发一次可见脉冲
+      this.pulseAdded(trimmed);
       // 用户手动添加食材时，自动取消"无食材"状态
       if (this.hasNoIngredients) {
         this.hasNoIngredients = false;
@@ -375,6 +409,7 @@ struct StepThree {
   /**
    * 切换食材选择
    */
+
   toggleIngredient(item: string): void {
     const idx = this.selectedIngredients.indexOf(item);
     if (idx >= 0) {

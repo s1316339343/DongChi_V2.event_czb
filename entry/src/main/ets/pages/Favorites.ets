@@ -207,22 +207,43 @@ struct Favorites {
 
       // ========== 内容区 ==========
       if (this.isLoading) {
-        // 加载中
-        Column() {
-          LoadingProgress()
-            .width(48)
-            .height(48)
-            .color($r('app.color.app_primary'))
-            .margin({ bottom: 16 })
-
-          Text('加载中...')
-            .fontSize(15)
-            .fontColor($r('app.color.text_secondary'))
-        }
-        .width('100%')
-        .height('70%')
-        .justifyContent(FlexAlign.Center)
-        .alignItems(HorizontalAlign.Center)
+          // F2：骨架屏替代菊花。菊花只说"在转"，骨架屏告诉用户"很快会有几行卡片"，
+          // 感知等待更短；也直接回应任务测试里"不知道在等什么"的反馈。
+          Column() {
+            ForEach([0, 1, 2], (row: number) => {
+              Row() {
+                Column()
+                  .width(56)
+                  .height(56)
+                  .borderRadius(12)
+                  .backgroundColor($r('app.color.surface_alt'))
+                Column() {
+                  Column()
+                    .width('70%')
+                    .height(12)
+                    .borderRadius(6)
+                    .backgroundColor($r('app.color.surface_alt'))
+                    .margin({ bottom: 8 })
+                  Column()
+                    .width('45%')
+                    .height(10)
+                    .borderRadius(5)
+                    .backgroundColor($r('app.color.surface_alt'))
+                }
+                .alignItems(HorizontalAlign.Start)
+                .margin({ left: 12 })
+                .layoutWeight(1)
+              }
+              .width('100%')
+              .padding(14)
+              .backgroundColor($r('app.color.card_bg'))
+              .borderRadius(14)
+              .margin({ bottom: 12 })
+            }, (row: number) => row.toString())
+          }
+          .width('100%')
+          .padding({ left: 16, right: 16, top: 8 })
+          .opacity(0.7)
       } else if (this.favorites.length === 0) {
         // 空状态
         Column() {
@@ -239,6 +260,21 @@ struct Favorites {
           Text('在推荐结果中点击 ♥ 即可收藏菜品')
             .fontSize(14)
             .fontColor($r('app.color.text_light'))
+
+            // F2：空态必须给一个「下一步做什么」，否则这一页就是死路
+            Button() {
+              Text('去做一次推荐 →')
+                .fontSize(15)
+                .fontColor(Color.White)
+            }
+            .height(44)
+            .padding({ left: 24, right: 24 })
+            .backgroundColor($r('app.color.app_primary'))
+            .borderRadius(22)
+            .margin({ top: 20 })
+            .onClick(() => {
+              this.getUIContext().getRouter().pushUrl({ url: 'pages/StepOne' });
+            })
         }
         .width('100%')
         .height('70%')
