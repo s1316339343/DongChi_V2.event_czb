@@ -139,6 +139,14 @@ def parse(md_text):
             blocks.append(('quote', '\n'.join(buf)))
             continue
 
+        if re.match(r'^\s*\d+\.\s+', line):
+            buf = []
+            while i < len(lines) and re.match(r'^\s*\d+\.\s+', lines[i]):
+                buf.append(re.sub(r'^\s*\d+\.\s+', '', lines[i]).strip())
+                i += 1
+            blocks.append(('numlist', buf))
+            continue
+
         if re.match(r'^\s*[-*]\s+', line):
             buf = []
             while i < len(lines) and re.match(r'^\s*[-*]\s+', lines[i]):
@@ -155,7 +163,9 @@ def parse(md_text):
         while i < len(lines):
             s = lines[i].strip()
             if (not s or s == '---' or s.startswith('#') or s.startswith('```')
-                    or s.startswith('|') or s.startswith('>') or re.match(r'^\s*[-*]\s+', lines[i])):
+                    or s.startswith('|') or s.startswith('>')
+                    or re.match(r'^\s*[-*]\s+', lines[i])
+                    or re.match(r'^\s*\d+\.\s+', lines[i])):
                 break
             buf.append(lines[i].strip())
             i += 1
@@ -280,6 +290,15 @@ def build(md_path, docx_path):
                 p.paragraph_format.left_indent = Cm(0.6)
                 p.paragraph_format.space_after = Pt(3)
                 set_run_font(p.add_run('• '), CJK_FONT, 10.5, False, ACCENT)
+                add_inline(p, item)
+            continue
+
+        if kind == 'numlist':
+            for idx, item in enumerate(blk[1], 1):
+                p = doc.add_paragraph()
+                p.paragraph_format.left_indent = Cm(0.6)
+                p.paragraph_format.space_after = Pt(3)
+                set_run_font(p.add_run('%d. ' % idx), CJK_FONT, 10.5, True, ACCENT)
                 add_inline(p, item)
             continue
 
