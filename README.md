@@ -451,6 +451,7 @@ scripts/verify.mjs            仓库自检（CI 门禁，见 .github/workflows/c
 | [AI-PROMPTS/](AI-PROMPTS/README.md) | **AI 对话原始记录**：**9 条完整 Prompt 链**（省赛 4 条 + 国赛 5 条，47 轮对话、925 次工具调用；逐轮原文 + 落盘文件 + 工具动作） |
 | [AI-PROMPTS.md](AI-PROMPTS.md) | 上述记录的导读：工具分工、关键对话清单、返工记录 |
 | [HISTORY.md](HISTORY.md) | 提交历史重建说明（为什么重建、改了什么、如何核对与回滚） |
+| [docs/eval-matrix-16x9.png](docs/eval-matrix-16x9.png) | **评测结果一页图（16:9）**：三方案对照 + 四个配对检验 + 三个关键数字；视频素材，由 `tools/build-eval-poster.py` 生成 |
 | [docs/architecture.md](docs/architecture.md) | **三层能力架构图**（确定性约束层 / 生成式语义层 / 校验闸门 + 6 条降级链），含 Mermaid 与纯文本两版 |
 | [docs/research/](docs/research/) | **需求与竞品证据**：问卷与任务测试物料、成本量化（可一条命令重算）、四维竞品对比 |
 | [应用介绍.md](应用介绍.md) | 面向用户的功能与场景介绍 |
