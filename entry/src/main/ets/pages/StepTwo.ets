@@ -7,10 +7,13 @@ struct StepTwo {
   @State category: number = 0;
 
   // 限制条件选择
-  @State timeSelect: number = -1; // 0:10分钟 1:30分钟 2:1小时以上
-  @State budgetSelect: number = -1; // 0:10元 1:20元 2:50元 3:不设限
+  // F-A：预填默认值。可用性测试里 5/15 的被试卡在这一问（原话："没有忌口还用选吗""不想花钱怎么办"），
+  // 根因不是选项难懂，而是"什么都不选就无法进入下一步"。
+  // 默认给 30 分钟 + 预算不限：覆盖最常见情况，也不会因为默认收紧预算而误删候选。
+  @State timeSelect: number = 1; // 0:10分钟 1:30分钟 2:1小时以上
+  @State budgetSelect: number = 3; // 0:10元 1:20元 2:50元 3:不设限
   @State dietSelect: number[] = [];
-  @State canProceed: boolean = false; // 时间+预算都选了才能下一步
+  @State canProceed: boolean = true; // 有默认值 → 一进页面就能继续
 
   @State showContent: boolean = false;
 
@@ -76,7 +79,7 @@ struct StepTwo {
             .fontColor($r('app.color.text_primary'))
             .margin({ bottom: 4 })
 
-          Text('选好条件，AI为你精准推荐 (可多选)')
+          Text('已按常见情况预填：30 分钟、预算不限 — 直接下一步即可')
             .fontSize(14)
             .fontColor($r('app.color.text_light'))
             .margin({ bottom: 24 })
@@ -125,12 +128,18 @@ struct StepTwo {
           .margin({ bottom: 24 })
 
           // ❌ 忌口限制
-          Text('❌ 忌口限制')
-            .fontSize(16)
-            .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.text_primary'))
-            .width('100%')
-            .margin({ bottom: 12 })
+          Row() {
+            Text('❌ 忌口限制')
+              .fontSize(16)
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r('app.color.text_primary'))
+            Text('  没有忌口就留空，不用选')
+              .fontSize(12)
+              .fontColor($r('app.color.text_light'))
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Bottom)
+          .margin({ bottom: 12 })
 
           Row() {
             ForEach(DIET_LABELS.slice(0, 2), (label: string, index: number) => {
@@ -171,16 +180,17 @@ struct StepTwo {
       .opacity(this.showContent ? 1 : 0)
       .enabled(this.canProceed)
       .onClick(() => {
-        this.getUIContext().getRouter().pushUrl({
-          url: 'pages/StepThree',
-          params: {
-            category: this.category,
-            time: this.timeSelect,
-            budget: this.budgetSelect,
-            diet: this.dietSelect
-          }
-        });
+        this.goNext(this.timeSelect, this.budgetSelect);
       })
+
+      // F-A：给"我什么都不想选"的人一条明确出口，而不是让他以为必须逐项选完
+      Text('不确定？跳过这一步（按时间、预算都不限处理）')
+        .fontSize(12)
+        .fontColor($r('app.color.text_light'))
+        .margin({ top: 12 })
+        .onClick(() => {
+          this.goNext(-1, -1);
+        })
     }
     .width('100%')
     .height('100%')
@@ -225,6 +235,19 @@ struct StepTwo {
     .onClick(() => {
       this.toggleSelect(type, index);
     })
+  }
+
+  /** F-A：统一跳转入口。time/budget 传 -1 表示"不限"，服务层按无限制处理。 */
+  goNext(time: number, budget: number): void {
+    this.getUIContext().getRouter().pushUrl({
+      url: 'pages/StepThree',
+      params: {
+        category: this.category,
+        time: time,
+        budget: budget,
+        diet: this.dietSelect
+      }
+    });
   }
 
   isSelected(type: string, index: number): boolean {
