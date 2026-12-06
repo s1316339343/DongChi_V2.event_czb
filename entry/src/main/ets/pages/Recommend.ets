@@ -1384,6 +1384,15 @@ struct Recommend {
             .fontColor($r('app.color.state_success'))
             .margin({ top: 2 })
 
+            // D7：成本来源角标（用户回填过就显示"来自你的 N 次记录"）
+            Text(dish.cookCostFromUser ? ('来自你的 ' + dish.userSamples.toString() + ' 次记录') : '估算值')
+              .fontSize(9)
+              .fontColor(dish.cookCostFromUser ? '#2E7D32' : $r('app.color.text_light'))
+              .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+              .backgroundColor(dish.cookCostFromUser ? 'rgba(76,175,80,0.12)' : 'rgba(107,114,128,0.10)')
+              .borderRadius(8)
+              .margin({ top: 3 })
+
           Button() {
             Text('看教程')
               .fontSize(12)

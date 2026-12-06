@@ -27,6 +27,15 @@ export interface AiDish {
   cookCost: number;    // 自己做花费金额
   deliveryCost: number; // 外卖花费金额
   reason: string;      // 推荐理由
+  /**
+   * D5：本道的成本/耗时是否来自用户回填的真实记录。
+   * 为 true 时界面上的成本角标显示"来自你的 N 次记录"，否则显示"估算值"。
+   * 为什么放在 AiDish 而不是另立结构：它是"这一条数据从哪来"的附属信息，
+   * 跟着数据走才不会被漏掉。
+   */
+  cookCostFromUser?: boolean;
+  /** 用户回填次数（仅 cookCostFromUser 为 true 时有意义） */
+  userSamples?: number;
   requiredIngredients: string[];  // 所需食材列表
 }
 

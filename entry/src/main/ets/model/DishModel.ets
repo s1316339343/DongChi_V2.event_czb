@@ -24,6 +24,10 @@ export class Dish {
   requiredIngredients: string[] = [];
   /** 预计算的元信息文本（难度/时间/成本）— 避免每次渲染重复拼接 */
   metaText: string = '';
+  /** D5：成本是否来自用户回填（决定卡片显示"来自你的记录"还是"估算值"） */
+  cookCostFromUser: boolean = false;
+  /** D5：用户回填次数 */
+  userSamples: number = 0;
 
   constructor(name: string, icon: string, time: string, cost: string,
     difficulty: string, hasIngredients: boolean, cookTime: string,
@@ -55,7 +59,7 @@ export class Dish {
 
   /** 从推荐服务返回的 AiDish 创建展示模型 */
   static fromAiDish(ai: AiDish): Dish {
-    return new Dish(
+    const dish = new Dish(
       ai.name, ai.icon, ai.time, ai.cost, ai.difficulty,
       // hasIngredients 是运行时派生值，可能未赋值 → 兜底 false
       ai.hasIngredients === undefined ? false : ai.hasIngredients,
@@ -63,6 +67,10 @@ export class Dish {
       ai.cookCost, ai.deliveryCost, ai.reason,
       ai.requiredIngredients || []
     );
+    // D5：把"这条数据从哪来"一起带过去，否则卡片无法区分实测与估算
+    dish.cookCostFromUser = ai.cookCostFromUser === undefined ? false : ai.cookCostFromUser;
+    dish.userSamples = ai.userSamples === undefined ? 0 : ai.userSamples;
+    return dish;
   }
 }
 

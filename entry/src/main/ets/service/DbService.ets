@@ -64,6 +64,15 @@ const CREATE_TABLE_FAVORITES_SQL =
 
 /** 多冰箱列表建表 SQL — 每个冰箱一条记录，name 为冰箱名称 */
 const TABLE_FRIDGE_LIST = 'fridge_list';
+
+/**
+ * D5：用户回填的"实际花费 / 实际耗时"。
+ *
+ * 为什么用一张独立表而不是给菜品库加字段：菜品库是编译进包的静态数据，
+ * 用户回填是运行时数据，两者生命周期完全不同（前者随版本更新、后者属于用户）。
+ * 用 dishName 做唯一键，同一道菜多次回填就累加 samples 并取平均。
+ */
+const TABLE_DISH_ACTUAL = 'dish_actual';
 const CREATE_TABLE_FRIDGE_LIST_SQL =
   `CREATE TABLE IF NOT EXISTS ${TABLE_FRIDGE_LIST} (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -72,7 +81,28 @@ const CREATE_TABLE_FRIDGE_LIST_SQL =
     updatedAt TEXT NOT NULL
   )`;
 
+const CREATE_TABLE_DISH_ACTUAL_SQL =
+  `CREATE TABLE IF NOT EXISTS ${TABLE_DISH_ACTUAL} (
+    dishName TEXT PRIMARY KEY,
+    cookCost REAL NOT NULL,
+    cookMinutes INTEGER NOT NULL,
+    samples INTEGER NOT NULL DEFAULT 1,
+    updatedAt TEXT NOT NULL
+  )`;
+
 // ===== 数据接口 =====
+
+/** D5：一道菜的一条实际记录（同一道菜会被平均合并） */
+export interface DishActual {
+  dishName: string;
+  /** 实际自做花费（元） */
+  cookCost: number;
+  /** 实际自做耗时（分钟） */
+  cookMinutes: number;
+  /** 回填次数 */
+  samples: number;
+  updatedAt: string;
+}
 
 /** 决策记录数据结构 */
 export interface DecisionRecord {
@@ -137,6 +167,7 @@ export class DbService {
       await DbService.rdbStore.executeSql(CREATE_TABLE_DECISIONS_SQL);
       await DbService.rdbStore.executeSql(CREATE_TABLE_FAVORITES_SQL);
       await DbService.rdbStore.executeSql(CREATE_TABLE_FRIDGE_LIST_SQL);
+    await DbService.rdbStore.executeSql(CREATE_TABLE_DISH_ACTUAL_SQL);
       Logger.info('DbService: 数据库初始化成功');
     } catch (error) {
       DbService.rdbStore = null;
@@ -542,6 +573,90 @@ export class DbService {
   /**
    * 自动生成下一个冰箱名称（冰箱一、冰箱二……）
    */
+  // ==================== D5：实际花费 / 耗时 ====================
+
+  /**
+   * 保存一次回填。同一道菜多次回填 → 取加权平均（samples 累加）。
+   * 为什么平均而不是覆盖：单次可能记错，平均能抵消一部分噪声；
+   * 同时保留 samples，界面才能显示"来自你的 N 次记录"。
+   */
+  static async saveDishActual(context: common.Context, dishName: string, cookCost: number,
+    cookMinutes: number): Promise<void> {
+    if (dishName === '' || cookCost < 0 || cookMinutes <= 0) {
+      return;
+    }
+    const db = await DbService.ensureDb(context);
+    const now = new Date().toISOString();
+    const existing = await DbService.getDishActual(context, dishName);
+    if (existing === null) {
+      const bucket: relationalStore.ValuesBucket = {
+        dishName: dishName,
+        cookCost: cookCost,
+        cookMinutes: cookMinutes,
+        samples: 1,
+        updatedAt: now
+      };
+      await db.insert(TABLE_DISH_ACTUAL, bucket);
+      return;
+    }
+    const samples = existing.samples + 1;
+    const avgCost = (existing.cookCost * existing.samples + cookCost) / samples;
+    const avgMin = Math.round((existing.cookMinutes * existing.samples + cookMinutes) / samples);
+    const pred = new relationalStore.RdbPredicates(TABLE_DISH_ACTUAL);
+    pred.equalTo('dishName', dishName);
+    const bucket: relationalStore.ValuesBucket = {
+      cookCost: Math.round(avgCost * 10) / 10,
+      cookMinutes: avgMin,
+      samples: samples,
+      updatedAt: now
+    };
+    await db.update(bucket, pred);
+  }
+
+  /** 读一道菜的实际记录；没有则返回 null（调用方据此保持估算值） */
+  static async getDishActual(context: common.Context, dishName: string): Promise<DishActual | null> {
+    const db = await DbService.ensureDb(context);
+    const pred = new relationalStore.RdbPredicates(TABLE_DISH_ACTUAL);
+    pred.equalTo('dishName', dishName);
+    const rs = await db.query(pred, ['dishName', 'cookCost', 'cookMinutes', 'samples', 'updatedAt']);
+    try {
+      if (!rs.goToFirstRow()) {
+        return null;
+      }
+      return {
+        dishName: rs.getString(rs.getColumnIndex('dishName')),
+        cookCost: rs.getDouble(rs.getColumnIndex('cookCost')),
+        cookMinutes: rs.getLong(rs.getColumnIndex('cookMinutes')),
+        samples: rs.getLong(rs.getColumnIndex('samples')),
+        updatedAt: rs.getString(rs.getColumnIndex('updatedAt'))
+      } as DishActual;
+    } finally {
+      DbService.closeQuietly(rs);
+    }
+  }
+
+  /** 一次读出全部实际记录（推荐时批量覆盖用，避免每道菜查一次库） */
+  static async getAllDishActuals(context: common.Context): Promise<DishActual[]> {
+    const db = await DbService.ensureDb(context);
+    const pred = new relationalStore.RdbPredicates(TABLE_DISH_ACTUAL);
+    const rs = await db.query(pred, ['dishName', 'cookCost', 'cookMinutes', 'samples', 'updatedAt']);
+    const list: DishActual[] = [];
+    try {
+      while (rs.goToNextRow()) {
+        list.push({
+          dishName: rs.getString(rs.getColumnIndex('dishName')),
+          cookCost: rs.getDouble(rs.getColumnIndex('cookCost')),
+          cookMinutes: rs.getLong(rs.getColumnIndex('cookMinutes')),
+          samples: rs.getLong(rs.getColumnIndex('samples')),
+          updatedAt: rs.getString(rs.getColumnIndex('updatedAt'))
+        } as DishActual);
+      }
+    } finally {
+      DbService.closeQuietly(rs);
+    }
+    return list;
+  }
+
   static async getNextFridgeName(context: common.Context): Promise<string> {
     const fridges = await DbService.getAllFridges(context);
     const count = fridges.length;

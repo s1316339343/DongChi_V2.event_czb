@@ -1,4 +1,9 @@
+import { common } from '@kit.AbilityKit';
 import { getDishDetail } from '../service/DishDetailData';
+import { DbService, DishActual } from '../service/DbService';
+import { Logger } from '../service/Logger';
+import { SourceMeta, sourceMeta, SOURCE_ESTIMATE, SOURCE_GENERIC, SOURCE_USER } from '../service/DataSourceTag';
+import { dishNutrition, DishNutrition, nutritionTag } from '../service/NutritionBaseline';
 import { DishDetailInfo } from '../service/DishTypes';
 
 @Entry
@@ -13,6 +18,13 @@ struct DishDetail {
   @State requiredIngredients: string[] = [];
   @State detail: DishDetailInfo | null = null;
   @State stepsExpanded: boolean = false;
+  /** D5：用户回填输入 */
+  @State actualCost: string = '';
+  @State actualMinutes: string = '';
+  /** D5：已有的实际记录（有则显示"来自你的 N 次记录"） */
+  @State actual: DishActual | null = null;
+  /** D6：营养结论与来源 */
+  @State nutrition: DishNutrition | null = null;
 
   aboutToAppear(): void {
     const params = this.getUIContext().getRouter().getParams() as Record<string, Object>;
@@ -34,7 +46,60 @@ struct DishDetail {
       if (this.detail) {
         this.stepsExpanded = true;
       }
+      // D6：营养的分层结论（有成分表基准才标"成分表"，否则标"估算"）
+      this.nutrition = dishNutrition(this.dishName, this.requiredIngredients);
+      // D5：已有回填记录则直接显示，避免用户重复输入
+      this.loadActual();
     }
+  }
+
+  /** D5：加载这道菜的历史回填 */
+  async loadActual(): Promise<void> {
+    try {
+      const context = this.getUIContext().getHostContext() as common.Context;
+      const hit: DishActual | null = await DbService.getDishActual(context, this.dishName);
+      this.actual = hit;
+      if (hit !== null) {
+        this.actualCost = hit.cookCost.toString();
+        this.actualMinutes = hit.cookMinutes.toString();
+      }
+    } catch (e) {
+      Logger.warn('DishDetail: 读取实际记录失败 ' + (e instanceof Error ? e.message : JSON.stringify(e)));
+    }
+  }
+
+  /** D5：保存回填，并把界面上的成本/耗时切到"来自你的记录" */
+  async saveActual(): Promise<void> {
+    const cost = Number(this.actualCost);
+    const minutes = Number(this.actualMinutes);
+    if (isNaN(cost) || cost < 0 || isNaN(minutes) || minutes <= 0) {
+      this.getUIContext().getPromptAction().showToast({ message: '请填写有效金额与分钟数' });
+      return;
+    }
+    try {
+      const context = this.getUIContext().getHostContext() as common.Context;
+      await DbService.saveDishActual(context, this.dishName, cost, Math.round(minutes));
+      await this.loadActual();
+      this.getUIContext().getPromptAction().showToast({
+        message: '已记录：' + cost.toString() + ' 元 / ' + Math.round(minutes).toString() + ' 分钟'
+      });
+    } catch (e) {
+      Logger.error('DishDetail: 保存实际记录失败 ' + (e instanceof Error ? e.message : JSON.stringify(e)));
+      this.getUIContext().getPromptAction().showToast({ message: '保存失败，请稍后再试' });
+    }
+  }
+
+  /** D7：成本角标（有回填则"来自你的记录"，否则"估算值"） */
+  costTag(): SourceMeta {
+    if (this.actual !== null) {
+      return sourceMeta(SOURCE_USER, this.actual.samples);
+    }
+    return sourceMeta(SOURCE_ESTIMATE, 0);
+  }
+
+  /** D7：步骤角标（模板步骤 = 通用做法） */
+  stepTag(): SourceMeta {
+    return sourceMeta(SOURCE_GENERIC, 0);
   }
 
   /**
@@ -210,6 +275,77 @@ struct DishDetail {
             .margin({ bottom: 16 })
           }
 
+          // ===== D5：回填实际花费与耗时 =====
+          Column() {
+            Row() {
+              Text('✍️ 这道菜你实际花了多少？')
+                .fontSize(16)
+                .fontWeight(FontWeight.Bold)
+              Blank()
+              Text(this.costTag().label)
+                .fontSize(10)
+                .fontColor(this.costTag().color)
+                .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+                .backgroundColor(this.costTag().bg)
+                .borderRadius(10)
+            }
+            .width('100%')
+            .margin({ bottom: 4 })
+
+            Text('填过一次，之后推荐里的"自做成本/耗时"就用你的真实数据，并标注来源')
+              .fontSize(12)
+              .fontColor($r('app.color.text_light'))
+              .margin({ bottom: 12 })
+
+            Row() {
+              TextInput({ placeholder: '金额（元）', text: this.actualCost })
+                .layoutWeight(1)
+                .height(44)
+                .fontSize(14)
+                .type(InputType.Number)
+                .backgroundColor($r('app.color.surface_alt'))
+                .borderRadius(22)
+                .padding({ left: 14, right: 14 })
+                .onChange((v: string) => {
+                  this.actualCost = v;
+                })
+
+              TextInput({ placeholder: '耗时（分钟）', text: this.actualMinutes })
+                .layoutWeight(1)
+                .height(44)
+                .fontSize(14)
+                .type(InputType.Number)
+                .backgroundColor($r('app.color.surface_alt'))
+                .borderRadius(22)
+                .padding({ left: 14, right: 14 })
+                .margin({ left: 8 })
+                .onChange((v: string) => {
+                  this.actualMinutes = v;
+                })
+            }
+            .width('100%')
+            .margin({ bottom: 10 })
+
+            Button() {
+              Text(this.actual === null ? '记录实际花费' : '再记一次（取平均）')
+                .fontSize(14)
+                .fontColor(Color.White)
+            }
+            .width('100%')
+            .height(44)
+            .backgroundColor($r('app.color.app_primary'))
+            .borderRadius(22)
+            .onClick(() => {
+              this.saveActual();
+            })
+          }
+          .width('100%')
+          .alignItems(HorizontalAlign.Start)
+          .padding(16)
+          .backgroundColor($r('app.color.card_bg'))
+          .borderRadius(16)
+          .margin({ bottom: 16 })
+
           // ===== 营养估算 =====
           if (this.detail && this.detail.nutrition) {
             Column() {
@@ -217,10 +353,19 @@ struct DishDetail {
                 Text('⚡ 营养估算')
                   .fontSize(18)
                   .fontWeight(FontWeight.Bold)
-                Text('（每份估算值·仅供参考）')
+                Text(this.nutrition !== null ? '' : '（每份估算值·仅供参考）')
                   .fontSize(12)
                   .fontColor($r('app.color.text_light'))
                   .margin({ left: 8 })
+                Blank()
+                if (this.nutrition !== null) {
+                  Text(nutritionTag(this.nutrition).label)
+                    .fontSize(10)
+                    .fontColor(nutritionTag(this.nutrition).color)
+                    .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+                    .backgroundColor(nutritionTag(this.nutrition).bg)
+                    .borderRadius(10)
+                }
               }
               .margin({ bottom: 16 })
 

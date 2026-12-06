@@ -7,7 +7,7 @@ import { AiDish, LocalDish, RecommendConditions, RecommendResult, RecommendExpla
 import { LOCAL_DISHES } from './LocalDishes';
 import { CloudAiService } from './CloudAiService';
 import { CandidateDish, RerankItem, RerankResult } from './AiTypes';
-import { DbService } from './DbService';
+import { DbService, DishActual } from './DbService';
 import { ConstraintService, ConflictAnalysis } from './ConstraintService';
 import { ToolOrchestrator, OrchestrationResult } from './ToolOrchestrator';
 import { ToolContext } from './ToolRegistry';
@@ -191,7 +191,7 @@ export class RecommendService {
         onStage(RecommendStage.FALLBACK, '没有同时满足全部条件的菜品，已放宽口味方向');
       }
       return {
-        dishes: local,
+        dishes: await RecommendService.applyUserActuals(context, local),
         isLocal: true,
         failReason: '没有同时满足全部忌口与预算条件的菜品，已放宽口味方向',
         explain: {
@@ -217,7 +217,7 @@ export class RecommendService {
           enabled ? '尚未配置云端 AI 密钥' : '云端 AI 已在设置中关闭');
       }
       return {
-        dishes: local,
+        dishes: await RecommendService.applyUserActuals(context, local),
         isLocal: true,
         failReason: enabled ? '尚未配置云端 AI 密钥' : '云端 AI 已在设置中关闭',
         explain: {
@@ -263,7 +263,7 @@ export class RecommendService {
       // 成功：清空降级提示标记，让下次真失败时仍能提示
       CloudAiService.resetDegradeNotice();
       return {
-        dishes: dishes,
+        dishes: await RecommendService.applyUserActuals(context, dishes),
         isLocal: false,
         explain: {
           totalDishes: LOCAL_DISHES.length,
@@ -284,7 +284,7 @@ export class RecommendService {
         onStage(RecommendStage.FALLBACK, errMsg);
       }
       return {
-        dishes: local,
+        dishes: await RecommendService.applyUserActuals(context, local),
         isLocal: true,
         failReason: errMsg,
         explain: {
@@ -838,6 +838,50 @@ export class RecommendService {
    * 而工具需要 cookCost / deliveryCost / requiredIngredients 这些原始字段。
    * 在这里统一取一次本地推荐结果，页面只负责把轨迹上屏。
    */
+  /**
+   * D5：把用户回填的"实际花费/耗时"套到推荐结果上。
+   *
+   * 三条约束（都写在这里，避免以后被改坏）：
+   *   1. **只覆盖成本与耗时，不动理由**——理由说的是"为什么选它"，与花多少钱无关；
+   *   2. 一次批量读全表（getAllDishActuals），**不在循环里逐道查库**；
+   *   3. 覆盖后必须把 cookCostFromUser 置 true，界面才会显示"来自你的记录"。
+   *      少了这一步，用户回填的数据会混进"估算值"里，那等于骗人。
+   */
+  public static async applyUserActuals(context: common.Context, dishes: AiDish[]): Promise<AiDish[]> {
+    if (dishes.length === 0) {
+      return dishes;
+    }
+    let actuals: DishActual[] = [];
+    try {
+      actuals = await DbService.getAllDishActuals(context);
+    } catch (e) {
+      // 读不到实际记录不是错误：继续用估算值，但不要静默吞掉异常类型信息
+      Logger.warn('RecommendService: 读取实际记录失败，继续使用估算值 ' +
+        (e instanceof Error ? e.message : JSON.stringify(e)));
+      return dishes;
+    }
+    if (actuals.length === 0) {
+      return dishes;
+    }
+    const result: AiDish[] = [];
+    for (const dish of dishes) {
+      const hit: DishActual | undefined = actuals.find((a: DishActual) => a.dishName === dish.name);
+      if (hit === undefined) {
+        result.push(dish);
+        continue;
+      }
+      const merged: AiDish = dish;
+      merged.cookCost = Math.round(hit.cookCost * 10) / 10;
+      merged.cost = merged.cookCost.toString() + '元';
+      merged.cookTime = hit.cookMinutes.toString() + '分钟';
+      merged.time = merged.cookTime;
+      merged.cookCostFromUser = true;
+      merged.userSamples = hit.samples;
+      result.push(merged);
+    }
+    return result;
+  }
+
   public static async runToolPass(
     context: common.Context,
     category: number,
