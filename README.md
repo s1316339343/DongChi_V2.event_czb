@@ -37,7 +37,7 @@
 
 > **其它材料入口**
 > ① 界面截图 → [界面一览](#界面一览)
-> ② 过程真实性与演进链路 → [RECONSTRUCTION.md](RECONSTRUCTION.md)
+> ② 过程真实性与演进链路 → [HISTORY.md](HISTORY.md)
 > ③ 与 AI 的完整对话（逐轮原文） → [AI-PROMPTS/](AI-PROMPTS/README.md)
 > ④ 设计与取舍 → [技术文档.md](技术文档.md)
 
@@ -434,9 +434,9 @@ scripts/verify.mjs            仓库自检（CI 门禁，见 .github/workflows/c
 | 文档 | 内容 |
 |---|---|
 | [技术文档.md](技术文档.md) | 架构设计、AI 原理、意图控制策略、测试方案、**评测实证（第九章：三次失败与三次纠正，含配对检验与 p 值）**、已知局限（**唯一源文件**，PDF/DOCX 由 `tools/build-doc.py` 生成，不入库） |
-| [AI-PROMPTS/](AI-PROMPTS/README.md) | **AI 对话原始记录**：4 条完整 Prompt 链（逐轮原文 + 落盘文件 + 工具动作） |
+| [AI-PROMPTS/](AI-PROMPTS/README.md) | **AI 对话原始记录**：**9 条完整 Prompt 链**（省赛 4 条 + 国赛 5 条，47 轮对话、925 次工具调用；逐轮原文 + 落盘文件 + 工具动作） |
 | [AI-PROMPTS.md](AI-PROMPTS.md) | 上述记录的导读：工具分工、关键对话清单、返工记录 |
-| [RECONSTRUCTION.md](RECONSTRUCTION.md) | 提交历史重建说明（为什么重建、改了什么、如何核对与回滚） |
+| [HISTORY.md](HISTORY.md) | 提交历史重建说明（为什么重建、改了什么、如何核对与回滚） |
 | [应用介绍.md](应用介绍.md) | 面向用户的功能与场景介绍 |
 
 ---

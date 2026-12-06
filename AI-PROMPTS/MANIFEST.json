@@ -1,12 +1,20 @@
 {
   "_note": "本清单只证明这些快照自导出后未被手改（逐文件 sha256）。它不能证明来源；来源核对需要原始会话日志（DSH 本地文件，含运行环境信息，不在仓库内）。",
   "_how": "生成：node tools/export-prompts.mjs --manifest ｜ 校验：node tools/export-prompts.mjs --verify",
-  "session": {
-    "id": "session-a0009cf5-ec34-4766-bd5e-357d23bf600f",
-    "span": "2026-10-13 14:09:17 ~ 2026-10-22 16:33:12",
-    "turns": 17,
-    "tools": 537
-  },
+  "sessions": [
+    {
+      "id": "session-a0009cf5-ec34-4766-bd5e-357d23bf600f",
+      "span": "2026-10-13 14:09:17  ~ 2026-10-22 16:33:12",
+      "turns": 17,
+      "tools": 537
+    },
+    {
+      "id": "session-f27223bd-74f1-48bc-8a92-cee4f7bd265c",
+      "span": "2026-12-04 16:12:03  ~ 2026-12-06 15:28:12",
+      "turns": 30,
+      "tools": 397
+    }
+  ],
   "files": [
     {
       "path": "01-代码审计与批量修复.md",
@@ -29,9 +37,34 @@
       "sha256": "ac21188984971375f00ed48bd21185d7de550f27166ed123c4fd5c2e3d37f342"
     },
     {
+      "path": "05-目标校准与国赛清单.md",
+      "bytes": 25308,
+      "sha256": "dddb152e834053e2e22a46b7fd06e09f8ca4f52a4c8c7d10567cd0c47a34e12a"
+    },
+    {
+      "path": "06-评测体系落地.md",
+      "bytes": 38193,
+      "sha256": "4350147ebd1e7217168d9a317c7b603018017e2b27d853845a6e85a3995f63ee"
+    },
+    {
+      "path": "07-首跑失败与三处修复.md",
+      "bytes": 23468,
+      "sha256": "caa37e4ca552e19bc9fd60026886178698fba3663fe78b756fef5d5e13214f51"
+    },
+    {
+      "path": "08-复现台与双仓发布.md",
+      "bytes": 33097,
+      "sha256": "7c0d0f105c4997f1c3d2e644822e35ab6788addcd71c818130050064909ebdcb"
+    },
+    {
+      "path": "09-文档重出与优先级冻结.md",
+      "bytes": 13468,
+      "sha256": "2ba171fe4ced9d177f1567b65ce25eea6ab2e23934358576058a2dded66d67c4"
+    },
+    {
       "path": "README.md",
-      "bytes": 2763,
-      "sha256": "c0e1c47129d4f1ee9f2e4683b45c6ccfc25c2467fff0e7278a5cfc0f1c3391b8"
+      "bytes": 4652,
+      "sha256": "9f6c648e3efe5781a499af50bc4d7551de7361b8c34abbfad15a372e5f48a251"
     }
   ]
 }

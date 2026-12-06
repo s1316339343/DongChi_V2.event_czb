@@ -260,6 +260,76 @@ const CHAINS = [
       '- 历史里的密钥要一起处理，只删当前文件是无效的\n' +
       '- 发布前自查文档与实现是否一致（本轮即发现并修正了多处口径错位）',
   },
+  {
+    file: '05-目标校准与国赛清单.md',
+    title: '⑤ 目标校准与清单生成（2026-12-04 ~ 12-05）',
+    sessionHint: 'national',
+    turns: [1, 2, 3, 4, 5],
+    intent:
+      '省赛 78 分、赛道第一 90 分。这一段的起点是「我还能不能拿奖」，终点是一份可执行清单：' +
+      '先把评分表逐项对到证据（哪一格是 0 分、哪一格只有自述），再把外部评审意见与代码实证合并。' +
+      '过程中两次否掉了看起来对、但经不起核对的主意。',
+    takeaway:
+      '- 先校准再加分：赛前自估 80、实际 78，于是所有目标按「内部估分 −2」下调\n' +
+      '- 两份意见合并不是取并集：线性相加的分数模型是错的，加权表按维度封顶\n' +
+      '- 否决也是产出：被否掉的建议各自附了代码证据（全项目只有 1 处未使用的 @ohos.router 导入等）',
+  },
+  {
+    file: '06-评测体系落地.md',
+    title: '⑥ 评测体系落地：40 场景 + 120 条 gold（2026-12-05）',
+    sessionHint: 'national',
+    turns: [6, 7, 8, 9, 10, 11, 12, 13],
+    intent:
+      '把「AI 到底有没有用」变成可测量的东西：固定 40 个场景、人工标注每场景 3 道合理菜、' +
+      '三个方案共用一套规则、一条命令出表。这一段里也有真实的协作摩擦：' +
+      '把 PowerShell 命令粘进 cmd、把 gold 填成库里没有的菜名、用例数改动后文档没跟上。',
+    takeaway:
+      '- 打分之前先固定输入：场景集与 gold set 先入库，再谈优劣\n' +
+      '- 标注工具替人做机械部分：合法池由脚本按硬约束算好，人只做「合不合理」的判断\n' +
+      '- 新门禁上线第一天就抓到漂移：本地用例 8→9，而三份文档仍写 19',
+  },
+  {
+    file: '07-首跑失败与三处修复.md',
+    title: '⑦ 首跑失败、三处修复与结论翻转（2026-12-05）',
+    sessionHint: 'national',
+    turns: [14, 15, 16, 17, 18],
+    intent:
+      '第一次拿到三方案对照：规则 0.133、重排 0.072、裸调用 0.008。下面几轮是逐个把' +
+      '「为什么重排更差」拆开：先发现最高分并列 50 道（推荐其实是按文件顺序取前 3），' +
+      '再发现 S19 的候选里 4 道排骨汤而模型返回三道排骨汤，最后用 --dish-order 把' +
+      '「人工热门度先验」这个混杂因素摘出来。',
+    takeaway:
+      '- 一次运行不下结论：同一配置两次 0.100 / 0.067，temperature=0.3\n' +
+      '- 失败记录要进代码注释：同分取便宜导致 0.133→0.042，这条写在排序函数里\n' +
+      '- 修完也可能不涨分：形态数 1.65→1.76，recall 仍然 0.072',
+  },
+  {
+    file: '08-复现台与双仓发布.md',
+    title: '⑧ 复现台、双仓与签名包（2026-12-05）',
+    sessionHint: 'national',
+    turns: [19, 20, 21, 22, 23, 24, 25, 26],
+    intent:
+      '评分表第一维是「评委可一键复现」，而作品是鸿蒙原生 App —— 评委没有 DevEco 与设备就永远跑不起来。' +
+      '这一段把这条从 0 补到可用：单文件复现台（双击即开）、README 60 秒路径、' +
+      'Gitee 镜像与发行版两个附件，以及一个 bundleName 不匹配但仍能安装的签名包。',
+    takeaway:
+      '- 交付物要按「评委手里有什么」设计，而不是按「我有什么」\n' +
+      '- 签名失败不是放弃的理由：先查清 .p7b 绑定的 bundleName，再决定改包名还是换 profile\n' +
+      '- 主动披露差异：演示包 bundleName 是 com.example.dongchi、源码是 cn.dongchi.app，写进已知局限',
+  },
+  {
+    file: '09-文档重出与优先级冻结.md',
+    title: '⑨ 文档重出与优先级冻结（2026-12-05）',
+    sessionHint: 'national',
+    turns: [27, 28, 29],
+    intent:
+      '把前八条链的结论写成技术文档第九章，再重出不超过 30 页的 PDF；最后把剩余工作排成' +
+      '「不写日期、只定先后」的优先级表，并把「作者个人审查」设为封包前唯一的人工闸门。',
+    takeaway:
+      '- 排版也是内容：表格跨页被切开、续页数值列为空，读者会理解成数据缺失\n' +
+      '- 门禁会抓到作者自己：举例里写了 498 道 / 12 个用例，被文档数字检查判为漂移\n' +
+      '- 排期不写日期：只定先后，并把「改代码就要重录视频」写成硬约束',
+  },
 ];
 
 // ---------------------------------------------------------------- 渲染
@@ -357,27 +427,39 @@ function renderChain(chain, turns) {
   return lines.join('\n');
 }
 
-function renderIndex(meta) {
+function renderIndex(metas) {
   const rows = CHAINS.map((c) => {
-    const n = c.turns.length;
-    return `| [${c.file}](${c.file}) | ${c.title.replace(/^[①②③④]\s*/, '')} | ${n} |`;
+    const stage = c.sessionHint === 'national' ? '国赛' : '省赛';
+    const name = c.title.replace(/^[①②③④⑤⑥⑦⑧⑨]\s*/, '');
+    return `| [${c.file}](${c.file}) | ${stage} | ${name} | ${c.turns.length} |`;
   }).join('\n');
+
+  const sessionLines = metas
+    .map((m) => `> - \`${m.sessionId}\`：${m.from} ~ ${m.to}，${m.turns} 轮对话、${m.tools} 次工具调用`)
+    .join('\n');
+
+  const totalTurns = metas.reduce((s, m) => s + m.turns, 0);
+  const totalTools = metas.reduce((s, m) => s + m.tools, 0);
 
   return `# AI 对话历史 Prompt 快照
 
 > 本目录是**真实会话记录的导出**，不是事后编写的总结。生成方式见 [tools/export-prompts.mjs](../tools/export-prompts.mjs)：
 > 解析 DeepSeek Harness 的会话日志（多帧 zstd），按开发阶段切链，逐轮输出开发者原话、AI 结论与工具动作。
 >
-> - 会话 id：\`${meta.sessionId}\`
-> - 时间跨度：${meta.from} ~ ${meta.to}（北京时间）
-> - 规模：${meta.turns} 轮对话、${meta.tools} 次工具调用
+> 导出覆盖两份会话日志（省赛阶段与国赛阶段各一份）：
+>
+${sessionLines}
+> - 合计：${totalTurns} 轮对话、${totalTools} 次工具调用、${CHAINS.length} 条链
 > - 唯一改写：API Key、邮箱、本机用户名已打码
 
-## 一、四条核心功能迭代链
+## 一、九条链（省赛 4 条 + 国赛 5 条）
 
-| 快照 | 迭代 | 轮次 |
-|---|---|---|
+| 快照 | 阶段 | 迭代 | 轮次 |
+|---|---|---|---|
 ${rows}
+
+> 省赛阶段的四条链记录的是"把这个项目做出来"，国赛阶段的五条链记录的是"用评测把结论钉住"：
+> 目标校准 → 评测体系 → 首跑失败与三处修复 → 复现台与双仓 → 文档重出与优先级冻结。
 
 ## 二、为什么这几条算"完整 Prompt 链"
 
@@ -388,25 +470,33 @@ ${rows}
 2. AI 的结论按原文截断（截断处标注原文总字数，不代写）；
 3. 每轮末尾列出 AI 实际落盘的文件与工具动作——改了什么文件、编译验证了几次，一目了然。
 
+国赛阶段的五条链还有一个额外特征：**结论被数据推翻的过程保留在原文里**。
+例如「加 AI 反而更差」「重排没有价值」这两个判断，在链内可以看到它们如何被符号检验推翻。
+
 ## 三、工具与分工
 
 | 工具 | 用途 |
 |---|---|
-| **DeepSeek Harness（DSH）** | 主要 AI 编程助手：代码审计、架构方案、重构实施、编译验证、文档撰写 |
+| **DeepSeek Harness（DSH）** | 主要 AI 编程助手：代码审计、架构方案、重构实施、编译验证、评测体系、文档撰写 |
 | **阿里云百炼 · 通义千问（qwen-flash）** | 产品内置推理能力：候选菜品重排与推荐理由生成 |
 
 本项目为**单人开发 + AI 结对**：AI 负责执行与分析，架构决策、取舍与验收由开发者确认。
 
 ## 四、与提交历史的对应
 
-每条链都对应仓库里的若干提交（见链内"本轮落盘的文件"）。因项目进入可用状态后才建仓，
-早期轮次无法逐次留痕，**提交序列是按会话时间重建的**，重建说明见
-[RECONSTRUCTION.md](../RECONSTRUCTION.md)。
+每条链都对应仓库里的若干提交（见链内"本轮落盘的文件"）。
+
+- **国赛阶段（05–09）是逐次真实提交**：从 2026-12-04 起，每个小改动独立提交并附轮次标记，
+  与链内时间戳一一对应，可用 \`git log --since=2026-12-04\` 逐条核对。
+- **省赛阶段（01–04）的提交序列是按会话时间重建的**：项目进入可用状态后才建仓，
+  早期轮次无法逐次留痕。重建说明见 [HISTORY.md](../HISTORY.md)。
 
 ## 五、可复现性
 
-- 快照可被重新生成：\`node tools/export-prompts.mjs --session <会话日志> --out AI-PROMPTS\`
-- 会话日志为 DSH 本地文件，不在仓库内（含运行环境信息）；如需核对，可按上述命令对同一日志重跑，输出逐字节一致。
+- 省赛链：\`node tools/export-prompts.mjs --session <省赛会话日志> --only sec\`
+- 国赛链：\`node tools/export-prompts.mjs --national-session <国赛会话日志> --only nat\`
+- 完整性校验：\`node tools/export-prompts.mjs --verify\`（逐文件 sha256，证明导出后未被手改）
+- 会话日志为 DSH 本地文件，不在仓库内（含运行环境信息）；如需核对，可按上述命令对同一日志重跑。
 `;
 }
 
@@ -425,20 +515,35 @@ function sha256(text) {
   return crypto.createHash('sha256').update(text, 'utf8').digest('hex');
 }
 
-/** 从 README.md 里回读会话元信息，避免在清单里手写 */
+/** 从 README.md 里回读会话元信息，避免在清单里手写。
+ *  支持两种格式：旧版单行「会话 id：… / 时间跨度：… / 规模：N 轮…」，
+ *  新版列表「- `session-xxx`：时间跨度，N 轮对话、M 次工具调用」。 */
 function readSessionMeta(outDir) {
   const p = path.join(outDir, 'README.md');
   if (!fs.existsSync(p)) return null;
   const text = fs.readFileSync(p, 'utf8');
+
+  const sessions = [];
+  for (const m of text.matchAll(/^[>\s]*- `(session-[0-9a-f-]+)`[：:]\s*(.+?)~\s*(.+?)，(\d+)\s*轮对话[、,]\s*(\d+)\s*次工具调用/gm)) {
+    sessions.push({
+      id: m[1],
+      span: (m[2] + ' ~ ' + m[3]).trim(),
+      turns: Number(m[4]),
+      tools: Number(m[5])
+    });
+  }
+  if (sessions.length > 0) return sessions;
+
+  // 兜底：旧版单会话格式
   const id = text.match(/会话 id[：:]\s*`?([^`\n]+)`?/);
   const span = text.match(/时间跨度[：:]\s*([^\n（(]+)/);
   const scale = text.match(/(\d+)\s*轮对话[、,]\s*(\d+)\s*次工具调用/);
-  return {
+  return [{
     id: id ? id[1].trim() : null,
     span: span ? span[1].trim() : null,
     turns: scale ? Number(scale[1]) : null,
     tools: scale ? Number(scale[2]) : null
-  };
+  }];
 }
 
 function buildManifest(outDir) {
@@ -450,7 +555,7 @@ function buildManifest(outDir) {
     _note: '本清单只证明这些快照自导出后未被手改（逐文件 sha256）。它不能证明来源；' +
       '来源核对需要原始会话日志（DSH 本地文件，含运行环境信息，不在仓库内）。',
     _how: '生成：node tools/export-prompts.mjs --manifest ｜ 校验：node tools/export-prompts.mjs --verify',
-    session: readSessionMeta(outDir),
+    sessions: readSessionMeta(outDir),
     files: files.map((n) => {
       const text = fs.readFileSync(path.join(outDir, n), 'utf8');
       return { path: n, bytes: Buffer.byteLength(text, 'utf8'), sha256: sha256(text) };
@@ -489,9 +594,10 @@ function verifyManifest(outDir) {
 
   console.log('=== Prompt 快照清单校验 ===');
   console.log(`  清单文件 ${manifest.files.length} 个，清单外 ${extra.length} 个`);
-  if (manifest.session) {
-    console.log(`  会话 ${manifest.session.id || '?'} ｜ ${manifest.session.span || '?'} ｜ ` +
-      `${manifest.session.turns ?? '?'} 轮 / ${manifest.session.tools ?? '?'} 次工具调用`);
+  const sessions = Array.isArray(manifest.sessions) ? manifest.sessions : [];
+  for (const s of sessions) {
+    console.log(`  会话 ${s.id || '?'} ｜ ${s.span || '?'} ｜ ` +
+      `${s.turns ?? '?'} 轮 / ${s.tools ?? '?'} 次工具调用`);
   }
   if (problems.length === 0) {
     console.log('  ✅ 全部一致：快照自导出后未被改动。');
@@ -511,6 +617,8 @@ const argOf = (name) => {
 };
 
 const sessionPath = argOf('--session');
+const nationalSession = argOf('--national-session');
+const only = argOf('--only'); // sec | nat | 空（全部）
 const outDir = argOf('--out') || 'AI-PROMPTS';
 
 // --manifest / --verify 不需要会话日志：这两个模式只处理"仓库里已有的快照文件"
@@ -523,45 +631,72 @@ if (argv.includes('--manifest')) {
   process.exit(0);
 }
 
-if (!sessionPath) {
-  console.error('用法: node tools/export-prompts.mjs --session <session.v4.jsonl.zstd> [--out AI-PROMPTS]');
+if (!sessionPath && !nationalSession) {
+  console.error('用法: node tools/export-prompts.mjs --session <省赛会话日志> [--national-session <国赛会话日志>] [--out AI-PROMPTS]');
+  console.error('     可选 --only sec|nat：只重出某个阶段的链（另一阶段的文件保持不动）');
   console.error('      node tools/export-prompts.mjs --manifest   生成快照清单（不需要会话日志）');
   console.error('      node tools/export-prompts.mjs --verify     校验快照是否被手改');
   process.exit(1);
 }
 
-const turns = readTurns(sessionPath);
-if (turns.length === 0) {
-  console.error('没有解析到任何对话轮次');
+// 会话 id 从目录名推断（session-xxxx / uuid）
+function sessionMetaOf(turns, file) {
+  const base = path.basename(path.dirname(file));
+  const sessionId = base.startsWith('session-') || /^[0-9a-f-]{36}$/.test(base) ? base : path.basename(file);
+  return {
+    sessionId,
+    from: bj(turns[0].start),
+    to: bj(turns[turns.length - 1].end || turns[turns.length - 1].start),
+    turns: turns.filter((t) => t.user.length > 0).length,
+    tools: turns.reduce((s, t) => s + t.tools.length, 0),
+  };
+}
+
+const cache = new Map();
+function turnsOf(file) {
+  if (!cache.has(file)) cache.set(file, readTurns(file));
+  return cache.get(file);
+}
+
+// 选择要重出的链：--only sec|nat 用于分阶段重出（另一阶段的文件保持不动）
+const wanted = CHAINS.filter((c) => {
+  if (!only) return true;
+  const isNat = c.sessionHint === 'national';
+  return only === 'nat' ? isNat : !isNat;
+});
+const runnable = [];
+for (const c of wanted) {
+  const file = c.sessionHint === 'national' ? nationalSession : sessionPath;
+  if (!file) {
+    console.log(`  跳过 ${c.file}（未提供对应阶段的会话日志）`);
+    continue;
+  }
+  const turns = turnsOf(file);
+  if (turns.some((t) => chain_has(c, t))) runnable.push({ chain: c, turns });
+}
+
+function chain_has(c, t) {
+  return c.turns.includes(t.turn);
+}
+
+if (runnable.length === 0) {
+  console.error('没有任何链可重出：请检查 --session / --national-session 与 --only 的组合');
   process.exit(1);
 }
 
-// 会话 id 从文件名推断（session-xxxx / uuid）
-const base = path.basename(path.dirname(sessionPath));
-const sessionId = base.startsWith('session-') || /^[0-9a-f-]{36}$/.test(base) ? base : path.basename(sessionPath);
-
-const totalTools = turns.reduce((s, t) => s + t.tools.length, 0);
-const meta = {
-  sessionId,
-  from: bj(turns[0].start),
-  to: bj(turns[turns.length - 1].end || turns[turns.length - 1].start),
-  turns: turns.filter((t) => t.user.length > 0).length,
-  tools: totalTools,
-};
-
 fs.mkdirSync(outDir, { recursive: true });
-fs.writeFileSync(path.join(outDir, 'README.md'), renderIndex(meta), 'utf8');
-for (const chain of CHAINS) {
-  fs.writeFileSync(path.join(outDir, chain.file), renderChain(chain, turns), 'utf8');
-}
-
-console.log(`会话 ${sessionId}`);
-console.log(`  轮次 ${meta.turns} / 工具调用 ${totalTools} 次 / ${meta.from} ~ ${meta.to}`);
-for (const chain of CHAINS) {
-  const p = path.join(outDir, chain.file);
+for (const item of runnable) {
+  const p = path.join(outDir, item.chain.file);
+  fs.writeFileSync(p, renderChain(item.chain, item.turns), 'utf8');
   const size = fs.statSync(p).size;
   console.log(`  写出 ${p}  ${(size / 1024).toFixed(1)} KB`);
 }
+
+// 索引与清单按"当前目录里真实存在的链文件"重建，保证与磁盘一致
+const metas = [];
+if (sessionPath) metas.push(sessionMetaOf(turnsOf(sessionPath), sessionPath));
+if (nationalSession) metas.push(sessionMetaOf(turnsOf(nationalSession), nationalSession));
+fs.writeFileSync(path.join(outDir, 'README.md'), renderIndex(metas), 'utf8');
 console.log(`  写出 ${path.join(outDir, 'README.md')}`);
 const manifest = writeManifest(outDir);
 console.log(`  写出 ${path.join(outDir, MANIFEST)}（${manifest.files.length} 个文件，供 --verify 校验是否被手改）`);
