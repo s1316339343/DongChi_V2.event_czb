@@ -36,7 +36,7 @@ import {
   EVAL_DIR, loadDishes, loadScenarios,
   scoreDishes, pickLocalTop3, buildCandidates,
   buildSystemPrompt, buildRerankPrompt, buildConditionsBlock,
-  extractJsonObject, validateRerank, callChat, formOf,
+  extractJsonObject, validateRerank, callChat, formOf, localPicks,
   isDietSafe, isBudgetSafe,
   RESULT_COUNT, DEFAULT_MODEL
 } from './lib/kitchen.mjs';
@@ -103,11 +103,12 @@ class ArmError extends Error {}
 async function armRule(conditions, priority) {
   const started = Date.now();
   const scored = scoreDishes(dishes, conditions, priority);
-  const names = pickLocalTop3(scored, conditions);
+  const items = localPicks(scored, conditions);
+  const names = items.map(i => i.name);
   // 顺带算出候选窗口：候选覆盖率是"检索层"的属性，与是否调模型无关，
   // 因此纯规则臂也能（免费地）量出重排的理论上限。
   const candidateNames = buildCandidates(scored, conditions).map(c => c.name);
-  return { names, candidateNames, latencyMs: Date.now() - started, tokens: 0, dropped: null, failReason: '' };
+  return { names, items, candidateNames, latencyMs: Date.now() - started, tokens: 0, dropped: null, failReason: '' };
 }
 
 async function armRerank(conditions, priority, userNote) {
@@ -155,6 +156,7 @@ async function armRerank(conditions, priority, userNote) {
       }
       return {
         names: items.map(i => i.name),
+        items,
         candidateNames,
         latencyMs: Date.now() - started,
         tokens,
@@ -255,12 +257,13 @@ async function armLlmOnly(conditions, priority, userNote) {
     }
     const payload = JSON.parse(json);
     const items = Array.isArray(payload.items) ? payload.items : [];
-    const names = items
-      .map(i => (i && i.name ? String(i.name).trim() : ''))
-      .filter(n => n !== '')
+    const picked = items
+      .map(i => ({ name: i && i.name ? String(i.name).trim() : '', reason: i && i.reason ? String(i.reason) : '' }))
+      .filter(x => x.name !== '')
       .slice(0, RESULT_COUNT);
     return {
-      names,
+      names: picked.map(x => x.name),
+      items: picked,
       latencyMs: Date.now() - started,
       tokens: res.tokens || 0,
       dropped: null,
@@ -315,6 +318,49 @@ function evaluate(names, conditions, gold) {
   };
 }
 
+/**
+ * A7′：理由相关性（自动、可复算，替代两人盲评）
+ *
+ * 判据：这条理由有没有落到**具体信息**上，而不是空话。命中任一即算 1：
+ *   ① 冰箱里的某个食材名（"你家里有鸡蛋"）
+ *   ② 这道菜自己要用的某个食材名（"只需补买紫菜"——它同时说明了与用户库存的差距）
+ *   ③ 忌口词  ④ 具体数字（N 分钟 / N 元）  ⑤ 人数词（两个人 / 一个人 …）
+ *   ⑥ 补充说明里的任意两字片段
+ *
+ * ②是必须包含的：规则臂的模板句正是靠"补买 X"落到具体的，若把它判成 0，
+ * 这个指标就变成了"夸模型"，而不是"比理由质量"。
+ *
+ * 为什么用这套判据：规则臂的理由是模板句，重排臂是模型写的。
+ * 模板句在"家里没食材"的场景里只会说"只需基础调料"，而模型会写"你只有 10 分钟，这道 8 分钟能好"。
+ * 这个差异是客观的、可机器判定的，比两个人打 1–5 分更可复算。
+ */
+function citesConcreteEvidence(reason, conditions, userNote, dishName) {
+  const r = String(reason || '');
+  if (r === '') return 0;
+  for (const ing of conditions.ingredients) {
+    if (ing && r.indexOf(ing) >= 0) return 1;
+  }
+  const dish = dishName ? byName.get(dishName) : null;
+  if (dish && Array.isArray(dish.requiredIngredients)) {
+    for (const ing of dish.requiredIngredients) {
+      if (ing && ing.length >= 2 && r.indexOf(ing) >= 0) return 1;
+    }
+  }
+  for (const d of conditions.dietLabels) {
+    if (d && r.indexOf(d) >= 0) return 1;
+  }
+  if (/[0-9]+\s*(分钟|分钟|元|块)/.test(r)) return 1;
+  if (/(两个人|俩人|两人|一个人|一人|三口|全家)/.test(r)) return 1;
+  if (userNote) {
+    const clean = String(userNote).replace(/[\s，。、！？,.!?]/g, '');
+    for (let i = 0; i + 2 <= clean.length; i++) {
+      const gram = clean.slice(i, i + 2);
+      if (gram && r.indexOf(gram) >= 0) return 1;
+    }
+  }
+  return 0;
+}
+
 function percentile(values, p) {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
@@ -349,6 +395,10 @@ for (let rep = 0; rep < REPEAT; rep++) {
       if (DEBUG_ID && arm === 'rerank') dumpTrace(sc, result);
 
       const m = evaluate(result.names, conditions, gold);
+    // A7′：返回的每道菜，理由是否引用了用户给过的具体信息
+    const withReason = Array.isArray(result.items) ? result.items : [];
+    const cited = withReason.filter(it => citesConcreteEvidence(it.reason, conditions, userNote, it.name)).length;
+    const reasonCites = withReason.length === 0 ? 0 : cited / withReason.length;
     // 候选覆盖率：gold 有多少进了送给模型的 12 个候选。
     // 这是重排臂的**理论上限**——重排只能在候选内排序，没进的菜再聪明也选不出来。
     // 把"检索没召回"与"重排选错"分开，是这条评测能自证的关键。
@@ -368,6 +418,7 @@ for (let rep = 0; rep < REPEAT; rep++) {
       hits: m.hits,
       atLeast1: m.atLeast1 ? 1 : 0,
       uniqForms: m.uniqForms,
+      reasonCites: round(reasonCites),
       violations: m.violations,
       hallucinated: m.hallucinated,
       ok: m.ok ? 1 : 0,
@@ -393,12 +444,12 @@ for (let rep = 0; rep < REPEAT; rep++) {
 
 mkdirSync(OUT_DIR, { recursive: true });
 
-const header = ['scenario', 'rep', 'arm', 'top1', 'top2', 'top3', 'hits', 'recall', 'gold_in_candidates', 'at_least_1', 'uniq_forms',
+const header = ['scenario', 'rep', 'arm', 'top1', 'top2', 'top3', 'hits', 'recall', 'gold_in_candidates', 'at_least_1', 'uniq_forms', 'reason_cites',
   'violations', 'hallucinated', 'ok', 'latency_ms', 'tokens', 'fell_back',
   'dropped_hallucination', 'dropped_diet', 'fail_reason'];
 const csvLines = [header.join(',')];
 for (const r of rows) {
-  const cells = [r.id, r.rep, r.arm, r.top1, r.top2, r.top3, r.hits, r.recall, r.goldInCandidates, r.atLeast1, r.uniqForms,
+  const cells = [r.id, r.rep, r.arm, r.top1, r.top2, r.top3, r.hits, r.recall, r.goldInCandidates, r.atLeast1, r.uniqForms, r.reasonCites,
     r.violations, r.hallucinated, r.ok, r.latencyMs, r.tokens, r.fellBack,
     r.droppedHallucination, r.droppedDiet, r.failReason]
     .map(v => {
@@ -419,8 +470,8 @@ if (REPEAT === 1 && ARMS.some(a => a !== 'rule')) {
   summary.push('> 单次数字不足以支撑结论，正式结论请用 `--repeat 3` 重跑。');
   summary.push('');
 }
-summary.push('| 方案 | 解析成功率 | recall@3 均值 | 候选覆盖率（上限） | 至少命中 1 道 | 平均形态数(满3) | 违反率 | 幻觉率 | P50 | P95 | 平均 tokens |');
-summary.push('|---|---|---|---|---|---|---|---|---|---|---|');
+summary.push('| 方案 | 解析成功率 | recall@3 均值 | 候选覆盖率（上限） | 至少命中 1 道 | 平均形态数(满3) | 理由引用具体证据 | 违反率 | 幻觉率 | P50 | P95 | 平均 tokens |');
+summary.push('|---|---|---|---|---|---|---|---|---|---|---|---|');
 
 const agg = {};
 for (const arm of ARMS) {
@@ -437,6 +488,7 @@ for (const arm of ARMS) {
     coverage: cov.length === 0 ? null : cov.reduce((s, r) => s + r.goldInCandidates, 0) / cov.length,
     atLeast1: rs.filter(r => r.atLeast1).length / rs.length,
     uniqForms: rs.reduce((s, r) => s + (r.uniqForms || 0), 0) / rs.length,
+    reasonCites: rs.reduce((s, r) => s + (r.reasonCites || 0), 0) / rs.length,
     violationRate: violations / returned,
     hallucinationRate: hallucinated / returned,
     p50: percentile(lat, 50),
@@ -459,7 +511,7 @@ for (const arm of ARMS) {
     repText = `（${perRep.map(v => v.toFixed(3)).join(' / ')}）`;
   }
   summary.push(`| ${arm} | ${(a.okRate * 100).toFixed(0)}% | ${a.recall.toFixed(3)}${repText} | ${covText} | ` +
-    `${(a.atLeast1 * 100).toFixed(0)}% | ${a.uniqForms.toFixed(2)} | ${(a.violationRate * 100).toFixed(1)}% | ` +
+    `${(a.atLeast1 * 100).toFixed(0)}% | ${a.uniqForms.toFixed(2)} | ${a.reasonCites.toFixed(2)} | ${(a.violationRate * 100).toFixed(1)}% | ` +
     `${(a.hallucinationRate * 100).toFixed(1)}% | ${a.p50}ms | ${a.p95}ms | ${Math.round(a.tokens)} |`);
 }
 

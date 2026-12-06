@@ -192,6 +192,90 @@ export function pickLocalTop3(scored, conditions) {
   return selected.slice(0, RESULT_COUNT).map(d => d.name);
 }
 
+// ---- 本地模板理由（逐字对齐 RecommendService.pickAndExplain 的文案）----
+// A7′ 需要把两个方案的"理由"放在同一把尺子上比，所以这里必须忠实复刻 App 的模板文案，
+// 不能用"更好听的文案"代替——那样比出来的不是 App 的真实表现。
+const NO_INGREDIENT_REASONS = [
+  '家里暂时没食材也没关系！这道菜只需基础调料就能做，快去采购吧',
+  '无需特殊食材，基础调味料就能搞定，非常适合现买现做',
+  '这道菜对食材要求低，简单买几样就能做出美味一餐'
+];
+const FALLBACK_REASONS = [
+  '这道菜非常适合你今天的条件，快试试吧！',
+  '简单易做又美味，强烈推荐！',
+  '营养美味，轻松搞定一餐'
+];
+
+/** 对应 hasRequiredIngredients：满足 60% 核心食材即算齐备 */
+export function hasRequiredIngredients(required, userIngredients) {
+  if (userIngredients.length === 0) return false;
+  if (required.length === 0) return true;
+  let match = 0;
+  for (const req of required) {
+    if (userIngredients.indexOf(req) >= 0) match++;
+  }
+  const threshold = Math.max(1, Math.ceil(required.length * 0.6));
+  return match >= threshold;
+}
+
+/** 本地推荐的完整返回（含理由）：对应 pickAndExplain 的挑选 + 理由生成 */
+export function localPicks(scored, conditions) {
+  const dishes = scored.length === 0 ? [] : (() => {
+    const selected = [];
+    const used = new Set();
+    const pickUnique = (predicate, count) => {
+      let eligible = 0;
+      for (const s of scored) if (predicate(s.dish)) eligible++;
+      if (eligible === 0) return;
+      for (const s of scored) {
+        if (selected.length >= count) break;
+        const dish = s.dish;
+        if (!predicate(dish)) continue;
+        if (used.has(dish.name)) continue;
+        used.add(dish.name);
+        selected.push(dish);
+      }
+    };
+    pickUnique(d => d.category === conditions.category, 5);
+    pickUnique(d => d.category !== conditions.category, 5);
+    if (selected.length < 3) {
+      for (const s of scored) {
+        if (selected.length >= 3) break;
+        if (used.has(s.dish.name)) continue;
+        used.add(s.dish.name);
+        selected.push(s.dish);
+      }
+    }
+    return selected.slice(0, RESULT_COUNT);
+  })();
+
+  return dishes.map((dish, index) => {
+    const required = dish.requiredIngredients || [];
+    let reason = dish.reason || '';
+    if (conditions.hasNoIngredients) {
+      reason = NO_INGREDIENT_REASONS[index % NO_INGREDIENT_REASONS.length];
+    } else if (conditions.ingredients.length > 0) {
+      const matchRate = ingredientMatchRate(required, conditions.ingredients);
+      const missing = required.filter(r => conditions.ingredients.indexOf(r) < 0);
+      if (matchRate >= 0.8) {
+        reason = missing.length > 0
+          ? '你家里已有大部分食材，只需补买' + missing.join('、') + '就能做！'
+          : '所需食材家里全都有，直接开做！';
+      } else if (matchRate >= 0.4) {
+        reason = '家里有部分食材，再买' + missing.join('、') + '就能复刻这道美味';
+      } else if (!reason) {
+        reason = FALLBACK_REASONS[index % FALLBACK_REASONS.length];
+      }
+    }
+    return {
+      name: dish.name,
+      reason: reason,
+      hasIngredients: !conditions.hasNoIngredients &&
+        hasRequiredIngredients(required, conditions.ingredients)
+    };
+  });
+}
+
 /** 送给模型的 12 个候选（含同形态配额） */
 export function buildCandidates(scored, conditions) {
   const limit = Math.min(scored.length, MAX_RERANK_CANDIDATES);
