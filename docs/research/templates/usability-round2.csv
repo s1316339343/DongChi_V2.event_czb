@@ -1,0 +1,5 @@
+﻿id,order_group,scenario,has_tool,completed,seconds,chosen,stuck_screen,stuck_note,verdict_quote,reuse
+P01,A_first,A1,0,,,,
+P02,A_first,A1,1,,,,
+P03,B_first,B1,0,,,,
+P04,B_first,B1,1,,,,
