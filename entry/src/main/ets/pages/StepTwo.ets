@@ -120,9 +120,20 @@ struct StepTwo {
             .width('100%')
             .margin({ bottom: 12 })
 
+          // S1 走查：4 个标签一行放不下，「不设限」被右侧裁出屏幕 —— 而默认值恰恰是"不设限"，
+          // 用户看不到它会以为"我没选预算"。改成 2+2 两行，与忌口区一致。
+          // 第二行必须传 index+2：tagButton 用 index 驱动选中态，否则点"50 元以内"会选中"10 元以内"。
           Row() {
-            ForEach(BUDGET_LABELS, (label: string, index: number) => {
+            ForEach(BUDGET_LABELS.slice(0, 2), (label: string, index: number) => {
               this.tagButton(label, index, 'budget')
+            }, (label: string) => label)
+          }
+          .width('100%')
+          .margin({ bottom: 8 })
+
+          Row() {
+            ForEach(BUDGET_LABELS.slice(2, 4), (label: string, index: number) => {
+              this.tagButton(label, index + 2, 'budget')
             }, (label: string) => label)
           }
           .width('100%')
