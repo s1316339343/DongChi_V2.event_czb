@@ -153,18 +153,18 @@
 
 <table>
   <tr>
-    <td width="33%" align="center"><img src="docs/screenshots/01-home.png" width="230"><br><sub><b>① 首页</b>　一句话定位 + 三个入口</sub></td>
-    <td width="33%" align="center"><img src="docs/screenshots/02-step3-ingredients.png" width="230"><br><sub><b>② 第三问 · 冰箱食材</b>　七大分类，支持搜索与自定义</sub></td>
-    <td width="33%" align="center"><img src="docs/screenshots/03-ai-pipeline.png" width="230"><br><sub><b>③ AI 决策过程</b>　三阶段进度 + 模型实时逐字输出</sub></td>
+    <td width="33%" align="center"><img src="docs/screenshots/01-首页.png" width="230"><br><sub><b>① 首页</b>　一句话定位 + 三个入口</sub></td>
+    <td width="33%" align="center"><img src="docs/screenshots/02-第二问.png" width="230"><br><sub><b>② 第二问 · 限制条件</b>　已预填默认值，可直接下一步</sub></td>
+    <td width="33%" align="center"><img src="docs/screenshots/03-第三问.png" width="230"><br><sub><b>③ 第三问 · 冰箱食材</b>　七大分类，支持搜索与自定义</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/04-recommend.png" width="230"><br><sub><b>④ 推荐结果</b>　自己做 vs 外卖、缺哪几样食材</sub></td>
-    <td align="center"><img src="docs/screenshots/05-shopping-list.png" width="230"><br><sub><b>⑤ 购物清单</b>　多菜合并去重、自动过滤家中已有</sub></td>
-    <td align="center"><sub>截图取自演示视频<br>（HarmonyOS 真机 / API 22）</sub></td>
+    <td align="center"><img src="docs/screenshots/04-推荐结果-加载中.png" width="230"><br><sub><b>④ AI 决策过程</b>　三阶段进度 + 模型逐字输出</sub></td>
+    <td align="center"><img src="docs/screenshots/05-推荐结果-已完成.png" width="230"><br><sub><b>⑤ 推荐结果</b>　工具调用轨迹 + 自己做 vs 外卖</sub></td>
+    <td align="center"><img src="docs/screenshots/06-推荐结果-展开漏斗.png" width="230"><br><sub><b>⑥ 为什么是这 3 道</b>　499 → 12 → 3 的可解释漏斗</sub></td>
   </tr>
 </table>
 
-> 第 ③ 张是评审标准里点名的"AI 响应状态提示"：左边三阶段（✅ 本地检索 → ⏳ 云端重排 → ○ 结构校验），
+> 第 ④ 张是评审标准里点名的"AI 响应状态提示"：左边三阶段（✅ 本地检索 → ⏳ 云端重排 → ○ 结构校验），
 > 右边是模型正在逐字生成的原始输出。降级时只把出问题的那一步标成 ⚠️，不会假装全部成功。
 
 ---

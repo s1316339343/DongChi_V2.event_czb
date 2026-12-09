@@ -202,8 +202,8 @@ def build(md_path, docx_path):
     normal = doc.styles['Normal']
     normal.font.name = CJK_FONT
     normal.font.size = Pt(10.5)
-    normal.paragraph_format.line_spacing = 1.30
-    normal.paragraph_format.space_after = Pt(3)
+    normal.paragraph_format.line_spacing = 1.27
+    normal.paragraph_format.space_after = Pt(2.5)
 
     # ---- 封面 ----
     for _ in range(4):
@@ -271,7 +271,8 @@ def build(md_path, docx_path):
             if level == 2:
                 # 摘要紧随"章节速览"，不单独起页：13 章各起一页会白白吃掉 1 页，
                 # 而 30 页是硬上限，余量必须留出来。
-                if first_h1 or text == '摘要':
+                # 附录也不再另起一页：它只有两张表，单独起页会留下半页空白并把表格挤到第 31 页。
+                if first_h1 or text == '摘要' or text.startswith('十一、附录'):
                     p.paragraph_format.space_before = Pt(6)
                 else:
                     p.add_run().add_break(WD_BREAK.PAGE)   # 每章另起一页

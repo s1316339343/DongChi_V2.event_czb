@@ -166,6 +166,21 @@ struct StepTwo {
 
       Blank()
 
+      // S1 走查发现：跳过入口原本放在按钮下方，被按钮的外边距与底部安全区挤出屏幕，
+      // 用户根本看不到——等于 F-A 加的"跳过"白做了。现在上移到按钮上方，并做成可点的胶囊。
+      Row() {
+        Text('不确定？跳过这一步（按时间、预算都不限处理）')
+          .fontSize(12)
+          .fontColor($r('app.color.text_secondary'))
+          .padding({ left: 14, right: 14, top: 8, bottom: 8 })
+          .backgroundColor($r('app.color.surface_alt'))
+          .borderRadius(16)
+          .onClick(() => {
+            this.goNext(-1, -1);
+          })
+      }
+      .margin({ bottom: 14 })
+      .opacity(this.showContent ? 1 : 0)
       // 下一步按钮
       Button() {
         Text(this.canProceed ? '下一步：看看有什么食材 →' : '请先选择时间与预算')
@@ -183,15 +198,6 @@ struct StepTwo {
       .onClick(() => {
         this.goNext(this.timeSelect, this.budgetSelect);
       })
-
-      // F-A：给"我什么都不想选"的人一条明确出口，而不是让他以为必须逐项选完
-      Text('不确定？跳过这一步（按时间、预算都不限处理）')
-        .fontSize(12)
-        .fontColor($r('app.color.text_light'))
-        .margin({ top: 12 })
-        .onClick(() => {
-          this.goNext(-1, -1);
-        })
     }
     .width('100%')
     .height('100%')
