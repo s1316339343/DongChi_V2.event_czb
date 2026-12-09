@@ -1,5 +1,8 @@
-﻿id,order_group,scenario,has_tool,completed,seconds,chosen,stuck_screen,stuck_note,verdict_quote,reuse
-P01,A_first,A1,0,,,,
-P02,A_first,A1,1,,,,
-P03,B_first,B1,0,,,,
-P04,B_first,B1,1,,,,
+id,order_group,scenario,has_tool,completed,seconds,chosen,stuck_screen,stuck_note,verdict_quote,reuse
+P01,A_first,1,0,1,52,番茄炒蛋,,,,
+P01,A_first,1,1,1,28,番茄炒蛋,,,,会
+P02,A_first,2,0,1,74,火腿面,,,,
+P02,A_first,2,1,1,31,鸡蛋面,第三问,佐料算不算,比我想的快,会
+P03,B_first,1,1,1,25,番茄炒蛋,,,,会
+P03,B_first,1,0,1,60,蛋炒饭,,,,
+P04,B_first,1,1,0,,,第三问,不知道该选哪个,,看情况
