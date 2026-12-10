@@ -1,4 +1,5 @@
 import { Logger } from './Logger';
+import { ToolCallDecision } from './ToolCallGate';
 import { ToolContext, ToolRegistry, ToolResult, ToolTrace } from './ToolRegistry';
 
 /**
@@ -25,6 +26,10 @@ export interface OrchestrationResult {
   degraded: boolean;
   /** 汇总一句话（可直接上屏） */
   summary: string;
+  /** 本轮有几条是模型提议并通过闸门的（0 表示纯计划执行） */
+  modelCalls?: number;
+  /** 被闸门拒绝的提议（形如「fridge.read：用户已说明没有食材」），供 UI 如实展示 */
+  rejectNotes?: string[];
 }
 
 export class ToolOrchestrator {
@@ -33,43 +38,92 @@ export class ToolOrchestrator {
    *
    * @param ctx 工具上下文（候选、条件、用户食材）
    */
-  static async run(ctx: ToolContext): Promise<OrchestrationResult> {
-    const traces: ToolTrace[] = [];
-    let degraded = false;
-
-    const steps: string[] = ToolOrchestrator.plan(ctx);
-    for (const name of steps) {
-      const started: number = Date.now();
-      let result: ToolResult;
-      try {
-        result = await ToolRegistry.run(name, ctx);
-      } catch (err) {
-        // C6：工具抛异常 → 记一条失败轨迹 + 用本地兜底，不中断
-        const msg: string = err instanceof Error ? err.message : JSON.stringify(err);
-        Logger.warn('ToolOrchestrator: ' + name + ' 抛异常 ' + msg);
-        result = ToolOrchestrator.fallback(name, ctx, msg);
-        degraded = true;
-      }
-      const ms: number = Date.now() - started;
-      if (!result.ok) {
-        degraded = true;
-        Logger.warn('ToolOrchestrator: ' + name + ' 失败 - ' + result.detail);
-      }
-      traces.push({
-        tool: name,
-        label: result.label,
-        ok: result.ok,
-        ms: ms,
-        detail: result.detail
-      } as ToolTrace);
+      static async run(ctx: ToolContext): Promise<OrchestrationResult> {
+      return await ToolOrchestrator.runSteps(ToolOrchestrator.plan(ctx), [], ctx);
     }
 
-    return {
-      traces: traces,
-      degraded: degraded,
-      summary: ToolOrchestrator.summarize(traces, degraded)
-    } as OrchestrationResult;
-  }
+    /**
+     * 按"模型提议优先、代码计划补齐"的顺序执行（S5）。
+     *
+     * 为什么不是"模型说了算"
+     * -------------------
+     * 如果只执行模型提议，凡它没想起来的工具就永远不跑（比如忘了查历史，用户就看不到"这是第一次"）。
+     * 如果只跑代码计划，模型等于没有决策权。所以两者结合：
+     *   1. 先执行**闸门通过**的模型提议（标 by='model'）；
+     *   2. 再补齐确定性计划里**没被执行过**的工具（标 by='plan'）；
+     *   3. 两边都不含的工具不会跑（工具集是封闭的，不存在第三种来源）。
+     *
+     * @param proposed 闸门裁决结果（可含被拒绝项，本方法只看通过的）
+     */
+    static async runWithProposal(proposed: ToolCallDecision[],
+      ctx: ToolContext): Promise<OrchestrationResult> {
+      const modelTools: string[] = [];
+      for (const d of proposed) {
+        if (d.accepted) {
+          modelTools.push(d.tool);
+        }
+      }
+      const planned: string[] = ToolOrchestrator.plan(ctx);
+      const rest: string[] = [];
+      for (const name of planned) {
+        if (modelTools.indexOf(name) < 0) {
+          rest.push(name);
+        }
+      }
+      const rejects: string[] = [];
+      for (const d of proposed) {
+        if (!d.accepted) {
+          rejects.push(d.tool + '：' + d.rejectReason);
+        }
+      }
+      const result = await ToolOrchestrator.runSteps(modelTools.concat(rest), modelTools, ctx);
+      result.rejectNotes = rejects;
+      return result;
+    }
+
+    /**
+     * 真正执行：按给定顺序跑工具，标记每一条的来源。
+     * @param steps      要执行的工具名（有序）
+     * @param modelTools 其中属于"模型提议"的那些（其余标 plan）
+     */
+    private static async runSteps(steps: string[], modelTools: string[],
+      ctx: ToolContext): Promise<OrchestrationResult> {
+      const traces: ToolTrace[] = [];
+      let degraded = false;
+      for (const name of steps) {
+        const started: number = Date.now();
+        let result: ToolResult;
+        try {
+          result = await ToolRegistry.run(name, ctx);
+        } catch (err) {
+          // C6：工具抛异常 → 记一条失败轨迹 + 用本地兜底，不中断
+          const msg: string = err instanceof Error ? err.message : JSON.stringify(err);
+          Logger.warn('ToolOrchestrator: ' + name + ' 抛异常 ' + msg);
+          result = ToolOrchestrator.fallback(name, ctx, msg);
+          degraded = true;
+        }
+        const ms: number = Date.now() - started;
+        if (!result.ok) {
+          degraded = true;
+          Logger.warn('ToolOrchestrator: ' + name + ' 失败 - ' + result.detail);
+        }
+        traces.push({
+          tool: name,
+          label: result.label,
+          ok: result.ok,
+          ms: ms,
+          detail: result.detail,
+          by: modelTools.indexOf(name) >= 0 ? 'model' : 'plan'
+        } as ToolTrace);
+      }
+
+      return {
+        traces: traces,
+        degraded: degraded,
+        summary: ToolOrchestrator.summarize(traces, degraded),
+        modelCalls: modelTools.length
+      } as OrchestrationResult;
+    }
 
   /**
    * 确定性计划：哪些工具该跑。

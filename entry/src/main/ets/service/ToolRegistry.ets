@@ -36,6 +36,13 @@ export interface ToolTrace {
   ms: number;
   /** 失败原因或关键结论 */
   detail: string;
+  /**
+   * 这一条是谁决定调的（S5）：
+   *   'model' = 模型提议并通过闸门；
+   *   'plan'  = 代码的确定性计划补上来的。
+   * 上屏时必须能区分——否则"模型自主决策"就成了无法核实的宣传语。
+   */
+  by: string;
 }
 
 /** 工具执行结果 */

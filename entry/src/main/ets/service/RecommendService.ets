@@ -11,6 +11,7 @@ import { DbService, DishActual } from './DbService';
 import { ConstraintService, ConflictAnalysis } from './ConstraintService';
 import { ToolOrchestrator, OrchestrationResult } from './ToolOrchestrator';
 import { ToolContext } from './ToolRegistry';
+import { ToolCallDecision } from './ToolCallGate';
 
 // ========== 用户偏好画像（P1：个性化反馈闭环）==========
 // 从收藏 + 最近决策记录聚合而来，用于注入 AI prompt 与本地推荐打分
@@ -902,7 +903,18 @@ export class RecommendService {
       ingredients: ingredients,
       hasNoIngredients: hasNoIngredients
     } as ToolContext;
-    return await ToolOrchestrator.run(ctx);
+    // S5：先问模型"这一轮要查什么"，闸门裁决后执行；没有提议（AI 未配置 / 模型不想调 /
+    // 全部被闸门拒绝）时自动退回确定性计划。所以这条路径**永远不会因为 AI 而少做检查**。
+    let proposal: ToolCallDecision[] = [];
+    try {
+      proposal = await CloudAiService.proposeToolCalls(
+        conditions, ingredients, hasNoIngredients, candidates.length);
+    } catch (err) {
+      Logger.warn('RecommendService: 工具提议异常，走确定性计划 ' +
+        (err instanceof Error ? err.message : JSON.stringify(err)));
+      proposal = [];
+    }
+    return await ToolOrchestrator.runWithProposal(proposal, ctx);
   }
 
   public static analyzeConstraintsRaw(
