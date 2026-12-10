@@ -22,41 +22,32 @@ struct Profile {
       // ========== 主页面内容 ==========
       Column() {
         // 顶部导航栏
-        // U1e 诊断：先放一条不含文字的纯色条（若它也看不见 => 是位置/裁剪问题；
-        // 若色条可见但没有文字 => 是文字渲染问题）
-        Column() {
-          Row()
-            .width('100%')
-            .height(12)
-            .backgroundColor('#FF6B35')
-          Row() {
-            Text('‹ 返回')
-              .fontSize(15)
+        // U1f：与第二问一致 —— 顶部留 40vp 避开状态栏（此前没有，头部被状态栏压住）
+        Row() {
+          Text('‹ 返回')
+            .fontSize(15)
+            .fontColor('#1A1A1A')
+            .width(64)
+            .textAlign(TextAlign.Start)
+            .onClick(() => {
+              this.getUIContext().getRouter().back();
+            })
+          Column() {
+            Text('我的')
+              .fontSize(17)
+              .fontWeight(FontWeight.Medium)
               .fontColor('#1A1A1A')
-              .width(64)
-              .textAlign(TextAlign.Start)
-              .padding({ top: 10, bottom: 10 })
-              .onClick(() => {
-                this.getUIContext().getRouter().back();
-              })
-            Column() {
-              Text('我的')
-                .fontSize(17)
-                .fontWeight(FontWeight.Medium)
-                .fontColor('#1A1A1A')
-            }
-            .layoutWeight(1)
-            .alignItems(HorizontalAlign.Center)
-            Text('  ')
-              .fontSize(15)
-              .width(64)
           }
-          .width('100%')
-          .height(52)
-          .padding({ left: 12, right: 12 })
-          .alignItems(VerticalAlign.Center)
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Center)
+          Text('  ')
+            .fontSize(15)
+            .width(64)
         }
         .width('100%')
+        .margin({ top: 40, bottom: 8 })
+        .padding({ left: 12, right: 12 })
+        .alignItems(VerticalAlign.Center)
 
         // 头像/用户区域 - 点击查看个人资料
         Column() {
@@ -126,7 +117,7 @@ struct Profile {
               buttons: [{ text: '确定', color: $r('app.color.app_primary') }]
             });
           })
-          this.menuItem('📖', '关于懂吃', 'v2.0.1 · 构建 U1d', () => {
+          this.menuItem('📖', '关于懂吃', 'v2.0.1 · 构建 U1f', () => {
             this.getUIContext().getPromptAction().showDialog({
               message: '懂吃 v2.0.0\n检索增强的饮食决策系统：本地确定性检索负责硬约束，云端大模型只做候选内排序与理由生成；' +
                 '未配置 Key 或断网时自动降级本地引擎，功能不中断。',
