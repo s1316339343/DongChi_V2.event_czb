@@ -22,6 +22,7 @@
  * ----
  *   node scripts/build-signed.mjs                       # 默认 debug
  *   node scripts/build-signed.mjs --buildMode release   # 指定构建模式
+ *   node scripts/build-signed.mjs --bundle com.example.dongchi   # 证书绑定的包名与当前不同时临时切换
  *   node scripts/build-signed.mjs --extra --stacktrace  # 透传额外参数给 hvigor
  *
  * 前置：已设置 DEVECO_SDK_HOME 与 JAVA_HOME，且 java 在 PATH 中。
@@ -38,6 +39,9 @@ const projectRoot = path.resolve(__dirname, '..');
 const PROFILE = path.join(projectRoot, 'build-profile.json5');
 const SIGNING = path.join(projectRoot, 'signing', 'signing-config.local.json');
 const BACKUP = path.join(projectRoot, '.build-profile.json5.signed.backup');
+// --bundle 用的 app.json5 路径与备份（包名必须与签名证书一致才能构建）
+const APP_JSON = path.join(projectRoot, 'AppScope/app.json5');
+const APP_BACKUP = path.join(projectRoot, '.app.json5.signed.backup');
 
 const REQUIRED_MATERIAL = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword', 'profile', 'certpath'];
 const REQUIRED_FILES = ['storeFile', 'profile', 'certpath'];
@@ -49,6 +53,20 @@ function fail(message) {
 
 function log(message) {
   console.log('[build-signed] ' + message);
+}
+
+// ---------- 0) 预解析 --bundle（必须早于注入，因为要改 app.json5） ----------
+const preArgs = process.argv.slice(2);
+let bundleOverride = '';
+for (let i = 0; i < preArgs.length; i++) {
+  if (preArgs[i] === '--bundle') {
+    bundleOverride = preArgs[i + 1] || '';
+    preArgs.splice(i, 2);
+    break;
+  }
+}
+if (bundleOverride !== '') {
+  process.argv = [process.argv[0], process.argv[1]].concat(preArgs);
 }
 
 // ---------- 1) 读取并校验本地签名配置 ----------
@@ -93,6 +111,11 @@ if (fs.existsSync(BACKUP)) {
   fs.unlinkSync(BACKUP);
   log('检测到上次中断残留的备份，已先还原 build-profile.json5');
 }
+if (fs.existsSync(APP_BACKUP)) {
+  fs.copyFileSync(APP_BACKUP, APP_JSON);
+  fs.unlinkSync(APP_BACKUP);
+  log('检测到上次中断残留的备份，已先还原 AppScope/app.json5');
+}
 
 const original = fs.readFileSync(PROFILE, 'utf8');
 
@@ -128,6 +151,23 @@ try {
   // 注入过程中的失败也尝试还原，避免留下半成品
   try { fs.writeFileSync(PROFILE, original, 'utf8'); } catch (_) { /* ignore */ }
   fail('注入过程异常：' + (e && e.message ? e.message : String(e)));
+}
+
+// ---------- 3.9) 按需临时切换 bundleName ----------
+// 原因：签名 profile 绑定了特定 bundleName，与当前包名不一致时 hvigor 直接拒绝构建。
+// 注意：切换后**装到设备上的是另一个 App 身份**（数据不互通），仅用于产出可安装的验证包。
+let appOriginal = '';
+if (bundleOverride !== '') {
+  appOriginal = fs.readFileSync(APP_JSON, 'utf8');
+  const re = /("bundleName"\s*:\s*")[^"]*(")/;
+  if (!re.test(appOriginal)) {
+    fs.writeFileSync(PROFILE, original, 'utf8');
+    if (fs.existsSync(BACKUP)) { fs.unlinkSync(BACKUP); }
+    fail('未能在 AppScope/app.json5 中找到 bundleName 字段');
+  }
+  fs.writeFileSync(APP_BACKUP, appOriginal, 'utf8');
+  fs.writeFileSync(APP_JSON, appOriginal.replace(re, '$1' + bundleOverride + '$2'), 'utf8');
+  log('已临时把 bundleName 改为 ' + bundleOverride + '（构建后还原）');
 }
 
 // ---------- 4) 解析命令行参数并构建 ----------
@@ -176,6 +216,10 @@ const resolvedHvigor = resolveHvigor();
 if (!resolvedHvigor) {
   fs.writeFileSync(PROFILE, original, 'utf8');
   if (fs.existsSync(BACKUP)) { fs.unlinkSync(BACKUP); }
+  if (appOriginal !== '') {
+    fs.writeFileSync(APP_JSON, appOriginal, 'utf8');
+    if (fs.existsSync(APP_BACKUP)) { fs.unlinkSync(APP_BACKUP); }
+  }
   fail(
     '未找到 hvigorw。请任选其一：\n' +
     '  1) 设置环境变量 HVIGOR_BAT=<DevEco Studio>/tools/hvigor/bin/hvigorw.bat\n' +
@@ -214,7 +258,11 @@ try {
     if (fs.existsSync(BACKUP)) {
       fs.unlinkSync(BACKUP);
     }
-    log('已还原 build-profile.json5（工作区不含签名口令）');
+    if (appOriginal !== '') {
+      fs.writeFileSync(APP_JSON, appOriginal, 'utf8');
+      if (fs.existsSync(APP_BACKUP)) { fs.unlinkSync(APP_BACKUP); }
+    }
+    log('已还原 build-profile.json5（工作区不含签名口令）' + (appOriginal !== '' ? ' 与 bundleName' : ''));
   } catch (e) {
     console.error('[build-signed] 严重：还原 build-profile.json5 失败，请手动恢复：' + e.message);
   }
