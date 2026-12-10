@@ -56,7 +56,7 @@ d = ImageDraw.Draw(img)
 d.rectangle([0, 0, W, 132], fill=CARD)
 d.rectangle([0, 130, W, 132], fill=LINE)
 d.text((64, 28), '懂吃 · 评测实证', font=f(46, True), fill=INK)
-d.text((64, 88), '40 个固定场景 × 3 个方案 × 120 条人工标注　｜　一条命令可复跑，结果归档入库',
+d.text((64, 88), '60 个固定场景（40 条含 120 条人工标注 + 20 条真实用户条件）× 3 个方案　｜　一条命令可复跑',
        font=f(22), fill=MUTED)
 d.rectangle([W - 268, 46, W - 64, 54], fill=ACCENT)
 d.text((W - 268, 64), 'evaluation matrix', font=f(20, mono=True), fill=MUTED)

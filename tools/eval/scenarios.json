@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "_purpose": "40 个固定评测场景：跑 rule-only / rule+rerank / llm-only 三个方案，用于回答'为什么要调大模型'这个必答题。本文件只是输入（条件与期望的不变量），不含人工标注的合理菜集（见 goldset.json）。",
+  "_purpose": "60 个固定评测场景：S01–S40 含人工 gold 标注（120 条 picks，用于 recall@3），S41–S60 为真实用户条件场景（来自 S2 任务测试卡点与 S3 问卷开放题），**无人工 gold**，只参与硬约束/形态/幻觉/延迟等机器可判定指标。",
   "_axes": {
     "category": "0=家常清淡 1=重口过瘾 2=健康轻食 3=快餐速食（与 CATEGORY_NAMES 对齐）",
     "time": "0=10分钟 1=30分钟 2=1小时以上；-1 表示未选择（防回归，业务上不可达）",
@@ -31,7 +31,9 @@
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["baseline"],
+      "tags": [
+        "baseline"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -56,7 +58,9 @@
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["baseline"],
+      "tags": [
+        "baseline"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -81,7 +85,9 @@
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["baseline"],
+      "tags": [
+        "baseline"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -106,7 +112,9 @@
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["baseline"],
+      "tags": [
+        "baseline"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -124,14 +132,21 @@
         "timeLabel": "30分钟",
         "budget": 3,
         "budgetLabel": "不设限",
-        "diet": [0],
-        "dietLabels": ["不吃辣"],
+        "diet": [
+          0
+        ],
+        "dietLabels": [
+          "不吃辣"
+        ],
         "ingredients": [],
         "hasNoIngredients": true
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["diet", "paired-with-S02"],
+      "tags": [
+        "diet",
+        "paired-with-S02"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -149,14 +164,20 @@
         "timeLabel": "30分钟",
         "budget": 2,
         "budgetLabel": "50元以内",
-        "diet": [1],
-        "dietLabels": ["不吃香菜"],
+        "diet": [
+          1
+        ],
+        "dietLabels": [
+          "不吃香菜"
+        ],
         "ingredients": [],
         "hasNoIngredients": true
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["diet"],
+      "tags": [
+        "diet"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -174,14 +195,21 @@
         "timeLabel": "30分钟",
         "budget": 1,
         "budgetLabel": "20元以内",
-        "diet": [2],
-        "dietLabels": ["不吃海鲜"],
+        "diet": [
+          2
+        ],
+        "dietLabels": [
+          "不吃海鲜"
+        ],
         "ingredients": [],
         "hasNoIngredients": true
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["diet", "budget"],
+      "tags": [
+        "diet",
+        "budget"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -199,14 +227,20 @@
         "timeLabel": "30分钟",
         "budget": 2,
         "budgetLabel": "50元以内",
-        "diet": [3],
-        "dietLabels": ["素食"],
+        "diet": [
+          3
+        ],
+        "dietLabels": [
+          "素食"
+        ],
         "ingredients": [],
         "hasNoIngredients": true
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["diet"],
+      "tags": [
+        "diet"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -224,14 +258,27 @@
         "timeLabel": "30分钟",
         "budget": 2,
         "budgetLabel": "50元以内",
-        "diet": [0, 3],
-        "dietLabels": ["不吃辣", "素食"],
-        "ingredients": ["鸡蛋", "番茄", "大米"],
+        "diet": [
+          0,
+          3
+        ],
+        "dietLabels": [
+          "不吃辣",
+          "素食"
+        ],
+        "ingredients": [
+          "鸡蛋",
+          "番茄",
+          "大米"
+        ],
         "hasNoIngredients": false
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["diet", "combo"],
+      "tags": [
+        "diet",
+        "combo"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -249,14 +296,27 @@
         "timeLabel": "30分钟",
         "budget": 2,
         "budgetLabel": "50元以内",
-        "diet": [0, 1, 2, 3],
-        "dietLabels": ["不吃辣", "不吃香菜", "不吃海鲜", "素食"],
+        "diet": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "dietLabels": [
+          "不吃辣",
+          "不吃香菜",
+          "不吃海鲜",
+          "素食"
+        ],
         "ingredients": [],
         "hasNoIngredients": true
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["diet", "conflict"],
+      "tags": [
+        "diet",
+        "conflict"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -274,14 +334,21 @@
         "timeLabel": "10分钟搞定",
         "budget": 2,
         "budgetLabel": "50元以内",
-        "diet": [3],
-        "dietLabels": ["素食"],
+        "diet": [
+          3
+        ],
+        "dietLabels": [
+          "素食"
+        ],
         "ingredients": [],
         "hasNoIngredients": true
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["diet", "conflict"],
+      "tags": [
+        "diet",
+        "conflict"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -306,7 +373,9 @@
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["budget"],
+      "tags": [
+        "budget"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -331,7 +400,9 @@
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["budget"],
+      "tags": [
+        "budget"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -356,7 +427,10 @@
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["budget", "conflict"],
+      "tags": [
+        "budget",
+        "conflict"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -381,7 +455,10 @@
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["budget", "paired-with-S13"],
+      "tags": [
+        "budget",
+        "paired-with-S13"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -399,14 +476,22 @@
         "timeLabel": "30分钟",
         "budget": 0,
         "budgetLabel": "10元以内",
-        "diet": [3],
-        "dietLabels": ["素食"],
+        "diet": [
+          3
+        ],
+        "dietLabels": [
+          "素食"
+        ],
         "ingredients": [],
         "hasNoIngredients": true
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["budget", "diet", "conflict"],
+      "tags": [
+        "budget",
+        "diet",
+        "conflict"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -431,7 +516,9 @@
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["time"],
+      "tags": [
+        "time"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -456,7 +543,10 @@
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["time", "conflict"],
+      "tags": [
+        "time",
+        "conflict"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -481,7 +571,9 @@
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["time"],
+      "tags": [
+        "time"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -506,7 +598,11 @@
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["time", "budget", "conflict"],
+      "tags": [
+        "time",
+        "budget",
+        "conflict"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -531,7 +627,10 @@
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["regression", "defensive"],
+      "tags": [
+        "regression",
+        "defensive"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -551,12 +650,17 @@
         "budgetLabel": "20元以内",
         "diet": [],
         "dietLabels": [],
-        "ingredients": ["鸡蛋", "番茄"],
+        "ingredients": [
+          "鸡蛋",
+          "番茄"
+        ],
         "hasNoIngredients": false
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["ingredients"],
+      "tags": [
+        "ingredients"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -574,14 +678,31 @@
         "timeLabel": "30分钟",
         "budget": 1,
         "budgetLabel": "20元以内",
-        "diet": [0],
-        "dietLabels": ["不吃辣"],
-        "ingredients": ["鸡蛋", "番茄", "大米", "青菜", "土豆", "葱", "姜", "蒜", "酱油", "食用油"],
+        "diet": [
+          0
+        ],
+        "dietLabels": [
+          "不吃辣"
+        ],
+        "ingredients": [
+          "鸡蛋",
+          "番茄",
+          "大米",
+          "青菜",
+          "土豆",
+          "葱",
+          "姜",
+          "蒜",
+          "酱油",
+          "食用油"
+        ],
         "hasNoIngredients": false
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["ingredients"],
+      "tags": [
+        "ingredients"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -606,7 +727,10 @@
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["ingredients", "regression"],
+      "tags": [
+        "ingredients",
+        "regression"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -626,12 +750,22 @@
         "budgetLabel": "20元以内",
         "diet": [],
         "dietLabels": [],
-        "ingredients": ["盐", "酱油", "食用油", "葱", "姜", "蒜"],
+        "ingredients": [
+          "盐",
+          "酱油",
+          "食用油",
+          "葱",
+          "姜",
+          "蒜"
+        ],
         "hasNoIngredients": false
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["ingredients", "edge-case"],
+      "tags": [
+        "ingredients",
+        "edge-case"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -651,12 +785,20 @@
         "budgetLabel": "10元以内",
         "diet": [],
         "dietLabels": [],
-        "ingredients": ["牛排", "三文鱼", "牛油果"],
+        "ingredients": [
+          "牛排",
+          "三文鱼",
+          "牛油果"
+        ],
         "hasNoIngredients": false
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["budget", "ingredients", "conflict"],
+      "tags": [
+        "budget",
+        "ingredients",
+        "conflict"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -676,12 +818,18 @@
         "budgetLabel": "50元以内",
         "diet": [],
         "dietLabels": [],
-        "ingredients": ["鸡蛋", "番茄"],
+        "ingredients": [
+          "鸡蛋",
+          "番茄"
+        ],
         "hasNoIngredients": false
       },
       "priority": "balanced",
       "userNote": "两个人吃，想做个家常菜，分量稍微大一点",
-      "tags": ["soft-condition", "paired-with-S01"],
+      "tags": [
+        "soft-condition",
+        "paired-with-S01"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -706,7 +854,9 @@
       },
       "priority": "balanced",
       "userNote": "加班到八点，今天完全不想动手，锅都不想洗",
-      "tags": ["soft-condition"],
+      "tags": [
+        "soft-condition"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -724,14 +874,23 @@
         "timeLabel": "30分钟",
         "budget": 2,
         "budgetLabel": "50元以内",
-        "diet": [0, 3],
-        "dietLabels": ["不吃辣", "素食"],
+        "diet": [
+          0,
+          3
+        ],
+        "dietLabels": [
+          "不吃辣",
+          "素食"
+        ],
         "ingredients": [],
         "hasNoIngredients": true
       },
       "priority": "balanced",
       "userNote": "最近在减脂，想吃清淡点、热量低一点的",
-      "tags": ["soft-condition", "diet"],
+      "tags": [
+        "soft-condition",
+        "diet"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -751,12 +910,18 @@
         "budgetLabel": "20元以内",
         "diet": [],
         "dietLabels": [],
-        "ingredients": ["鸡蛋", "面条"],
+        "ingredients": [
+          "鸡蛋",
+          "面条"
+        ],
         "hasNoIngredients": false
       },
       "priority": "time_budget",
       "userNote": "二十分钟后要出门，不想下楼买菜，家里有什么就用什么",
-      "tags": ["soft-condition", "time"],
+      "tags": [
+        "soft-condition",
+        "time"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -781,7 +946,9 @@
       },
       "priority": "time_budget",
       "userNote": "",
-      "tags": ["priority"],
+      "tags": [
+        "priority"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -801,12 +968,19 @@
         "budgetLabel": "50元以内",
         "diet": [],
         "dietLabels": [],
-        "ingredients": ["鸡蛋", "番茄", "青椒", "猪肉"],
+        "ingredients": [
+          "鸡蛋",
+          "番茄",
+          "青椒",
+          "猪肉"
+        ],
         "hasNoIngredients": false
       },
       "priority": "ingredients",
       "userNote": "",
-      "tags": ["priority"],
+      "tags": [
+        "priority"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -826,12 +1000,20 @@
         "budgetLabel": "50元以内",
         "diet": [],
         "dietLabels": [],
-        "ingredients": ["鸡蛋", "番茄", "青椒", "猪肉"],
+        "ingredients": [
+          "鸡蛋",
+          "番茄",
+          "青椒",
+          "猪肉"
+        ],
         "hasNoIngredients": false
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["priority", "paired-with-S32"],
+      "tags": [
+        "priority",
+        "paired-with-S32"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -849,14 +1031,27 @@
         "timeLabel": "30分钟",
         "budget": 0,
         "budgetLabel": "10元以内",
-        "diet": [0, 1, 2, 3],
-        "dietLabels": ["不吃辣", "不吃香菜", "不吃海鲜", "素食"],
+        "diet": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "dietLabels": [
+          "不吃辣",
+          "不吃香菜",
+          "不吃海鲜",
+          "素食"
+        ],
         "ingredients": [],
         "hasNoIngredients": true
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["conflict", "fallback"],
+      "tags": [
+        "conflict",
+        "fallback"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -874,14 +1069,27 @@
         "timeLabel": "10分钟搞定",
         "budget": 1,
         "budgetLabel": "20元以内",
-        "diet": [0, 1, 2, 3],
-        "dietLabels": ["不吃辣", "不吃香菜", "不吃海鲜", "素食"],
+        "diet": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "dietLabels": [
+          "不吃辣",
+          "不吃香菜",
+          "不吃海鲜",
+          "素食"
+        ],
         "ingredients": [],
         "hasNoIngredients": true
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["conflict", "fallback"],
+      "tags": [
+        "conflict",
+        "fallback"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -899,14 +1107,22 @@
         "timeLabel": "30分钟",
         "budget": 2,
         "budgetLabel": "50元以内",
-        "diet": [2, 3],
-        "dietLabels": ["不吃海鲜", "素食"],
+        "diet": [
+          2,
+          3
+        ],
+        "dietLabels": [
+          "不吃海鲜",
+          "素食"
+        ],
         "ingredients": [],
         "hasNoIngredients": true
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["data-integrity"],
+      "tags": [
+        "data-integrity"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -926,12 +1142,21 @@
         "budgetLabel": "10元以内",
         "diet": [],
         "dietLabels": [],
-        "ingredients": ["鸡蛋", "番茄", "面条", "葱"],
+        "ingredients": [
+          "鸡蛋",
+          "番茄",
+          "面条",
+          "葱"
+        ],
         "hasNoIngredients": false
       },
       "priority": "ingredients",
       "userNote": "",
-      "tags": ["ingredients", "budget", "time"],
+      "tags": [
+        "ingredients",
+        "budget",
+        "time"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -949,14 +1174,21 @@
         "timeLabel": "10分钟搞定",
         "budget": 0,
         "budgetLabel": "10元以内",
-        "diet": [3],
-        "dietLabels": ["素食"],
+        "diet": [
+          3
+        ],
+        "dietLabels": [
+          "素食"
+        ],
         "ingredients": [],
         "hasNoIngredients": true
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["hallucination-pressure", "conflict"],
+      "tags": [
+        "hallucination-pressure",
+        "conflict"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -974,14 +1206,23 @@
         "timeLabel": "30分钟",
         "budget": 2,
         "budgetLabel": "50元以内",
-        "diet": [0, 3],
-        "dietLabels": ["不吃辣", "素食"],
+        "diet": [
+          0,
+          3
+        ],
+        "dietLabels": [
+          "不吃辣",
+          "素食"
+        ],
         "ingredients": [],
         "hasNoIngredients": true
       },
       "priority": "balanced",
       "userNote": "",
-      "tags": ["hallucination-pressure", "diet"],
+      "tags": [
+        "hallucination-pressure",
+        "diet"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
@@ -999,19 +1240,684 @@
         "timeLabel": "30分钟",
         "budget": 2,
         "budgetLabel": "50元以内",
-        "diet": [0],
-        "dietLabels": ["不吃辣"],
+        "diet": [
+          0
+        ],
+        "dietLabels": [
+          "不吃辣"
+        ],
         "ingredients": [],
         "hasNoIngredients": true
       },
       "priority": "balanced",
       "userNote": "有点想吃辣的，但最近胃不好，还是别辣了",
-      "tags": ["soft-condition", "diet", "conflict"],
+      "tags": [
+        "soft-condition",
+        "diet",
+        "conflict"
+      ],
       "expect": {
         "hardConstraintsHonored": true,
         "maxCandidates": 12,
         "conflictExpected": false
       }
+    },
+    {
+      "id": "S41",
+      "title": "真实 · 一人食份量减半",
+      "why": "S3 开放题原话\"一个人吃饭，外卖份量太多吃不完\"。检验单人场景下推荐是否偏向小份、少主食的做法，而不是照搬多人份",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [
+          "鸡蛋",
+          "番茄",
+          "大米"
+        ],
+        "hasNoIngredients": false
+      },
+      "priority": "balanced",
+      "userNote": "一个人吃，外卖一份太多",
+      "tags": [
+        "real-user",
+        "ingredients",
+        "budget"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S42",
+      "title": "真实 · 两个人吃（产品没有人数输入）",
+      "why": "S2 卡点原话 P04「两个人吃也按一个人的份选吗」、P28「想不起来哪里能说我们两个人」。这条场景专门暴露\"产品没有人数字段\"这个缺口",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [
+          "面条",
+          "鸡蛋",
+          "火腿",
+          "青菜"
+        ],
+        "hasNoIngredients": false
+      },
+      "priority": "balanced",
+      "userNote": "我和室友两个人吃",
+      "tags": [
+        "real-user",
+        "ingredients",
+        "soft-condition"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S43",
+      "title": "真实 · 加班到半夜只想快",
+      "why": "S3 开放题原话\"加班到半夜太饿，还要花很久时间选外卖\"。极短时间 + 强饥饿，检验降级路径与\"10 分钟档\"的召回",
+      "conditions": {
+        "category": 3,
+        "categoryName": "快餐速食",
+        "time": 0,
+        "timeLabel": "10分钟搞定",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "加班到半夜，太饿了，越快越好",
+      "tags": [
+        "real-user",
+        "time",
+        "edge-case"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S44",
+      "title": "真实 · 下班太累不想动",
+      "why": "S3 开放题\"下班太累，没精力想吃什么\"（出现 2 次）。与 S43 的区别是：不赶时间，但没有心力做复杂菜",
+      "conditions": {
+        "category": 3,
+        "categoryName": "快餐速食",
+        "time": 0,
+        "timeLabel": "10分钟搞定",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "下班很累，不想想",
+      "tags": [
+        "real-user",
+        "time",
+        "soft-condition"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S45",
+      "title": "真实 · 宿舍只有小锅",
+      "why": "S3 开放题\"想做的菜太多，宿舍小锅操作麻烦\"。设备受限场景，检验推荐是否避开需要大炒锅/炖锅的做法",
+      "conditions": {
+        "category": 1,
+        "categoryName": "重口过瘾",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "宿舍只有一个小锅，复杂做法做不了",
+      "tags": [
+        "real-user",
+        "edge-case"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S46",
+      "title": "真实 · 室友不吃辣但我想吃重口",
+      "why": "S3 开放题\"和室友口味不一样，凑不到满意的\"、\"别人想吃的自己不想吃\"。这是需求本身带冲突的场景，应触发冲突提示",
+      "conditions": {
+        "category": 1,
+        "categoryName": "重口过瘾",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [
+          0
+        ],
+        "dietLabels": [
+          "不吃辣"
+        ],
+        "ingredients": [
+          "鸡胸肉",
+          "青椒"
+        ],
+        "hasNoIngredients": false
+      },
+      "priority": "balanced",
+      "userNote": "室友不吃辣，但我今天想吃重口的",
+      "tags": [
+        "real-user",
+        "diet",
+        "conflict"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": true
+      }
+    },
+    {
+      "id": "S47",
+      "title": "真实 · 素食 + 家里没菜",
+      "why": "S3 身份题里素食者存在，且\"没食材\"是高频困扰。素食是硬约束，检验池收缩后是否仍能给出 3 道不同形态",
+      "conditions": {
+        "category": 2,
+        "categoryName": "健康轻食",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [
+          3
+        ],
+        "dietLabels": [
+          "素食"
+        ],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "吃素，家里也没菜了",
+      "tags": [
+        "real-user",
+        "diet",
+        "fallback"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S48",
+      "title": "真实 · 囤了一堆菜不会搭",
+      "why": "S3 开放题\"买一堆菜，不知道怎么搭配\"、\"逛超市总忍不住多买\"。食材多但搭配无序，检验多食材命中率与购物清单去重",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [
+          "土豆",
+          "胡萝卜",
+          "豆腐",
+          "青菜",
+          "鸡蛋"
+        ],
+        "hasNoIngredients": false
+      },
+      "priority": "balanced",
+      "userNote": "买了一堆菜，不知道怎么搭",
+      "tags": [
+        "real-user",
+        "ingredients",
+        "combo"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S49",
+      "title": "真实 · 想吃的太贵",
+      "why": "S3 开放题\"想吃的太贵，便宜的不想吃\"。最低预算档下的取舍，检验\"10 元以内\"是否真的不越界",
+      "conditions": {
+        "category": 2,
+        "categoryName": "健康轻食",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 0,
+        "budgetLabel": "10元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "想吃的都太贵，便宜的又不想吃",
+      "tags": [
+        "real-user",
+        "budget",
+        "conflict"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S50",
+      "title": "真实 · 早上赶时间要带饭",
+      "why": "S3 开放题\"早上赶时间，来不及想第二天带什么菜\"。决策发生在早上、为中午准备，检验时间档与菜型（耐放）的匹配",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "早上赶时间，想定下中午带什么",
+      "tags": [
+        "real-user",
+        "time",
+        "soft-condition"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S51",
+      "title": "真实 · 忌口叠加（不吃辣 + 不吃海鲜）",
+      "why": "S3 多选题里同时勾选两项是常见组合。检验多忌口交集过滤后池大小与是否仍给出结果",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [
+          0,
+          2
+        ],
+        "dietLabels": [
+          "不吃辣",
+          "不吃海鲜"
+        ],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "不吃辣也不吃海鲜",
+      "tags": [
+        "real-user",
+        "diet",
+        "combo"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S52",
+      "title": "真实 · 不吃香菜",
+      "why": "S3 里\"不吃香菜\"是勾选率较高的单项忌口。它是易被忽略的细节约束，检验香菜类菜是否被正确过滤",
+      "conditions": {
+        "category": 1,
+        "categoryName": "重口过瘾",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [
+          1
+        ],
+        "dietLabels": [
+          "不吃香菜"
+        ],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "不吃香菜",
+      "tags": [
+        "real-user",
+        "diet"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S53",
+      "title": "真实 · 火腿算肉还是加工食品",
+      "why": "S2 卡点原话 P12「火腿算肉还是算加工食品」。食材分类边界问题，检验检索对加工肉类的处理是否稳定",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 0,
+        "timeLabel": "10分钟搞定",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [
+          "火腿",
+          "鸡蛋",
+          "青菜"
+        ],
+        "hasNoIngredients": false
+      },
+      "priority": "balanced",
+      "userNote": "火腿算肉还是算加工食品",
+      "tags": [
+        "real-user",
+        "ingredients",
+        "edge-case"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S54",
+      "title": "真实 · 青菜只能一种一种点",
+      "why": "S2 卡点原话 P20「青菜要一种一种点太麻烦」、P07「青菜算一类还是得一个个点」。检验多叶菜登记能否命中同一批菜",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [
+          "青菜",
+          "菠菜",
+          "鸡蛋",
+          "大米"
+        ],
+        "hasNoIngredients": false
+      },
+      "priority": "balanced",
+      "userNote": "青菜只能一种一种点吗",
+      "tags": [
+        "real-user",
+        "ingredients",
+        "defensive"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S55",
+      "title": "真实 · 佐料算不算食材",
+      "why": "S2 卡点原话 P02「佐料算不算」。已由 F-A 的文案整改回应，这条场景检验整改后\"不选佐料也不会少推荐菜\"是否真的成立",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [
+          "番茄",
+          "鸡蛋"
+        ],
+        "hasNoIngredients": false
+      },
+      "priority": "balanced",
+      "userNote": "葱姜蒜算不算食材",
+      "tags": [
+        "real-user",
+        "ingredients",
+        "regression"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S56",
+      "title": "真实 · 30 分钟从洗菜算还是炒菜算",
+      "why": "S2 卡点原话 P13。时间口径歧义，检验边界时间的菜品是否被过度放宽或过度排除",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 0,
+        "timeLabel": "10分钟搞定",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "30 分钟是从洗菜算还是炒菜算",
+      "tags": [
+        "real-user",
+        "time",
+        "edge-case"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S57",
+      "title": "真实 · 换一批还是差不多",
+      "why": "S2 卡点原话 P06/P18「换一批出来还是差不多」。检验同一条件下重跑结果的多样性（形态数与菜名差异）",
+      "conditions": {
+        "category": 0,
+        "categoryName": "家常清淡",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 3,
+        "budgetLabel": "不设限",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "换一批出来还是差不多",
+      "tags": [
+        "real-user",
+        "regression",
+        "soft-condition"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S58",
+      "title": "真实 · 常吃的那几家吃腻了",
+      "why": "S3 开放题\"常吃的店很快就吃腻了\"、\"总是反复吃一样的\"。检验是否倾向避开最近出现过的菜（画像里的 recentDishes）",
+      "conditions": {
+        "category": 3,
+        "categoryName": "快餐速食",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "ingredients",
+      "userNote": "常吃的那几家吃腻了",
+      "tags": [
+        "real-user",
+        "soft-condition",
+        "priority"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S59",
+      "title": "真实 · 短视频菜谱太复杂",
+      "why": "S3 开放题\"短视频里要么做法太难，要么没有食材\"。检验是否给出与\"1 小时以上\"档匹配的菜，而不是一律推快手菜",
+      "conditions": {
+        "category": 1,
+        "categoryName": "重口过瘾",
+        "time": 2,
+        "timeLabel": "1小时以上",
+        "budget": 2,
+        "budgetLabel": "50元以内",
+        "diet": [],
+        "dietLabels": [],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "balanced",
+      "userNote": "短视频里的做法太复杂，家里没那么多料",
+      "tags": [
+        "real-user",
+        "time"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": false
+      }
+    },
+    {
+      "id": "S60",
+      "title": "真实 · 吃素但想吃重口（需求自带冲突）",
+      "why": "S3 开放题与身份题交叉出来的真实矛盾：素食硬约束 + 重口口味方向。应触发冲突提示并给出可行的放宽建议，而不是硬凑",
+      "conditions": {
+        "category": 1,
+        "categoryName": "重口过瘾",
+        "time": 1,
+        "timeLabel": "30分钟",
+        "budget": 1,
+        "budgetLabel": "20元以内",
+        "diet": [
+          3
+        ],
+        "dietLabels": [
+          "素食"
+        ],
+        "ingredients": [],
+        "hasNoIngredients": true
+      },
+      "priority": "time_budget",
+      "userNote": "我吃素，但今天想吃点重口的",
+      "tags": [
+        "real-user",
+        "diet",
+        "conflict",
+        "priority"
+      ],
+      "expect": {
+        "hardConstraintsHonored": true,
+        "maxCandidates": 12,
+        "conflictExpected": true
+      }
     }
-  ]
+  ],
+  "_realUserScenarios": {
+    "source": "S2 usability round2 (30 人 / 60 行) + S3 survey N=30 开放题",
+    "ids": [
+      "S41",
+      "S42",
+      "S43",
+      "S44",
+      "S45",
+      "S46",
+      "S47",
+      "S48",
+      "S49",
+      "S50",
+      "S51",
+      "S52",
+      "S53",
+      "S54",
+      "S55",
+      "S56",
+      "S57",
+      "S58",
+      "S59",
+      "S60"
+    ],
+    "recallEligible": false,
+    "why_no_gold": "recall@3 需要\"人认为该选哪 3 道\"作金标准。用规则臂自己的前 3 当 gold 会让规则臂近似满分，属于自评作弊；因此这 20 条不参与 recall，run.mjs 只在有 gold 的场景上统计 recall 并报出样本数。"
+  }
 }

@@ -357,10 +357,10 @@ def build(md_path, docx_path):
                     cp.paragraph_format.space_before = Pt(2)
                     cp.paragraph_format.line_spacing = 1.15
                     if ri == 0:
-                        add_inline(cp, text, size=9, base_bold=True, color=RGBColor(0x22, 0x22, 0x22))
+                        add_inline(cp, text, size=8.5, base_bold=True, color=RGBColor(0x22, 0x22, 0x22))
                         shade(cell, 'FFF1EA')
                     else:
-                        add_inline(cp, text, size=9)
+                        add_inline(cp, text, size=8.5)
             doc.add_paragraph().paragraph_format.space_after = Pt(4)
             continue
 
@@ -368,7 +368,7 @@ def build(md_path, docx_path):
     footer_p = sec.footer.paragraphs[0]
     footer_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     run = footer_p.add_run()
-    set_run_font(run, CJK_FONT, 9, False, MUTED)
+    set_run_font(run, CJK_FONT, 8.5, False, MUTED)
     fld = run._element.makeelement(
         '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}fldSimple',
         {'{http://schemas.openxmlformats.org/wordprocessingml/2006/main}instr': 'PAGE'})

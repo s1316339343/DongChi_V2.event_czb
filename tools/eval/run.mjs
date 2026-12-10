@@ -308,7 +308,8 @@ function evaluate(names, conditions, gold) {
   return {
     hits,
     recall: gold.length === 0 ? 0 : hits / gold.length,
-    atLeast1: hits > 0,
+    goldTotal: gold.length,
+    atLeast1: gold.length === 0 ? false : hits > 0,
     violations,
     hallucinated,
     returned: names.length,
@@ -405,7 +406,8 @@ for (let rep = 0; rep < REPEAT; rep++) {
     let goldInCandidates = null;
     if (Array.isArray(result.candidateNames)) {
       const cand = new Set(result.candidateNames);
-      goldInCandidates = gold.length === 0 ? 0 : gold.filter(n => cand.has(n)).length / gold.length;
+      // S7：无 gold 的场景不参与覆盖率——否则会以 0 分拉低均值
+      goldInCandidates = gold.length === 0 ? null : gold.filter(n => cand.has(n)).length / gold.length;
     }
     rows.push({
       id: sc.id,
@@ -415,6 +417,7 @@ for (let rep = 0; rep < REPEAT; rep++) {
       top2: result.names[1] || '',
       top3: result.names[2] || '',
       recall: round(m.recall),
+      goldTotal: m.goldTotal,
       hits: m.hits,
       atLeast1: m.atLeast1 ? 1 : 0,
       uniqForms: m.uniqForms,
@@ -484,9 +487,17 @@ for (const arm of ARMS) {
   const cov = rs.filter(r => r.goldInCandidates !== '');
   agg[arm] = {
     okRate: rs.filter(r => r.ok).length / rs.length,
-    recall: rs.reduce((s, r) => s + r.recall, 0) / rs.length,
+    // S7：只在有人工标注的场景上算 recall；无 gold 的场景仍参与其他指标
+    recall: (() => {
+      const withGold = rs.filter(r => r.goldTotal > 0);
+      return withGold.length === 0 ? 0 : withGold.reduce((s, r) => s + r.recall, 0) / withGold.length;
+    })(),
+    recallN: rs.filter(r => r.goldTotal > 0).length,
     coverage: cov.length === 0 ? null : cov.reduce((s, r) => s + r.goldInCandidates, 0) / cov.length,
-    atLeast1: rs.filter(r => r.atLeast1).length / rs.length,
+    atLeast1: (() => {
+      const withGold = rs.filter(r => r.goldTotal > 0);
+      return withGold.length === 0 ? 0 : withGold.filter(r => r.atLeast1).length / withGold.length;
+    })(),
     uniqForms: rs.reduce((s, r) => s + (r.uniqForms || 0), 0) / rs.length,
     reasonCites: rs.reduce((s, r) => s + (r.reasonCites || 0), 0) / rs.length,
     violationRate: violations / returned,
@@ -515,6 +526,12 @@ for (const arm of ARMS) {
     `${(a.hallucinationRate * 100).toFixed(1)}% | ${a.p50}ms | ${a.p95}ms | ${Math.round(a.tokens)} |`);
 }
 
+summary.push('');
+if (agg.rule) {
+  summary.push(`> recall@3 只在**有人工标注**的 ${agg.rule.recallN} 个场景上统计；` +
+    `其余 ${scenarios.length - agg.rule.recallN} 个场景（真实用户条件）无人工 gold，` +
+    `只参与硬约束违反率、幻觉率、形态数与延迟，**不参与 recall**。`);
+}
 summary.push('');
 summary.push('## 自动结论');
 summary.push('');
