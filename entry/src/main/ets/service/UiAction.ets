@@ -10,7 +10,7 @@ import { UIContext } from '@kit.ArkUI';
 import { Logger } from './Logger';
 
 /** 轻提示参数 */
-export interface ToastOptions {
+interface ToastOptions {
   message: string;
   duration?: number;
 }

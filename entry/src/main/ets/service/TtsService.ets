@@ -10,7 +10,7 @@ import { Logger } from './Logger';
 /**
  * TTS 播报状态
  */
-export enum TtsState {
+enum TtsState {
   /** 空闲 */
   IDLE = 'idle',
   /** 正在播报 */
@@ -26,7 +26,7 @@ export enum TtsState {
 /**
  * TTS 引擎配置
  */
-export interface TtsConfig {
+interface TtsConfig {
   /** 语言，默认为 'zh-CN' */
   language?: string;
   /** 语速，范围 0.0~2.0，默认 1.0 */

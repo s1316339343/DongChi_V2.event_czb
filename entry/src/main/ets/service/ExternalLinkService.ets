@@ -29,7 +29,7 @@ import { Logger } from './Logger';
 import { UiAction } from './UiAction';
 
 /** 一次外部交接的结果，用于生成准确的提示文案 */
-export interface HandoffResult {
+interface HandoffResult {
   /** 关键词是否已写入剪贴板 */
   copied: boolean;
   /** 是否成功拉起浏览器搜索 */

@@ -25,7 +25,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 
@@ -333,6 +333,30 @@ if (fs.existsSync(demoFile)) {
       fail('demo/index.html 已过期：内联 ' + inlineCount + ' 道，菜品库 ' + dishCount + ' 道 —— 请跑 node tools/eval/build-demo.mjs');
     } else {
       ok('复现台与菜品库同步（内联 ' + inlineCount + ' 道）');
+    }
+  }
+}
+
+// ---------- 9. 死代码：导出无人引用 / 文件无人 import ----------
+// 为什么值得一条门禁：编译器不报、lint 也不报，只有主动扫描才发现。
+// 扫描器本身把"框架引用（module.json5 的 Ability）"与"故意公开的数据位（D6 食材基准表）"列了白名单。
+{
+  const r = spawnSync(process.execPath, ['tools/scan-dead-code.mjs', '--json'], { encoding: 'utf8' });
+  if ((r.stdout || '').trim() === '') {
+    fail('死代码扫描器没有输出：' + (r.stderr || '').slice(0, 160));
+  } else {
+    try {
+      const out = JSON.parse(r.stdout);
+      const dead = out.deadSymbols || [];
+      const orphan = out.unimportedFiles || [];
+      if (dead.length === 0 && orphan.length === 0) {
+        ok('无死代码（扫描 ' + out.scannedFiles + ' 个文件 / ' + out.exportedSymbols + ' 个导出符号）');
+      } else {
+        const sample = dead.map((d) => d.name).concat(orphan).slice(0, 3).join('、');
+        fail('死代码：' + dead.length + ' 个无用导出 / ' + orphan.length + ' 个孤儿文件（如 ' + sample + '）');
+      }
+    } catch (e) {
+      fail('死代码扫描结果无法解析：' + String(e).slice(0, 120));
     }
   }
 }

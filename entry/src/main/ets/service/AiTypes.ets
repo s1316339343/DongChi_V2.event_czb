@@ -90,15 +90,15 @@ export interface ChatRequestBody {
   response_format?: ResponseFormat;
 }
 
-export interface ResponseFormat {
+interface ResponseFormat {
   type: string;
 }
 
-export interface ChoiceMessage {
+interface ChoiceMessage {
   content?: string;
 }
 
-export interface ChatChoice {
+interface ChatChoice {
   message?: ChoiceMessage;
 }
 
@@ -107,17 +107,17 @@ export interface ChatResponse {
   error?: ChatError;
 }
 
-export interface ChatError {
+interface ChatError {
   message?: string;
   code?: string;
 }
 
 // ===== 流式（SSE）响应结构：choices[0].delta.content =====
-export interface DeltaContent {
+interface DeltaContent {
   content?: string;
 }
 
-export interface DeltaChoice {
+interface DeltaChoice {
   delta?: DeltaContent;
 }
 
@@ -126,7 +126,7 @@ export interface StreamChatResponse {
 }
 
 /** 模型返回的单项（解析目标，字段全部可选以便逐项校验） */
-export interface RawRerankItem {
+interface RawRerankItem {
   name?: string;
   score?: number;
   reason?: string;

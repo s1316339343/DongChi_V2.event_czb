@@ -19,7 +19,7 @@ import {
 
 // ========== 用户偏好画像（P1：个性化反馈闭环）==========
 // 从收藏 + 最近决策记录聚合而来，用于注入 AI prompt 与本地推荐打分
-export interface UserPreferenceProfile {
+interface UserPreferenceProfile {
   favoritedDishes: string[];   // 收藏的菜名
   recentDishes: string[];      // 最近决策中出现过的菜名
   categoryCounts: number[];    // 最近决策的口味偏好计数（长度 4）
@@ -34,7 +34,7 @@ export interface UserPreferenceProfile {
 }
 
 /** S6：把画像压成信号层输入（纯函数层只认这一份结构） */
-export function signalsOf(profile: UserPreferenceProfile | null): PreferenceSignals {
+function signalsOf(profile: UserPreferenceProfile | null): PreferenceSignals {
   if (profile === null) {
     return emptySignals();
   }
@@ -67,10 +67,10 @@ export enum RecommendStage {
 }
 
 /** 阶段回调：stage 为当前阶段，detail 是给用户看的一句话说明 */
-export type StageListener = (stage: RecommendStage, detail: string) => void;
+type StageListener = (stage: RecommendStage, detail: string) => void;
 
 /** 流式增量回调：模型每吐出一段文本触发一次 */
-export type TokenListener = (delta: string) => void;
+type TokenListener = (delta: string) => void;
 
 export class RecommendService {
   // "换一批"偏移计数器（每个优先级独立维护，切换标签时不互相干扰）

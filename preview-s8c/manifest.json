@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "backend": "native",
+  "rasterEngine": "pdfium",
+  "source": "saved",
+  "inputPath": "D:\\Work\\chuanzhibei-working\\DongChi_V2.event_czb\\技术文档.pdf",
+  "sourceSha256": "e0083345b2f4735a3856ef224adc20649a4f95ed5e40d868230cf0691c488afa",
+  "dpi": 60,
+  "pageCount": 30,
+  "images": [
+    {
+      "index": 1,
+      "page": 1,
+      "path": "D:\\Work\\chuanzhibei-working\\DongChi_V2.event_czb\\preview-s8c\\page-0001.png",
+      "width": 497,
+      "height": 702,
+      "rectangle": {
+        "x": 0,
+        "y": 0,
+        "width": 793.7333333333333,
+        "height": 1122.5333333333333
+      },
+      "byteLength": 29623
+    }
+  ],
+  "missingFonts": []
+}

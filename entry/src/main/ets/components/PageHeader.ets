@@ -23,6 +23,18 @@ export struct PageHeader {
   @Prop title: string = '';
   /** 可选副标题（小字，标题下方） */
   @Prop subtitle: string = '';
+  /**
+   * 右侧是否有动作（如「全部删除」）。
+   * 为什么用布尔开关而不是判断 builder 是否为空：ArkTS 无法在运行时判断 @BuilderParam 是否被传入，
+   * 所以显式声明"有没有动作"，再决定右侧放动作还是放等宽占位——标题才能真居中。
+   */
+  @Prop hasAction: boolean = false;
+  /** 右侧动作内容（由调用方以 @Builder 传入） */
+  @BuilderParam action: () => void = this.emptyAction;
+
+  @Builder
+  emptyAction() {
+  }
 
   build() {
     Row() {
@@ -54,10 +66,14 @@ export struct PageHeader {
 
       Blank()
 
-      // 右侧留白与左侧箭头等宽，保证标题真正居中
-      Row()
-        .width(44)
-        .height(44)
+      // 右侧：有动作就渲染动作，没有就放与左箭头等宽的占位，保证标题真正居中
+      if (this.hasAction) {
+        this.action()
+      } else {
+        Row()
+          .width(44)
+          .height(44)
+      }
     }
     .width('100%')
     .padding({ left: 8, right: 8, top: 4, bottom: 4 })

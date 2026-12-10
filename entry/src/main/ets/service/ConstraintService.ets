@@ -26,7 +26,7 @@
 import { RecommendConditions, LocalDish, TIME_LABELS, BUDGET_LABELS } from './DishTypes';
 
 /** 可放宽的约束（忌口不在其中，见文件头原则 2） */
-export type ConstraintKey = 'budget' | 'time';
+type ConstraintKey = 'budget' | 'time';
 
 /** 一个可点的放宽选项：delta 只能改一个字段、只能放宽 */
 export interface ClarifyOption {
@@ -38,7 +38,7 @@ export interface ClarifyOption {
 }
 
 /** 单条约束的紧度证据 */
-export interface ConflictEvidence {
+interface ConflictEvidence {
   key: ConstraintKey;
   /** 单独放宽该约束后，合规候选增加的绝对数量 */
   gain: number;
@@ -66,7 +66,7 @@ export interface ClarifyPayload {
 }
 
 /** 闸门之后的结果 */
-export interface ClarifyResult {
+interface ClarifyResult {
   ok: boolean;
   question: string;
   options: ClarifyOption[];

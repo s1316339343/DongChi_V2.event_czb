@@ -1,4 +1,5 @@
 import { common } from '@kit.AbilityKit';
+import { PageHeader } from '../components/PageHeader';
 import { getDishDetail } from '../service/DishDetailData';
 import { DbService, DishActual } from '../service/DbService';
 import { Logger } from '../service/Logger';
@@ -129,16 +130,7 @@ struct DishDetail {
   build() {
     Column() {
       // 顶部返回栏
-      Row() {
-        Text('← 返回')
-          .fontSize(16)
-          .fontColor($r('app.color.app_primary'))
-          .onClick(() => {
-            this.getUIContext().getRouter().back();
-          })
-      }
-      .width('100%')
-      .padding({ left: 16, top: 12, bottom: 12 })
+      PageHeader({ title: '' })
 
       Scroll() {
         Column() {

@@ -11,12 +11,15 @@ import { Logger } from '../service/Logger';
  */
 import { DbService, FridgeInfo } from '../service/DbService';
 import { FridgeState } from '../service/FridgeState';
+import { BasicDataSource } from '../model/BasicDataSource';
 
 @Entry
 @Component
 struct FridgePage {
   @State showContent: boolean = false;
   @State fridges: FridgeInfo[] = [];
+  /** S8：LazyForEach 数据源（与收藏/记录页同一写法） */
+  private fridgeSource: BasicDataSource<FridgeInfo> = new BasicDataSource<FridgeInfo>();
   @State isLoading: boolean = true;
   @State savedName: string = '';
   @State showSavedTip: boolean = false;
@@ -66,9 +69,11 @@ struct FridgePage {
     try {
       const context = this.getUIContext().getHostContext() as common.Context;
       this.fridges = await DbService.getAllFridges(context);
+      this.fridgeSource.reload(this.fridges);
     } catch (e) {
       Logger.error('FridgePage: 加载冰箱列表失败' + JSON.stringify(e));
       this.fridges = [];
+      this.fridgeSource.reload(this.fridges);
     } finally {
       this.isLoading = false;
     }
@@ -323,19 +328,18 @@ struct FridgePage {
         .alignItems(HorizontalAlign.Center)
         .opacity(this.showContent ? 1 : 0)
       } else {
-        // 冰箱列表
-        Scroll() {
-          Column() {
-            ForEach(this.fridges, (fridge: FridgeInfo, index: number) => {
+        // 冰箱列表（S8：Scroll+ForEach → List+LazyForEach，与收藏/记录页同口径）
+        List() {
+          LazyForEach(this.fridgeSource, (fridge: FridgeInfo, index: number) => {
+            ListItem() {
               this.fridgeCard(fridge, index)
-            }, (fridge: FridgeInfo) => String(fridge.id))
-          }
-          .width('100%')
-          .padding({ left: 20, right: 20, bottom: 100 })
+            }
+          }, (fridge: FridgeInfo) => String(fridge.id))
         }
+        .width('100%')
+        .padding({ left: 20, right: 20, bottom: 100 })
         .edgeEffect(EdgeEffect.Spring)
         .layoutWeight(1)
-        .width('100%')
       }
 
       // ===== 底部按钮（仅非选择模式显示"添加冰箱"）=====

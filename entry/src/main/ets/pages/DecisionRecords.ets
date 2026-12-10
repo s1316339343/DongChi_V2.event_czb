@@ -9,6 +9,7 @@ import { common } from '@kit.AbilityKit';
 import { DbService, DecisionRecord } from '../service/DbService';
 import { RecommendService } from '../service/RecommendService';
 import { BasicDataSource } from '../model/BasicDataSource';
+import { PageHeader } from '../components/PageHeader';
 
 interface DisplayDish {
   name: string;
@@ -247,40 +248,18 @@ struct DecisionRecords {
 
   build() {
     Column() {
-      // ========== 顶部导航栏 ==========
-      Row() {
-        Text('←')
-          .fontSize(22)
-          .fontColor($r('app.color.text_primary'))
+      // E6：统一顶部栏；「全部删除」作为右侧动作传入
+      PageHeader({
+        title: '我的决策记录',
+        hasAction: this.records.length > 0
+      }) {
+        Text('全部删除')
+          .fontSize(13)
+          .fontColor($r('app.color.state_danger'))
           .onClick(() => {
-            this.getUIContext().getRouter().back();
+            this.confirmDeleteAll();
           })
-
-        Blank()
-
-        Text('我的决策记录')
-          .fontSize(18)
-          .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
-
-        Blank()
-
-        // 占位 / 全部删除
-        if (this.records.length > 0) {
-          Text('全部删除')
-            .fontSize(13)
-            .fontColor($r('app.color.state_danger'))
-            .onClick(() => {
-              this.confirmDeleteAll();
-            })
-        } else {
-          Text('  ')
-            .fontSize(22)
-        }
       }
-      .width('100%')
-      .padding({ left: 20, right: 20, top: 16, bottom: 16 })
-      .alignItems(VerticalAlign.Center)
 
       // ========== 内容区 ==========
       if (this.isLoading) {

@@ -468,7 +468,7 @@ scripts/verify.mjs            仓库自检（CI 门禁，见 .github/workflows/c
 | 未做 Navigation 重构 | 已把 `@ohos.router` 模块级调用全部迁到 `UIContext.getRouter()`（非废弃接口）。进一步改成 `Navigation` + `NavPathStack` 属于导航架构重写，需真机回归，本机无设备故未做 |
 | 暗色主题只覆盖调色板 | `dark/element/color.json` 已补全 21 个语义色，token 化的组件会跟随系统深色；但画布图表配色是数据可视化色板，不随主题变化 |
 | 长列表虚拟化未覆盖全部 | 收藏页与记录页已改 `List`+`LazyForEach`（配 `BasicDataSource` 数据源）；冰箱页仍是 `Scroll`+`ForEach`（复合栏结构，待设备回归后再改） |
-| 顶部返回栏只统一了一半 | 已抽 `PageHeader`（`components/PageHeader.ets`）并用于 6 个同构页面；剩余 7 处保留原实现，因为含页面特有内容（"全部删除"、三步进度指示）或本身不是返回栏。强行统一会抹平差异，本机无设备无法做视觉回归，故保留 |
+| 顶部返回栏统一 9/13 | `PageHeader` 已支持右侧动作槽，覆盖 6 个同构页 + 收藏页 + 决策记录页（「全部删除」作为动作传入）+ 菜品详情页。剩余 4 处**有意不统一**：第二/三问是进度指示器、推荐页是「换一批」操作条、冰箱页是复合栏 |
 
 详见 [技术文档.md](技术文档.md) 第六章。
 ---
