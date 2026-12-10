@@ -22,26 +22,33 @@ struct Profile {
       // ========== 主页面内容 ==========
       Column() {
         // 顶部导航栏
+        // U1d：不用 Blank()；左右各留固定 64vp，标题用 layoutWeight 占中间（与第二问同款）
         Row() {
           Text('‹ 返回')
-            .fontSize(16)
+            .fontSize(15)
             .fontColor('#1A1A1A')
-            .padding({ left: 4, right: 12, top: 8, bottom: 8 })
+            .width(64)
+            .textAlign(TextAlign.Start)
+            .padding({ top: 10, bottom: 10 })
             .onClick(() => {
               this.getUIContext().getRouter().back();
             })
-          Blank()
-          Text('我的')
-            .fontSize(17)
-            .fontWeight(FontWeight.Medium)
-            .fontColor('#1A1A1A')
-          Blank()
-          // 右侧等宽占位，保证标题真正居中
-          Row().width(56).height(40)
+          Column() {
+            Text('我的')
+              .fontSize(17)
+              .fontWeight(FontWeight.Medium)
+              .fontColor('#1A1A1A')
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Center)
+          Text('  ')
+            .fontSize(15)
+            .width(64)
         }
         .width('100%')
-        .height(48)
+        .height(52)
         .padding({ left: 12, right: 12 })
+        .alignItems(VerticalAlign.Center)
 
         // 头像/用户区域 - 点击查看个人资料
         Column() {
@@ -111,7 +118,7 @@ struct Profile {
               buttons: [{ text: '确定', color: $r('app.color.app_primary') }]
             });
           })
-          this.menuItem('📖', '关于懂吃', 'v2.0.0', () => {
+          this.menuItem('📖', '关于懂吃', 'v2.0.1 · 构建 U1d', () => {
             this.getUIContext().getPromptAction().showDialog({
               message: '懂吃 v2.0.0\n检索增强的饮食决策系统：本地确定性检索负责硬约束，云端大模型只做候选内排序与理由生成；' +
                 '未配置 Key 或断网时自动降级本地引擎，功能不中断。',
