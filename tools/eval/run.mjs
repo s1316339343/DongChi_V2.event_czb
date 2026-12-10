@@ -85,7 +85,7 @@ let scenarios = loadScenarios();
 if (DEBUG_ID) {
   scenarios = scenarios.filter(s => s.id.toLowerCase() === DEBUG_ID.toLowerCase());
   if (scenarios.length === 0) {
-    console.error('未找到场景：' + DEBUG_ID + '（可用编号 S01–S40）');
+    console.error('未找到场景：' + DEBUG_ID + '（可用编号 S01–S60）');
     process.exit(1);
   }
 }
@@ -267,7 +267,9 @@ async function armLlmOnly(conditions, priority, userNote) {
       latencyMs: Date.now() - started,
       tokens: res.tokens || 0,
       dropped: null,
-      failReason: names.length === 0 ? '未返回任何菜名' : ''
+      // S14 修复：原来写的是 names.length，而 names 变量不存在 ——
+      // 每次解析成功后都抛 ReferenceError 被外层 catch 吞掉，导致 llm 臂全量记为「解析失败」。
+      failReason: picked.length === 0 ? '未返回任何菜名' : ''
     };
   } catch (err) {
     return { names: [], latencyMs: Date.now() - started, tokens: 0, dropped: null, failReason: err.message || String(err) };

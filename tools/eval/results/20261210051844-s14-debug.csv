@@ -1,0 +1,2 @@
+﻿scenario,rep,arm,top1,top2,top3,hits,recall,gold_in_candidates,at_least_1,uniq_forms,reason_cites,violations,hallucinated,ok,latency_ms,tokens,fell_back,dropped_hallucination,dropped_diet,fail_reason
+S01,1,llm,,,,0,0,,0,0,0,0,0,0,1127,0,0,0,0,names is not defined
