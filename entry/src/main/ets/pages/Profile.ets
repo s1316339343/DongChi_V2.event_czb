@@ -22,33 +22,41 @@ struct Profile {
       // ========== 主页面内容 ==========
       Column() {
         // 顶部导航栏
-        // U1d：不用 Blank()；左右各留固定 64vp，标题用 layoutWeight 占中间（与第二问同款）
-        Row() {
-          Text('‹ 返回')
-            .fontSize(15)
-            .fontColor('#1A1A1A')
-            .width(64)
-            .textAlign(TextAlign.Start)
-            .padding({ top: 10, bottom: 10 })
-            .onClick(() => {
-              this.getUIContext().getRouter().back();
-            })
-          Column() {
-            Text('我的')
-              .fontSize(17)
-              .fontWeight(FontWeight.Medium)
+        // U1e 诊断：先放一条不含文字的纯色条（若它也看不见 => 是位置/裁剪问题；
+        // 若色条可见但没有文字 => 是文字渲染问题）
+        Column() {
+          Row()
+            .width('100%')
+            .height(12)
+            .backgroundColor('#FF6B35')
+          Row() {
+            Text('‹ 返回')
+              .fontSize(15)
               .fontColor('#1A1A1A')
+              .width(64)
+              .textAlign(TextAlign.Start)
+              .padding({ top: 10, bottom: 10 })
+              .onClick(() => {
+                this.getUIContext().getRouter().back();
+              })
+            Column() {
+              Text('我的')
+                .fontSize(17)
+                .fontWeight(FontWeight.Medium)
+                .fontColor('#1A1A1A')
+            }
+            .layoutWeight(1)
+            .alignItems(HorizontalAlign.Center)
+            Text('  ')
+              .fontSize(15)
+              .width(64)
           }
-          .layoutWeight(1)
-          .alignItems(HorizontalAlign.Center)
-          Text('  ')
-            .fontSize(15)
-            .width(64)
+          .width('100%')
+          .height(52)
+          .padding({ left: 12, right: 12 })
+          .alignItems(VerticalAlign.Center)
         }
         .width('100%')
-        .height(52)
-        .padding({ left: 12, right: 12 })
-        .alignItems(VerticalAlign.Center)
 
         // 头像/用户区域 - 点击查看个人资料
         Column() {
