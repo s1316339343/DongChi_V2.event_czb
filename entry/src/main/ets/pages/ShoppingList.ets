@@ -205,26 +205,32 @@ struct ShoppingList {
   build() {
     Column() {
       // ===== 顶部导航栏 =====
+      // 头部：顶部留 40vp 避开状态栏（实测必需，否则被状态栏压住）
       Row() {
         Text('‹ 返回')
-          .fontSize(16)
+          .fontSize(15)
           .fontColor('#1A1A1A')
-          .padding({ left: 4, right: 12, top: 8, bottom: 8 })
+          .width(64)
+          .textAlign(TextAlign.Start)
           .onClick(() => {
             this.getUIContext().getRouter().back();
           })
-        Blank()
-        Text('购物清单')
-          .fontSize(17)
-          .fontWeight(FontWeight.Medium)
-          .fontColor('#1A1A1A')
-        Blank()
-        // 右侧等宽占位，保证标题真正居中
-        Row().width(56).height(40)
+        Column() {
+          Text('购物清单')
+            .fontSize(17)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#1A1A1A')
+        }
+        .layoutWeight(1)
+        .alignItems(HorizontalAlign.Center)
+        Text('  ')
+          .fontSize(15)
+          .width(64)
       }
       .width('100%')
-      .height(48)
+      .margin({ top: 40, bottom: 8 })
       .padding({ left: 12, right: 12 })
+      .alignItems(VerticalAlign.Center)
 
       if (this.dishes.length === 0) {
         // 空状态
