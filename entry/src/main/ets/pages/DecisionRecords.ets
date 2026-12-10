@@ -250,34 +250,36 @@ struct DecisionRecords {
       // E6：统一顶部栏；「全部删除」作为右侧动作传入
       Row() {
         Text('‹ 返回')
-          .fontSize(16)
+          .fontSize(15)
           .fontColor('#1A1A1A')
-          .padding({ left: 4, right: 12, top: 8, bottom: 8 })
+          .width(64)
+          .textAlign(TextAlign.Start)
+          .padding({ top: 10, bottom: 10 })
           .onClick(() => {
             this.getUIContext().getRouter().back();
           })
-        Blank()
-        Text('我的决策记录')
-          .fontSize(17)
-          .fontWeight(FontWeight.Medium)
-          .fontColor('#1A1A1A')
-        Blank()
-        // 右侧动作：固定宽度，保证标题居中
-        Row() {
-          Text('全部删除')
-            .fontSize(13)
-            .fontColor('#C62828')
-            .padding({ left: 8, right: 4, top: 8, bottom: 8 })
-            .onClick(() => {
-              this.confirmDeleteAll();
-            })
+        Column() {
+          Text('我的决策记录')
+            .fontSize(17)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#1A1A1A')
         }
-        .width(56)
-        .justifyContent(FlexAlign.End)
+        .layoutWeight(1)
+        .alignItems(HorizontalAlign.Center)
+        Text('全部删除')
+          .fontSize(13)
+          .fontColor('#C62828')
+          .width(64)
+          .textAlign(TextAlign.End)
+          .padding({ top: 10, bottom: 10 })
+          .onClick(() => {
+            this.confirmDeleteAll();
+          })
       }
       .width('100%')
-      .height(48)
+      .height(52)
       .padding({ left: 12, right: 12 })
+      .alignItems(VerticalAlign.Center)
 
       // ========== 内容区 ==========
       if (this.isLoading) {
