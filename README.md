@@ -1,4 +1,6 @@
 # 懂吃 DongChi · 把"今天吃什么"和"这顿花多少钱"一次决定
+> **评委先看这一页**：[index.html](index.html) —— 60 秒入口，把 demo / 评测图 / 技术文档 / 截图 / 两个仓库聚在一屏，零外部依赖，双击可开。
+
 
 [![verify](https://github.com/s1316339343/DongChi_V2.event_czb/actions/workflows/verify.yml/badge.svg)](https://github.com/s1316339343/DongChi_V2.event_czb/actions/workflows/verify.yml)
 [![Gitee](https://img.shields.io/badge/Gitee-%E5%9B%BD%E5%86%85%E9%95%9C%E5%83%8F-c71d23)](https://gitee.com/yunduanss/dong-chi_-v2)
