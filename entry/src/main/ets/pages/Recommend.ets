@@ -1,6 +1,7 @@
 import { Logger } from '../service/Logger';
 import { common } from '@kit.AbilityKit';
 import { RecommendService, RecommendStage } from '../service/RecommendService';
+import { PreferenceSummary } from '../service/PreferenceInsight';
 import { OrchestrationResult } from '../service/ToolOrchestrator';
 import { ToolTrace } from '../service/ToolRegistry';
 import { ClarifyOption } from '../service/ConstraintService';
@@ -68,6 +69,8 @@ struct Recommend {
   @State toolsDegraded: boolean = false;
   /** S5：本轮有几条工具是模型提议并通过闸门的（0=纯计划执行） */
   @State toolModelCalls: number = 0;
+  /** S6：偏好画像摘要（已学习次数 + 加权解释） */
+  @State prefSummary: PreferenceSummary | null = null;
   /** S5：被闸门拒绝的提议（如实展示，不隐藏） */
   @State toolRejectNotes: string[] = [];
   /** F6：「为什么是这 3 道」漏斗数据（拆成原始字段，避免 build 里做对象判空） */
@@ -271,6 +274,7 @@ struct Recommend {
       // 转换为 Dish 对象
       this.dishes = result.dishes.map(ai => Dish.fromAiDish(ai));
       this.runToolTraces();
+      this.loadPreferenceSummary();
       this.relaxedNote = '';
       this.refreshConflictHint();
 
@@ -289,6 +293,7 @@ struct Recommend {
         );
         this.dishes = result.map(ai => Dish.fromAiDish(ai));
         this.runToolTraces();
+        this.loadPreferenceSummary();
         this.applyExplain(undefined);
         this.exLocal = true;
         this.exFail = '云端与本地推荐均异常，已使用内置兜底数据';
@@ -353,6 +358,16 @@ struct Recommend {
    * 为什么不 await 在结果路径上：读冰箱与查历史都要碰数据库，
    * 用户不该为了看 3 道菜去等它们。结果先出，轨迹随后补。
    */
+  /** S6：加载偏好画像摘要（失败不影响推荐，只是不显示这张卡） */
+  async loadPreferenceSummary(): Promise<void> {
+    try {
+      const context = this.getUIContext().getHostContext() as common.Context;
+      this.prefSummary = await RecommendService.getPreferenceSummary(context);
+    } catch (e) {
+      Logger.warn('画像摘要加载失败 ' + (e instanceof Error ? e.message : JSON.stringify(e)));
+    }
+  }
+
   async runToolTraces(): Promise<void> {
     try {
       const context = this.getUIContext().getHostContext() as common.Context;
@@ -872,6 +887,54 @@ struct Recommend {
         .backgroundColor('rgba(33,150,243,0.08)')
         .borderRadius(12)
         .border({ width: 1, color: 'rgba(33,150,243,0.25)' })
+        .margin({ bottom: 12 })
+      }
+      // ===== S6：偏好画像（越用越准，而且要看得见）=====
+      if (!this.isLoading && this.prefSummary !== null) {
+        Column() {
+          Row() {
+            Text('🧠 已从你的 ' + this.prefSummary.learned.toString() + ' 次决策中学习')
+              .fontSize(12)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
+            Blank()
+            Text(this.prefSummary.hasSignal ? '已生效' : '样本还少')
+              .fontSize(9)
+              .fontColor(this.prefSummary.hasSignal ? '#2E7D32' : $r('app.color.text_light'))
+              .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+              .backgroundColor(this.prefSummary.hasSignal ? 'rgba(76,175,80,0.12)' : 'rgba(107,114,128,0.10)')
+              .borderRadius(8)
+          }
+          .width('100%')
+          .margin({ bottom: 6 })
+
+          ForEach(this.prefSummary.lines, (line: string) => {
+            Row() {
+              Text('·')
+                .fontSize(11)
+                .fontColor($r('app.color.text_light'))
+                .width(10)
+              Text(line)
+                .fontSize(11)
+                .fontColor($r('app.color.text_secondary'))
+                .layoutWeight(1)
+            }
+            .width('100%')
+            .margin({ bottom: 3 })
+          }, (line: string) => line)
+
+          if (this.prefSummary.costText.length > 0) {
+            Text(this.prefSummary.costText)
+              .fontSize(10)
+              .fontColor($r('app.color.text_light'))
+              .margin({ top: 4 })
+          }
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+        .padding(12)
+        .backgroundColor($r('app.color.card_bg'))
+        .borderRadius(12)
         .margin({ bottom: 12 })
       }
       // ===== C7：工具调用轨迹 =====
