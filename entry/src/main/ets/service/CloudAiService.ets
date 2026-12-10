@@ -48,8 +48,17 @@ const KEY_BASE_URL = 'base_url';
 
 /** 百炼 OpenAI 兼容接口地址 */
 const DEFAULT_BASE_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1';
-/** 默认模型：qwen-flash 属百炼新人免费额度覆盖范围，速度快、成本低 */
-const DEFAULT_MODEL = 'qwen-flash';
+/**
+ * 默认模型：qwen-plus。
+ *
+ * 为什么不是更便宜的 qwen-flash（2026-12-10 实测）：
+ *   qwen-flash 返回 403 AllocationQuota.FreeTierOnly —— 新人免费额度用尽后，
+ *   账号处于「仅使用免费额度」模式，会拒绝付费续用；
+ *   而同一把 Key 调 qwen-plus / qwen-max 都返回 200。
+ * 所以默认值改为实测可用的 qwen-plus；设置页填 qwen-flash 仍可覆写，
+ * 待控制台关闭「仅使用免费额度」或充值后即可切回。
+ */
+const DEFAULT_MODEL = 'qwen-plus';
 /**
  * 密钥来源（**源码中不出现任何明文密钥**）：
  *   1. 用户在「AI 设置」页填写 → 持久化到应用 Preferences（唯一来源，可随时更换）
@@ -267,6 +276,14 @@ export class CloudAiService {
     if (msg.indexOf('401') >= 0 || msg.indexOf('InvalidApiKey') >= 0 ||
       msg.indexOf('invalid_api_key') >= 0) {
       return 'API Key 无效或已失效，请重新生成后填写';
+    }
+    // 配额类错误必须先于泛化的 403 判断，否则用户只看到「无权访问」，不知道下一步做什么
+    if (msg.indexOf('FreeTierOnly') >= 0 || msg.indexOf('Free quota exhausted') >= 0) {
+      return '该模型的免费额度已用尽：请在百炼控制台关闭「仅使用免费额度」或充值后重试，'
+        + '也可在设置里改用 qwen-plus';
+    }
+    if (msg.indexOf('AllocationQuota') >= 0) {
+      return '模型额度不足：请检查百炼控制台的额度与「仅使用免费额度」开关';
     }
     if (msg.indexOf('403') >= 0) {
       return '无权访问该模型：可能是免费额度已用尽，或该模型未开通';

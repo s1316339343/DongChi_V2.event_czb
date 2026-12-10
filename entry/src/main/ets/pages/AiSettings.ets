@@ -226,7 +226,7 @@ struct AiSettings {
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.text_primary'))
 
-            TextInput({ placeholder: 'qwen-flash（留空使用默认）', text: this.modelInput })
+            TextInput({ placeholder: 'qwen-plus（留空使用默认）', text: this.modelInput })
               .width('100%')
               .height(44)
               .fontSize(14)
@@ -237,7 +237,7 @@ struct AiSettings {
                 this.modelInput = value;
               })
 
-            Text('推荐 qwen-flash：速度快、在免费额度覆盖范围内。也可填 qwen-plus 等更强的模型。')
+            Text('推荐 qwen-plus：实测可用、速度与质量平衡。qwen-flash 更便宜，但需在百炼控制台关闭「仅使用免费额度」或充值后才能调用。')
               .fontSize(12)
               .fontColor($r('app.color.text_light'))
               .margin({ top: 8 })

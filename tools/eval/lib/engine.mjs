@@ -29,7 +29,9 @@ export const DIET_LABELS = ['不吃辣', '不吃香菜', '不吃海鲜', '素食
 export const RESULT_COUNT = 3;
 export const MAX_RERANK_CANDIDATES = 12;
 export const MAX_REASON_LEN = 40;
-export const DEFAULT_MODEL = 'qwen-flash';
+// 默认模型：qwen-flash 免费额度已用尽（403 AllocationQuota.FreeTierOnly），改用实测可用的 qwen-plus。
+// 第 9 章的历史数字（52.2% 幻觉率等）由 qwen-flash 产生，口径已在文档注明。
+export const DEFAULT_MODEL = 'qwen-plus';
 export const DEFAULT_BASE_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1';
 
 /**
