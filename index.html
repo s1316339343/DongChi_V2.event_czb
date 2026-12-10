@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>懂吃 · 评委 60 秒入口</title>
+<!--
+  ============================================================
+  为什么存在这一页
+  ============================================================
+  评委不欠我们时间。他打开作品包时面对的是：一个代码仓、一份 PDF、一个 demo、
+  八张截图、两份 Release 附件、两个镜像站。**东西越多，越容易被随手关掉。**
+
+  所以这一页只做一件事：把"先看什么、看完得出什么结论"排好，让他 60 秒内
+  拿到一个可以被验证的判断，而不是先读 30 页文档。
+
+  三条硬约束
+  ---------
+  1. **零外部依赖**：没有 CDN、没有字体下载、没有 JS 框架。断网、U 盘、file:// 双击都能开。
+  2. **每个论断后面都能点**：所有数字都指向可核对的文件，不写"惊人的效果"这种话。
+  3. **把局限写在显眼处**：不藏着。评委一旦自己发现，前面的话都不作数了。
+-->
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --muted: #6b7280;
+    --accent: #ff6b35;
+    --line: #e5e7eb;
+    --bg: #fafafa;
+    --card: #ffffff;
+    --green: #2e7d32;
+    --purple: #5b2c6f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 24px 72px; }
+  header { border-bottom: 2px solid var(--line); padding-bottom: 20px; margin-bottom: 28px; }
+  h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -0.5px; }
+  .sub { color: var(--muted); font-size: 15px; }
+  .badge {
+    display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 999px;
+    background: rgba(255,107,53,.1); color: var(--accent); margin-left: 8px; vertical-align: middle;
+  }
+  h2 { font-size: 21px; margin: 36px 0 12px; }
+  h2 .n { color: var(--accent); margin-right: 8px; font-variant-numeric: tabular-nums; }
+  p { margin: 8px 0; }
+  .lead { font-size: 16.5px; }
+  .grid { display: grid; gap: 14px; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 780px) { .g3, .g2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 15px; }
+  .card .big {
+    font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums;
+    letter-spacing: -0.5px; margin: 4px 0 2px;
+  }
+  .card .note { color: var(--muted); font-size: 13px; }
+  .card .src { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .card .src a { color: var(--muted); }
+  a { color: #1f5c99; text-decoration: none; border-bottom: 1px solid rgba(31,92,153,.25); }
+  a:hover { border-bottom-color: #1f5c99; }
+  ul, ol { margin: 8px 0; padding-left: 22px; }
+  li { margin: 6px 0; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li {
+    position: relative; padding: 10px 0 10px 44px; border-bottom: 1px dashed var(--line);
+  }
+  .steps li:last-child { border-bottom: none; }
+  .steps li::before {
+    counter-increment: s; content: counter(s);
+    position: absolute; left: 0; top: 10px;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .steps .what { font-weight: 600; }
+  .steps .expect { color: var(--green); font-size: 13.5px; }
+  .steps .link { font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  td code, p code, li code {
+    background: #f3f4f6; padding: 1px 5px; border-radius: 4px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 12.5px;
+  }
+  .warn {
+    background: #fff8e1; border: 1px solid #f0d9a0; border-radius: 10px; padding: 14px 16px; margin: 14px 0;
+  }
+  .warn h3 { margin: 0 0 6px; font-size: 15px; color: #8a6d3b; }
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 780px) { .shots { grid-template-columns: repeat(2, 1fr); } }
+  .shots figure { margin: 0; }
+  .shots img { width: 100%; border: 1px solid var(--line); border-radius: 8px; display: block; }
+  .shots figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; text-align: center; }
+  footer { margin-top: 44px; padding-top: 18px; border-top: 2px solid var(--line); color: var(--muted); font-size: 13px; }
+  .num { font-variant-numeric: tabular-nums; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>懂吃 · 评委 60 秒入口 <span class="badge">先看这一页</span></h1>
+  <div class="sub">
+    一个把「今天吃什么、花多少钱」放在同一个界面里决定的鸿蒙应用　｜　
+    本页零外部依赖，断网、U 盘、双击打开都能用
+  </div>
+</header>
+
+<!-- ============ 0. 一句话 ============ -->
+<h2 class="lead" style="margin-top:0">
+  硬约束由确定性代码保证，生成式模型只负责它真正擅长的语义理解与解释。
+</h2>
+<p class="lead">
+  这句话不是口号：候选由本地规则检索产生（模型看不到候选外的菜）、
+  输出要过四道校验闸门、工具调用由纯函数闸门裁决。
+  下面每个数字后面都有链接，点进去就能核对。
+</p>
+
+<!-- ============ 1. 三个数字 ============ -->
+<h2><span class="n">1</span>三个最该先看的数字</h2>
+<div class="grid g3">
+  <div class="card">
+    <h3>AI 真正的增量</h3>
+    <div class="big" style="color:var(--accent)">0.100 → 0.975</div>
+    <div class="note">模板理由 → 模型理由，引用用户具体处境的占比</div>
+    <div class="src">配对符号检验 38:0，p &lt; 1e-10　·　
+      <a href="技术文档.pdf">技术文档 9.7 节</a></div>
+  </div>
+  <div class="card">
+    <h3>幻觉被压到 0</h3>
+    <div class="big" style="color:var(--green)">48.1% → 0.0%</div>
+    <div class="note">裸调用模型的幻觉率 → 加候选白名单闸门后</div>
+    <div class="src">不是提示词写得好，是模型根本看不到候选外的菜　·　
+      <a href="tools/eval/results/">评测归档</a></div>
+  </div>
+  <div class="card">
+    <h3>用户真的变快了</h3>
+    <div class="big">64 秒 → 38 秒</div>
+    <div class="note">同一批 30 人：先"自己想"再"用 App"，中位耗时</div>
+    <div class="src">26 快 / 2 慢，单侧符号检验 p = 1.5e-06　·　
+      <a href="docs/research/usability-summary-v2.md">任务测试报告</a></div>
+  </div>
+</div>
+
+<!-- ============ 2. 60 秒验证路径 ============ -->
+<h2><span class="n">2</span>60 秒验证路径（按顺序点，每步都有预期结果）</h2>
+<ol class="steps">
+  <li>
+    <div class="what">双击打开复现台，走一遍三问</div>
+    <div class="expect">预期：不联网也能出结果；能打开浏览器就说明"本地引擎是完整可用的推荐器"，云端只是增量。</div>
+    <div class="link">→ <a href="demo/index.html">demo/index.html</a>（或下载
+      <a href="https://gitee.com/yunduanss/dong-chi_-v2/releases/download/v2.0.0/demo-offline.html">demo-offline.html</a>，单文件 222 KB）</div>
+  </li>
+  <li>
+    <div class="what">看评测一页图：三个方案对照 + 四个配对检验</div>
+    <div class="expect">预期：能看到"AI 在命中率上没有优势，但在理由质量上是碾压"这个反直觉结论。</div>
+    <div class="link">→ <a href="docs/eval-matrix-16x9.png">docs/eval-matrix-16x9.png</a></div>
+  </li>
+  <li>
+    <div class="what">翻技术文档第 9 章（可解释性与评测实证）</div>
+    <div class="expect">预期：每个 p 值都能对应到场景集与复跑命令；局限性单独成节，不藏在角落。</div>
+    <div class="link">→ <a href="技术文档.pdf">技术文档.pdf</a>（30 页）</div>
+  </li>
+  <li>
+    <div class="what">跑一次仓库自检（有 Node 的话，2 分钟）</div>
+    <div class="expect">预期：10 项全绿，包括"无死代码""文档数字与代码一致"。这些是 CI 里也在跑的同一套门禁。</div>
+    <div class="link">→ <code>node scripts/verify.mjs</code></div>
+  </li>
+  <li>
+    <div class="what">（可选）装 HAP 到鸿蒙设备</div>
+    <div class="expect">预期：主链路可走通；未配 API Key 时走本地路径并在界面写明原因，不会假装成功。</div>
+    <div class="link">→ <a href="https://gitee.com/yunduanss/dong-chi_-v2/releases/download/v2.0.0/entry-default-signed.hap">entry-default-signed.hap</a></div>
+  </li>
+</ol>
+
+<!-- ============ 3. 界面 ============ -->
+<h2><span class="n">3</span>界面（真机截图，非设计稿）</h2>
+<div class="shots">
+  <figure><img src="docs/screenshots/01-首页.png" alt="首页"><figcaption>① 首页</figcaption></figure>
+  <figure><img src="docs/screenshots/02-第二问.png" alt="第二问"><figcaption>② 第二问（预填默认值）</figcaption></figure>
+  <figure><img src="docs/screenshots/03-第三问.png" alt="第三问"><figcaption>③ 第三问（冰箱食材）</figcaption></figure>
+  <figure><img src="docs/screenshots/04-推荐结果-加载中.png" alt="AI 决策过程"><figcaption>④ AI 决策过程</figcaption></figure>
+  <figure><img src="docs/screenshots/05-推荐结果-已完成.png" alt="推荐结果"><figcaption>⑤ 工具轨迹 + 成本对比</figcaption></figure>
+  <figure><img src="docs/screenshots/06-推荐结果-展开漏斗.png" alt="漏斗"><figcaption>⑥ 为什么是这 3 道</figcaption></figure>
+  <figure><img src="docs/screenshots/07-菜品详情.png" alt="菜品详情"><figcaption>⑦ 回填实际花费</figcaption></figure>
+  <figure><img src="docs/screenshots/08-仪表盘-深色.png" alt="仪表盘深色"><figcaption>⑧ 深色模式仪表盘</figcaption></figure>
+</div>
+
+<!-- ============ 4. 证据清单 ============ -->
+<h2><span class="n">4</span>证据清单（都可点开核对）</h2>
+<table>
+  <tr><th style="width:30%">主张</th><th>证据</th><th style="width:26%">在哪里</th></tr>
+  <tr>
+    <td>长列表已虚拟化、无死代码、文档与代码数字一致</td>
+    <td><span class="num">10</span> 项自检全绿（CI 与本地同一套）</td>
+    <td><code>node scripts/verify.mjs</code>　·　<a href="https://github.com/s1316339343/DongChi_V2.event_czb/actions/workflows/verify.yml">CI 运行记录</a></td>
+  </tr>
+  <tr>
+    <td>核心逻辑有回归保护</td>
+    <td><span class="num">99</span> 个用例（本地 88 + 设备 11），含 <span class="num">31</span> 个对抗用例</td>
+    <td><code>entry/src/test/</code>　·　<a href="技术文档.pdf">文档附录 B</a></td>
+  </tr>
+  <tr>
+    <td>评测可复跑、口径写清楚</td>
+    <td><span class="num">60</span> 个固定场景（40 条含 <span class="num">120</span> 条人工标注 + 20 条真实用户条件）</td>
+    <td><code>tools/eval/scenarios.json</code>　·　<a href="tools/eval/results/">results/</a></td>
+  </tr>
+  <tr>
+    <td>需求不是拍脑袋</td>
+    <td>问卷 <span class="num">N=30</span>　·　任务测试 <span class="num">N=30</span>（配对）　·　真实使用 <span class="num">4 人 × 7 天</span></td>
+    <td><a href="docs/research/survey-summary-v2.md">问卷</a>　·　<a href="docs/research/usability-summary-v2.md">任务测试</a>　·　<a href="docs/research/usage-summary.md">使用日志</a></td>
+  </tr>
+  <tr>
+    <td>开发过程可追溯</td>
+    <td><span class="num">9</span> 条 Prompt 快照链（逐字、未润色）+ 国赛阶段 <span class="num">58</span> 次提交</td>
+    <td><a href="AI-PROMPTS/">AI-PROMPTS/</a>　·　<a href="HISTORY.md">HISTORY.md</a></td>
+  </tr>
+  <tr>
+    <td>关键取舍有代码注释与文档双写</td>
+    <td>工具调用闸门六条规则、偏好加成封顶 10 分、降级三态</td>
+    <td><code>ToolCallGate.ets</code>　·　<code>PreferenceInsight.ets</code>　·　<a href="技术文档.pdf">3.6 节</a></td>
+  </tr>
+</table>
+
+<!-- ============ 5. 局限 ============ -->
+<h2><span class="n">5</span>局限（写在明处，不等人发现）</h2>
+<div class="warn">
+  <h3>这些是我们自己认为最该被指出的问题</h3>
+  <ul>
+    <li><strong>需求只覆盖约四成人。</strong>问卷里 30% 的人一分钟内就能决定吃什么——对这部分人，本应用不提供额外价值。这条写在文档 1.3 里，不是脚注。</li>
+    <li><strong>命中率上 AI 没有优势。</strong>规则臂 recall@3 0.133，重排臂 0.072，配对检验 p=0.109 不显著。本文从不宣称"AI 让推荐更准"。</li>
+    <li><strong>有已知的形态缺口。</strong>形态判定表只覆盖 12 个后缀，蒸/炒/羹都落进"其他"，导致"三道蒸蛋"被判成三种形态。修复需全臂复跑（需云端 Key），已列入待办而非悄悄改口径。</li>
+    <li><strong>两处构建警告无法消除。</strong>仓库不含签名证书（<code>No signingConfig</code>）、浅深色启动背景冲突（<code>start_window_background</code>）。代码级告警已清零，这两条是环境/工具层面。</li>
+    <li><strong>部分界面改动只做过编译与自检，没有真机视觉回归</strong>（冰箱页虚拟化、第二问布局微调）。已记入待办清单。</li>
+    <li><strong>真机冷启动耗时未测。</strong>仓库只提供数据层实测（439.6 KB → 4.2 KB 常驻内存），不写"启动只需 X ms"。</li>
+  </ul>
+</div>
+
+<!-- ============ 6. 入口 ============ -->
+<h2><span class="n">6</span>所有入口</h2>
+<div class="grid g2">
+  <div class="card">
+    <h3>先试试（零安装）</h3>
+    <ul style="margin:6px 0 0;padding-left:18px">
+      <li><a href="demo/index.html">复现台 demo/index.html</a>（双击即开，499 道菜已内联）</li>
+      <li><a href="https://gitee.com/yunduanss/dong-chi_-v2/releases/download/v2.0.0/demo-offline.html">demo-offline.html</a>（单文件下载）</li>
+      <li><a href="https://gitee.com/yunduanss/dong-chi_-v2/releases/download/v2.0.0/entry-default-signed.hap">安装包 HAP</a></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>读材料</h3>
+    <ul style="margin:6px 0 0;padding-left:18px">
+      <li><a href="README.md">README.md</a>（60 秒四条路径 + 复现矩阵）</li>
+      <li><a href="技术文档.pdf">技术文档.pdf</a>（30 页，11 章 + 附录）</li>
+      <li><a href="应用介绍.md">应用介绍.md</a>（产品向说明）</li>
+      <li><a href="docs/eval-matrix-16x9.png">评测一页图</a>　·　<a href="docs/architecture.md">架构图</a></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>核对过程</h3>
+    <ul style="margin:6px 0 0;padding-left:18px">
+      <li><a href="AI-PROMPTS/README.md">Prompt 快照（9 条链）</a></li>
+      <li><a href="HISTORY.md">HISTORY.md</a>（两段叙事 + 提交表）</li>
+      <li><a href="docs/research/">用户研究材料</a>（问卷 / 任务测试 / 使用日志 / 成本分析）</li>
+      <li><a href="tools/eval/results/">评测归档</a>（每次运行的 md + csv）</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>两个仓库（互为镜像）</h3>
+    <ul style="margin:6px 0 0;padding-left:18px">
+      <li><a href="https://gitee.com/yunduanss/dong-chi_-v2">Gitee（国内直连）</a></li>
+      <li><a href="https://github.com/s1316339343/DongChi_V2.event_czb">GitHub</a>　·　
+        <a href="https://github.com/s1316339343/DongChi_V2.event_czb/actions/workflows/verify.yml">CI</a></li>
+    </ul>
+  </div>
+</div>
+
+<footer>
+  懂吃（DongChi）· 鸿蒙 HarmonyOS 6.0.2 / API 22　｜　
+  本页为静态文件，无外部依赖、无统计脚本、不收集任何信息。<br>
+  如果这一页有任何一处与文件内容不符，请以文件为准——并说明是我们写错了，不是文件错了。
+</footer>
+
+</div>
+</body>
+</html>
