@@ -15,7 +15,6 @@ import { common } from '@kit.AbilityKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { DecisionRecord, DbService } from '../service/DbService';
 import { CATEGORY_NAMES } from '../service/DishTypes';
-import { PageHeader } from '../components/PageHeader';
 
 /** 从 results JSON 解析出的菜品简要数据 */
 interface ParsedDish {
@@ -699,7 +698,26 @@ struct DietDashboard {
     Stack() {
       Column() {
         // ===== 顶部导航 =====
-        PageHeader({ title: '我的饮食统计仪表盘' })
+        Row() {
+          Text('‹ 返回')
+            .fontSize(16)
+            .fontColor('#1A1A1A')
+            .padding({ left: 4, right: 12, top: 8, bottom: 8 })
+            .onClick(() => {
+              this.getUIContext().getRouter().back();
+            })
+          Blank()
+          Text('我的饮食统计仪表盘')
+            .fontSize(17)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#1A1A1A')
+          Blank()
+          // 右侧等宽占位，保证标题真正居中
+          Row().width(56).height(40)
+        }
+        .width('100%')
+        .height(48)
+        .padding({ left: 12, right: 12 })
 
         if (this.isLoading) {
           // 加载中

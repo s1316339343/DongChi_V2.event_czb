@@ -472,7 +472,7 @@ scripts/verify.mjs            仓库自检（CI 门禁，见 .github/workflows/c
 | 未做 Navigation 重构 | 已把 `@ohos.router` 模块级调用全部迁到 `UIContext.getRouter()`（非废弃接口）。进一步改成 `Navigation` + `NavPathStack` 属于导航架构重写，需真机回归，本机无设备故未做 |
 | 暗色主题只覆盖调色板 | `dark/element/color.json` 已补全 21 个语义色，token 化的组件会跟随系统深色；但画布图表配色是数据可视化色板，不随主题变化 |
 | 长列表虚拟化未覆盖全部 | 收藏页与记录页已改 `List`+`LazyForEach`（配 `BasicDataSource` 数据源）；冰箱页仍是 `Scroll`+`ForEach`（复合栏结构，待设备回归后再改） |
-| 顶部返回栏统一 9/13 | `PageHeader` 已支持右侧动作槽，覆盖 6 个同构页 + 收藏页 + 决策记录页（「全部删除」作为动作传入）+ 菜品详情页。剩余 4 处**有意不统一**：第二/三问是进度指示器、推荐页是「换一批」操作条、冰箱页是复合栏 |
+| 顶部返回栏：**曾是统一组件，现已回退为内联** | 抽出来的 `PageHeader` 组件在真机上**渲染成空**（8 页失去可见返回入口，编译与 11 项自检均未发现），已删除组件、改为**每页内联头部**（9 页）。教训写在 `docs/research/s1-walkthrough.md`：**门禁证明不了"显示出来"** |
 
 详见 [技术文档.md](技术文档.md) 第六章。
 ---

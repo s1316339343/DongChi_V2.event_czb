@@ -11,7 +11,6 @@ import { DbService, FavoriteDish } from '../service/DbService';
 import { RecommendService } from '../service/RecommendService';
 import { ExternalLinkService } from '../service/ExternalLinkService';
 import { BasicDataSource } from '../model/BasicDataSource';
-import { PageHeader } from '../components/PageHeader';
 
 @Entry
 @Component
@@ -181,17 +180,36 @@ struct Favorites {
   build() {
     Column() {
       // E6：统一顶部栏；「全部删除」作为右侧动作传入
-      PageHeader({
-        title: '我的收藏',
-        hasAction: this.favorites.length > 0
-      }) {
-        Text('全部删除')
-          .fontSize(13)
-          .fontColor($r('app.color.state_danger'))
+      Row() {
+        Text('‹ 返回')
+          .fontSize(16)
+          .fontColor('#1A1A1A')
+          .padding({ left: 4, right: 12, top: 8, bottom: 8 })
           .onClick(() => {
-            this.confirmRemoveAll();
+            this.getUIContext().getRouter().back();
           })
+        Blank()
+        Text('我的收藏')
+          .fontSize(17)
+          .fontWeight(FontWeight.Medium)
+          .fontColor('#1A1A1A')
+        Blank()
+        // 右侧动作：固定宽度，保证标题居中
+        Row() {
+          Text('全部删除')
+            .fontSize(13)
+            .fontColor('#C62828')
+            .padding({ left: 8, right: 4, top: 8, bottom: 8 })
+            .onClick(() => {
+              this.confirmRemoveAll();
+            })
+        }
+        .width(56)
+        .justifyContent(FlexAlign.End)
       }
+      .width('100%')
+      .height(48)
+      .padding({ left: 12, right: 12 })
 
       // ========== 内容区 ==========
       if (this.isLoading) {
