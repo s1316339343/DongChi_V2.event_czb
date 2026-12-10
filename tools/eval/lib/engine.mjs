@@ -36,14 +36,24 @@ export const DEFAULT_BASE_URL = 'https://dashscope.aliyuncs.com/compatible-mode/
  * 菜品形态：按菜名结尾判定（结尾比包含更可靠——「干锅手撕包菜」结尾是"菜"，
  * 不会被误判成"包"这一类）。用于候选窗口的同形态配额与多样性指标。
  */
-const FORM_SUFFIXES = ['沙拉', '汤', '粥', '面', '饭', '饼', '饺', '包', '粉', '锅', '卷', '串'];
+// 形态规则：有序匹配，格式「形态:标记1,标记2,...」。
+// 顺序即优先级：先主食（蛋炒饭算主食，不算炒），再按烹饪方式，最后按品类。
+// 这份字面量必须与 entry/src/main/ets/service/RecommendService.ets 的 FORM_RULES 逐字一致；
+// node scripts/verify.mjs 会直接比对两边，不一致就红。
+export const FORM_RULES = ['主食:饭,面,粉,粥,饼,饺,包,馒头,花卷,馍,馄饨,烧麦,米线,河粉', '汤羹:汤,羹', '凉菜:沙拉,凉拌', '蒸:蒸', '炒:炒,爆,溜,熘,煸', '炖煮:炖,焖,煲,煮,汆,涮,煨,干锅,砂锅,回锅', '煎烤:煎,炸,烤,铁板,手抓', '烧卤:红烧,卤,酱,烧,烩,白灼', '甜品:奶昔,酸奶,奶碗,布丁,甜,杯'];
 export const FORM_QUOTA = 2;
+export const FORM_FALLBACK = '家常';
 
 export function formOf(name) {
-  for (const suffix of FORM_SUFFIXES) {
-    if (name.endsWith(suffix)) return suffix;
+  for (const rule of FORM_RULES) {
+    const sep = rule.indexOf(':');
+    const label = rule.slice(0, sep);
+    const marks = rule.slice(sep + 1).split(',');
+    for (const m of marks) {
+      if (name.indexOf(m) >= 0) return label;
+    }
   }
-  return '其他';
+  return FORM_FALLBACK;
 }
 
 // ==================== 硬约束 ====================
@@ -265,7 +275,8 @@ export function buildCandidates(scored, conditions) {
     if (used.has(item.dish.name)) continue;
     const form = formOf(item.dish.name);
     const cur = perForm.get(form) || 0;
-    if (form !== '其他' && cur >= FORM_QUOTA) continue;
+    // S13：兜底类（家常）豁免配额 —— 它是「没有明确烹饪方式」的收容类，限流会过度压缩候选池。
+    if (form !== '家常' && cur >= FORM_QUOTA) continue;
     perForm.set(form, cur + 1);
     used.add(item.dish.name);
     picked.push(item);

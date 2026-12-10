@@ -87,10 +87,14 @@ export class RecommendService {
   private static readonly MAX_RERANK_CANDIDATES: number = 12;
 
   /**
-   * 菜品形态后缀（用于候选窗口的同形态配额）。
-   * 与 tools/eval/lib/kitchen.mjs 的 FORM_SUFFIXES 必须逐字一致，否则评测与 App 会分叉。
+   * 菜品形态规则：有序匹配，格式「形态:标记1,标记2,...」。
+   * 顺序即优先级：先主食（蛋炒饭算主食，不算炒），再按烹饪方式，最后按品类。
+   * 必须与 tools/eval/lib/engine.mjs 的 FORM_RULES 逐字一致（verify 会直接比对两侧）。
+   *
+   * 为什么从后缀改成规则：旧后缀表只覆盖 12 个结尾，499 道菜里 58.5% 落进兜底类，
+   * 于是「鸡蛋羹 / 虾仁蒸蛋 / 肉末蒸蛋」被判成三种不同形态（S7 的 S42 场景暴露）。
    */
-  private static readonly FORM_SUFFIXES: string[] = ['沙拉', '汤', '粥', '面', '饭', '饼', '饺', '包', '粉', '锅', '卷', '串'];
+  private static readonly FORM_RULES: string[] = ['主食:饭,面,粉,粥,饼,饺,包,馒头,花卷,馍,馄饨,烧麦,米线,河粉', '汤羹:汤,羹', '凉菜:沙拉,凉拌', '蒸:蒸', '炒:炒,爆,溜,熘,煸', '炖煮:炖,焖,煲,煮,汆,涮,煨,干锅,砂锅,回锅', '煎烤:煎,炸,烤,铁板,手抓', '烧卤:红烧,卤,酱,烧,烩,白灼', '甜品:奶昔,酸奶,奶碗,布丁,甜,杯'];
   /** 每种形态在候选窗口里最多占几个名额 */
   private static readonly FORM_QUOTA: number = 2;
 
@@ -535,7 +539,9 @@ export class RecommendService {
       const form = RecommendService.formOf(item.dish.name);
       const current: number | undefined = formCount.get(form);
       const used: number = current === undefined ? 0 : current;
-      if (form !== '其他' && used >= RecommendService.FORM_QUOTA) {
+      // S13：兜底类（家常）豁免配额 —— 它是「没有明确烹饪方式」的收容类，
+      // 若也限流会过度压缩候选池（实测候选覆盖率 0.300 → 0.217），得不偿失。
+      if (form !== '家常' && used >= RecommendService.FORM_QUOTA) {
         continue;
       }
       usedNames.add(item.dish.name);
@@ -570,16 +576,21 @@ export class RecommendService {
   }
 
   /**
-   * 菜品形态：按菜名结尾判定（结尾比包含更可靠 ——「干锅手撕包菜」结尾是"菜"，
-   * 不会被误判成"包"这一类）。与 tools/eval/lib/kitchen.mjs 的 formOf 必须保持一致。
+   * 菜品形态：按有序规则匹配（先主食，再烹饪方式，最后品类），兜底为「家常」。
+   * 与 tools/eval/lib/engine.mjs 的 formOf 逐字对应。
    */
   private static formOf(name: string): string {
-    for (const suffix of RecommendService.FORM_SUFFIXES) {
-      if (name.endsWith(suffix)) {
-        return suffix;
+    for (const rule of RecommendService.FORM_RULES) {
+      const sep: number = rule.indexOf(':');
+      const label: string = rule.substring(0, sep);
+      const marks: string[] = rule.substring(sep + 1).split(',');
+      for (const m of marks) {
+        if (name.indexOf(m) >= 0) {
+          return label;
+        }
       }
     }
-    return '其他';
+    return '家常';
   }
 
   /** 生成给模型的用户画像摘要（自然语言，控制长度） */

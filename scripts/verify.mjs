@@ -361,6 +361,25 @@ if (fs.existsSync(demoFile)) {
   }
 }
 
+// ---------- 10. 形态规则两侧一致（App 与评测不能分叉） ----------
+// 为什么值得一条门禁：形态判定直接决定"三道菜是否不同形态"这条承诺。
+// App 与评测各有一份字面量，任何一侧改了另一侧没改，评测就不再反映 App 的真实行为。
+{
+  const evalSrc = fs.readFileSync(path.join(ROOT, 'tools/eval/lib/engine.mjs'), 'utf8');
+  const appSrc = fs.readFileSync(
+    path.join(ROOT, 'entry/src/main/ets/service/RecommendService.ets'), 'utf8');
+  const em = evalSrc.match(/export const FORM_RULES = \[([^\]]*)\]/);
+  const am = appSrc.match(/FORM_RULES: string\[\] = \[([^\]]*)\]/);
+  const norm = (s) => (s || '').replace(/\s+/g, '').replace(/"/g, "'");
+  if (!em || !am) {
+    fail('形态规则：App 或评测侧找不到 FORM_RULES 字面量');
+  } else if (norm(em[1]) !== norm(am[1])) {
+    fail('形态规则两侧不一致：评测与被测 App 会分叉（改一侧必须同步另一侧）');
+  } else {
+    ok('形态规则两侧一致（' + (em[1].split(':').length - 1) + ' 条规则）');
+  }
+}
+
 // ---------- 输出 ----------
 console.log('=== 仓库自检 ===');
 for (const n of notes) console.log(`  ✅ ${n}`);
