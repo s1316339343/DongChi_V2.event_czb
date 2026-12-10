@@ -263,6 +263,11 @@ try {
       if (fs.existsSync(APP_BACKUP)) { fs.unlinkSync(APP_BACKUP); }
     }
     log('已还原 build-profile.json5（工作区不含签名口令）' + (appOriginal !== '' ? ' 与 bundleName' : ''));
+    if (appOriginal !== '') {
+      console.warn('[build-signed] ⚠️  本次是用另一个 bundleName 构建的，entry/build 缓存里现在是那个包名的产物。\n'
+        + '            下次在 DevEco Studio 里 Run 之前请先 Build → Clean Project（或删掉 entry/build 与 .hvigor），\n'
+        + '            否则可能复用错缓存，装出来的 App 启动即白屏。');
+    }
   } catch (e) {
     console.error('[build-signed] 严重：还原 build-profile.json5 失败，请手动恢复：' + e.message);
   }
