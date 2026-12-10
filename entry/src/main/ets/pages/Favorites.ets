@@ -182,36 +182,34 @@ struct Favorites {
       // E6：统一顶部栏；「全部删除」作为右侧动作传入
       Row() {
         Text('‹ 返回')
-          .fontSize(15)
+          .fontSize(16)
           .fontColor('#1A1A1A')
-          .width(64)
-          .textAlign(TextAlign.Start)
-          .padding({ top: 10, bottom: 10 })
+          .padding({ left: 4, right: 12, top: 8, bottom: 8 })
           .onClick(() => {
             this.getUIContext().getRouter().back();
           })
-        Column() {
-          Text('我的收藏')
-            .fontSize(17)
-            .fontWeight(FontWeight.Medium)
-            .fontColor('#1A1A1A')
+        Blank()
+        Text('我的收藏')
+          .fontSize(17)
+          .fontWeight(FontWeight.Medium)
+          .fontColor('#1A1A1A')
+        Blank()
+        // 右侧动作：固定宽度，保证标题居中
+        Row() {
+          Text('全部删除')
+            .fontSize(13)
+            .fontColor('#C62828')
+            .padding({ left: 8, right: 4, top: 8, bottom: 8 })
+            .onClick(() => {
+              this.confirmRemoveAll();
+            })
         }
-        .layoutWeight(1)
-        .alignItems(HorizontalAlign.Center)
-        Text('全部删除')
-          .fontSize(13)
-          .fontColor('#C62828')
-          .width(64)
-          .textAlign(TextAlign.End)
-          .padding({ top: 10, bottom: 10 })
-          .onClick(() => {
-            this.confirmRemoveAll();
-          })
+        .width(56)
+        .justifyContent(FlexAlign.End)
       }
       .width('100%')
-      .height(52)
+      .height(48)
       .padding({ left: 12, right: 12 })
-      .alignItems(VerticalAlign.Center)
 
       // ========== 内容区 ==========
       if (this.isLoading) {

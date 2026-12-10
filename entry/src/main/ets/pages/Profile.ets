@@ -24,30 +24,24 @@ struct Profile {
         // 顶部导航栏
         Row() {
           Text('‹ 返回')
-            .fontSize(15)
+            .fontSize(16)
             .fontColor('#1A1A1A')
-            .width(64)
-            .textAlign(TextAlign.Start)
-            .padding({ top: 10, bottom: 10 })
+            .padding({ left: 4, right: 12, top: 8, bottom: 8 })
             .onClick(() => {
               this.getUIContext().getRouter().back();
             })
-          Column() {
-            Text('我的')
-              .fontSize(17)
-              .fontWeight(FontWeight.Medium)
-              .fontColor('#1A1A1A')
-          }
-          .layoutWeight(1)
-          .alignItems(HorizontalAlign.Center)
-          Text(' ')
-            .fontSize(15)
-            .width(64)
+          Blank()
+          Text('我的')
+            .fontSize(17)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#1A1A1A')
+          Blank()
+          // 右侧等宽占位，保证标题真正居中
+          Row().width(56).height(40)
         }
         .width('100%')
-        .height(52)
+        .height(48)
         .padding({ left: 12, right: 12 })
-        .alignItems(VerticalAlign.Center)
 
         // 头像/用户区域 - 点击查看个人资料
         Column() {
@@ -117,9 +111,9 @@ struct Profile {
               buttons: [{ text: '确定', color: $r('app.color.app_primary') }]
             });
           })
-          this.menuItem('📖', '关于懂吃', 'v2.0.1 · 构建 U1c', () => {
+          this.menuItem('📖', '关于懂吃', 'v2.0.0', () => {
             this.getUIContext().getPromptAction().showDialog({
-              message: '懂吃 v2.0.1（构建 U1c）\n检索增强的饮食决策系统：本地确定性检索负责硬约束，云端大模型只做候选内排序与理由生成；' +
+              message: '懂吃 v2.0.0\n检索增强的饮食决策系统：本地确定性检索负责硬约束，云端大模型只做候选内排序与理由生成；' +
                 '未配置 Key 或断网时自动降级本地引擎，功能不中断。',
               buttons: [{ text: '确定', color: $r('app.color.app_primary') }]
             });

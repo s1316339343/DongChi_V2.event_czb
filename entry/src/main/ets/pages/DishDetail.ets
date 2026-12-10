@@ -131,30 +131,24 @@ struct DishDetail {
       // 顶部返回栏
       Row() {
         Text('‹ 返回')
-          .fontSize(15)
+          .fontSize(16)
           .fontColor('#1A1A1A')
-          .width(64)
-          .textAlign(TextAlign.Start)
-          .padding({ top: 10, bottom: 10 })
+          .padding({ left: 4, right: 12, top: 8, bottom: 8 })
           .onClick(() => {
             this.getUIContext().getRouter().back();
           })
-        Column() {
-          Text('菜品详情')
-            .fontSize(17)
-            .fontWeight(FontWeight.Medium)
-            .fontColor('#1A1A1A')
-        }
-        .layoutWeight(1)
-        .alignItems(HorizontalAlign.Center)
-        Text(' ')
-          .fontSize(15)
-          .width(64)
+        Blank()
+        Text('菜品详情')
+          .fontSize(17)
+          .fontWeight(FontWeight.Medium)
+          .fontColor('#1A1A1A')
+        Blank()
+        // 右侧等宽占位，保证标题真正居中
+        Row().width(56).height(40)
       }
       .width('100%')
-      .height(52)
+      .height(48)
       .padding({ left: 12, right: 12 })
-      .alignItems(VerticalAlign.Center)
 
       Scroll() {
         Column() {
