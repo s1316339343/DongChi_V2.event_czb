@@ -433,7 +433,7 @@ struct DietDashboard {
       const ly = cy + labelR * Math.sin(midAngle);
       const pct = Math.round((item.value / total) * 100);
       if (pct >= 5) {
-        canvas.font = '18px sans-serif';
+        canvas.font = Math.round(this.getUIContext().vp2px(16)) + 'px sans-serif';
         canvas.fillStyle = this.palette.onArc;
         canvas.textAlign = 'center';
         canvas.textBaseline = 'middle';
@@ -460,7 +460,7 @@ struct DietDashboard {
     const count = labels.length;
 
     // 标题
-    canvas.font = '18px sans-serif';
+    canvas.font = Math.round(this.getUIContext().vp2px(16)) + 'px sans-serif';
     canvas.fillStyle = this.palette.textPrimary;
     canvas.textAlign = 'center';
     canvas.textBaseline = 'top';
@@ -472,7 +472,7 @@ struct DietDashboard {
       const barLen = (values[i] / maxVal) * maxBarLen;
 
       // 排名数字
-      canvas.font = '17px sans-serif';
+      canvas.font = Math.round(this.getUIContext().vp2px(14)) + 'px sans-serif';
       canvas.fillStyle = this.palette.textMuted;
       canvas.textAlign = 'end';
       canvas.textBaseline = 'middle';
@@ -495,7 +495,7 @@ struct DietDashboard {
       }
 
       // 菜品名（在柱体右侧或内部）
-      canvas.font = '17px sans-serif';
+      canvas.font = Math.round(this.getUIContext().vp2px(14)) + 'px sans-serif';
       canvas.fillStyle = barLen > 80 ? '#FFFFFF' : '#2D2D2D';
       canvas.textAlign = barLen > 80 ? 'end' : 'start';
       canvas.textBaseline = 'middle';
@@ -504,7 +504,7 @@ struct DietDashboard {
       canvas.fillText(displayName, textX, y + barWidth / 2);
 
       // 数值标签
-      canvas.font = '15px sans-serif';
+      canvas.font = Math.round(this.getUIContext().vp2px(13)) + 'px sans-serif';
       canvas.fillStyle = this.palette.textSecondary;
       canvas.textAlign = 'start';
       const textWidth: number = canvas.measureText(displayName).width || 0;
@@ -525,7 +525,7 @@ struct DietDashboard {
     canvas.clearRect(0, 0, canvas.width, canvas.height);
 
     if (data.length < 2) {
-      canvas.font = '18px sans-serif';
+      canvas.font = Math.round(this.getUIContext().vp2px(16)) + 'px sans-serif';
       canvas.fillStyle = this.palette.textMuted;
       canvas.textAlign = 'center';
       canvas.textBaseline = 'middle';
@@ -544,7 +544,7 @@ struct DietDashboard {
     const plotY = chartY + padding.top;
 
     // 标题
-    canvas.font = '18px sans-serif';
+    canvas.font = Math.round(this.getUIContext().vp2px(16)) + 'px sans-serif';
     canvas.fillStyle = this.palette.textPrimary;
     canvas.textAlign = 'center';
     canvas.fillText('平均花费趋势', chartX + chartW / 2, chartY + 9);
@@ -565,7 +565,7 @@ struct DietDashboard {
 
     // Y轴刻度
     const ySteps = 4;
-    canvas.font = '14px sans-serif';
+    canvas.font = Math.round(this.getUIContext().vp2px(12)) + 'px sans-serif';
     canvas.fillStyle = this.palette.textMuted;
     canvas.textAlign = 'end';
     canvas.textBaseline = 'middle';
@@ -583,7 +583,7 @@ struct DietDashboard {
     }
 
     // X轴标签
-    canvas.font = '15px sans-serif';
+    canvas.font = Math.round(this.getUIContext().vp2px(13)) + 'px sans-serif';
     canvas.fillStyle = this.palette.textSecondary;
     canvas.textAlign = 'center';
     canvas.textBaseline = 'top';
@@ -620,7 +620,7 @@ struct DietDashboard {
       canvas.fill();
 
       // 标签
-      canvas.font = '15px sans-serif';
+      canvas.font = Math.round(this.getUIContext().vp2px(13)) + 'px sans-serif';
       canvas.fillStyle = this.palette.textPrimary;
       canvas.textAlign = 'center';
       canvas.textBaseline = 'bottom';
@@ -653,7 +653,7 @@ struct DietDashboard {
     const plotY = chartY + padding.top;
 
     // 标题
-    canvas.font = '18px sans-serif';
+    canvas.font = Math.round(this.getUIContext().vp2px(16)) + 'px sans-serif';
     canvas.fillStyle = this.palette.textPrimary;
     canvas.textAlign = 'center';
     canvas.fillText(title, chartX + chartW / 2, chartY + 9);
@@ -680,7 +680,7 @@ struct DietDashboard {
       canvas.fillRect(x, y, barW, barH);
 
       // 数值
-      canvas.font = '18px sans-serif';
+      canvas.font = Math.round(this.getUIContext().vp2px(16)) + 'px sans-serif';
       canvas.fillStyle = this.palette.textPrimary;
       canvas.textAlign = 'center';
       canvas.textBaseline = 'bottom';
@@ -689,7 +689,7 @@ struct DietDashboard {
       // X轴标签
       canvas.fillStyle = this.palette.textSecondary;
       canvas.textBaseline = 'top';
-      canvas.font = '15px sans-serif';
+      canvas.font = Math.round(this.getUIContext().vp2px(13)) + 'px sans-serif';
       canvas.fillText(labels[i], x + barW / 2, plotY + plotH + 8);
     }
   }
@@ -867,8 +867,11 @@ struct DietDashboard {
                     .onReady(() => {
                       const labels = this.topDishes.map(d => d.icon + ' ' + d.name);
                       const values = this.topDishes.map(d => d.count);
+                      // U7：颜色不承载信息 → 统一主色，仅第 1 名高亮（此前每条一色是纯噪音）
+                      const barColors: string[] = values.map((v: number, i: number) =>
+                        i === 0 ? '#FF6B35' : '#F5B79A');
                       this.drawHorizontalBarChart(
-                        this.topDishCtx, labels, values, CHART_COLORS,
+                        this.topDishCtx, labels, values, barColors,
                         30, 40, 32, 10, this.topDishCtx.width - 100, ''
                       );
                     })
