@@ -232,6 +232,8 @@ struct FridgePage {
         }
       }
       .width('100%')
+      // U4：与其它页一致 —— 顶部留 40vp 避开状态栏（此前没有，返回箭头与标题被状态栏压住）
+      .margin({ top: 40 })
       .padding({ left: 20, right: 20, top: 16, bottom: 16 })
       .alignItems(VerticalAlign.Center)
 
