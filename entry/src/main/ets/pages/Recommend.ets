@@ -791,14 +791,14 @@ struct Recommend {
           })
 
           if (this.noteExpanded || this.showDetail) {
+            Row() {
             TextInput({
               placeholder: '如：两个人吃，冰箱里还有鸡蛋和番茄，今天不太想动手',
               text: this.userNote
             })
-              .width('100%')
+              .layoutWeight(1)
               .height(42)
               .fontSize(13)
-              .margin({ top: 8 })
               .backgroundColor($r('app.color.surface_subtle'))
               .borderRadius(10)
               .maxLength(60)
@@ -806,30 +806,32 @@ struct Recommend {
                 this.userNote = value;
               })
 
-            Row() {
-              Text('这段描述会随候选菜品一起交给 AI，用于生成更贴合你处境的理由')
-                .fontSize(11)
-                .fontColor($r('app.color.text_light'))
-                .layoutWeight(1)
-                .lineHeight(15)
-
-              Button() {
-                Text('应用')
-                  .fontSize(12)
-                  .fontColor(Color.White)
-              }
-              .height(30)
-              .backgroundColor($r('app.color.app_primary'))
-              .borderRadius(15)
-              .margin({ left: 8 })
-              .onClick(() => {
-                // 重新走一遍推荐，让新描述参与重排
-                this.fetchAIRecommendations(undefined, false);
-              })
+            // U10：应用按钮与输入框同一行；说明文字下移独占一行（原先三者挤在一起）
+            Button() {
+              Text('应用')
+                .fontSize(12)
+                .fontColor(Color.White)
+            }
+            .height(42)
+            .backgroundColor($r('app.color.app_primary'))
+            .borderRadius(12)
+            .margin({ left: 8 })
+            .onClick(() => {
+              // 重新走一遍推荐，让新描述参与重排
+              this.fetchAIRecommendations(undefined, false);
+            })
             }
             .width('100%')
             .margin({ top: 8 })
             .alignItems(VerticalAlign.Center)
+
+            Text('这段描述会随候选菜品一起交给 AI，用于生成更贴合你处境的理由')
+              .fontSize(11)
+              .fontColor($r('app.color.text_light'))
+              .lineHeight(15)
+              .width('100%')
+              .margin({ top: 6 })
+              .padding({ left: 4 })
           }
         }
         .width('100%')
@@ -1026,9 +1028,15 @@ struct Recommend {
                 .fontSize(11)
                 .fontColor($r('app.color.text_secondary'))
                 .layoutWeight(1)
+                .maxLines(2)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .margin({ right: 6 })
+              // U9：耗时列固定宽度右对齐——原先文案换行后 0ms 会被挤到第二行、与左侧错位
               Text(t.ms.toString() + 'ms')
                 .fontSize(9)
                 .fontColor($r('app.color.text_light'))
+                .width(40)
+                .textAlign(TextAlign.End)
             }
             .width('100%')
             .margin({ bottom: 4 })

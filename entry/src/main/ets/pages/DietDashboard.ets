@@ -409,6 +409,30 @@ struct DietDashboard {
   /**
    * 绘制饼图
    */
+  /** U8：有数据（count > 0）的口味数量——用于判断要不要画饼 */
+  activeCategoryCount(): number {
+    let n = 0;
+    for (const s of this.categoryStats) {
+      if (s.count > 0) {
+        n++;
+      }
+    }
+    return n;
+  }
+
+  /** U8：占比最高的口味文案，如「家常清淡 16」 */
+  topCategoryLabel(): string {
+    let bestName: string = '-';
+    let bestCount: number = -1;
+    for (const s of this.categoryStats) {
+      if (s.count > bestCount) {
+        bestCount = s.count;
+        bestName = s.name;
+      }
+    }
+    return bestName + ' ' + bestCount;
+  }
+
   drawPieChart(canvas: CanvasRenderingContext2D, data: PieSlice[],
     cx: number, cy: number, radius: number): void {
     const total = data.reduce((s, d) => s + d.value, 0);
@@ -806,6 +830,22 @@ struct DietDashboard {
                     .margin({ bottom: 12 })
                     .padding({ left: 8 })
 
+                  // U8：只有一类口味时，100% 单色饼图信息量极低 → 换成大数字 + 文案
+                  if (this.activeCategoryCount() <= 1) {
+                    Column() {
+                      Text(this.topCategoryLabel())
+                        .fontSize(22)
+                        .fontWeight(FontWeight.Bold)
+                        .fontColor($r('app.color.app_primary'))
+                      Text('次决策（暂无其他口味）')
+                        .fontSize(13)
+                        .fontColor($r('app.color.text_light'))
+                        .margin({ top: 4 })
+                    }
+                    .width('100%')
+                    .padding({ top: 12, bottom: 12 })
+                    .alignItems(HorizontalAlign.Center)
+                  } else {
                   Row() {
                     // 饼图（居中）
                     Canvas(this.pieCtx)
@@ -822,6 +862,7 @@ struct DietDashboard {
                   }
                   .width('100%')
                   .justifyContent(FlexAlign.Center)
+                  }
 
                   // 图例列表（文字形式）
                   Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Start }) {

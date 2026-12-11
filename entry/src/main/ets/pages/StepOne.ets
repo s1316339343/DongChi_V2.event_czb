@@ -98,7 +98,7 @@ struct StepOne {
       }
       .width('80%')
       .height(52)
-      .backgroundColor('#7C4DFF')
+      .backgroundColor($r('app.color.app_primary'))
       .borderRadius(26)
       .margin({ bottom: 16 })
       .shadow({ radius: 10, color: 'rgba(124,77,255,0.35)', offsetY: 4 })
@@ -123,11 +123,12 @@ struct StepOne {
         Text('下一步 →')
           .fontSize(18)
           .fontWeight(FontWeight.Medium)
-          .fontColor(this.selectedCategory >= 0 ? Color.White : $r('app.color.text_light'))
+          // U11：禁用态用「浅橙底 + 深橙字」，原先浅灰底浅灰字几乎看不见
+        .fontColor(this.selectedCategory >= 0 ? Color.White : $r('app.color.app_primary'))
       }
       .width('80%')
       .height(52)
-      .backgroundColor(this.selectedCategory >= 0 ? $r('app.color.app_primary') : $r('app.color.surface_muted'))
+      .backgroundColor(this.selectedCategory >= 0 ? $r('app.color.app_primary') : 'rgba(255,107,53,0.18)')
       .borderRadius(26)
       .margin({ bottom: 56 })
       .enabled(this.selectedCategory >= 0)
