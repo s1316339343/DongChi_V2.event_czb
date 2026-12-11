@@ -761,22 +761,21 @@ struct Recommend {
             Text('💬')
               .fontSize(14)
               .margin({ right: 6 })
-            Text(this.noteExpanded ? '补充说明（帮你推荐得更准）' : '补充说明')
+            Text('补充说明（帮你推荐得更准）')
               .fontSize(13)
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.text_secondary'))
-            Blank()
-            Text(this.noteExpanded ? '收起' : '展开')
-              .fontSize(12)
-              .fontColor($r('app.color.app_primary'))
           }
           .width('100%')
           .alignItems(VerticalAlign.Center)
           .onClick(() => {
-            this.noteExpanded = !this.noteExpanded;
+            // U3d：详情视图固定展开，点击不再切换
+            if (!this.showDetail) {
+              this.noteExpanded = !this.noteExpanded;
+            }
           })
 
-          if (this.noteExpanded) {
+          if (this.noteExpanded || this.showDetail) {
             TextInput({
               placeholder: '如：两个人吃，冰箱里还有鸡蛋和番茄，今天不太想动手',
               text: this.userNote
@@ -1037,16 +1036,17 @@ struct Recommend {
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.text_primary'))
             Blank()
-            Text(this.showExplain ? '收起' : '展开')
-              .fontSize(11)
-              .fontColor($r('app.color.app_primary'))
+            Text('')
           }
           .width('100%')
           .onClick(() => {
-            this.showExplain = !this.showExplain;
+            // U3d：详情视图固定展开，点击不再切换
+            if (!this.showDetail) {
+              this.showExplain = !this.showExplain;
+            }
           })
 
-          if (this.showExplain) {
+          if (this.showExplain || this.showDetail) {
             Column() {
               Text('菜品库 ' + this.exTotal + ' 道')
                 .fontSize(11)
@@ -1130,6 +1130,9 @@ struct Recommend {
           .borderRadius(12)
           .onClick(() => {
             this.showDetail = true;
+            // U3d：详情视图不需要用户再点一次「展开」，进入即全部展开
+            this.noteExpanded = true;
+            this.showExplain = true;
           })
         }
       // ===== 推荐优先级切换按钮 =====
