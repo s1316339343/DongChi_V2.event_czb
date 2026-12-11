@@ -539,21 +539,32 @@ struct StepThree {
   @Builder
   ingredientTag(item: string) {
     Row() {
-      // U2：✓ 的槽位**固定宽度且始终占位**（未选中时透明），
-      // 否则选中后标签会变宽约 13vp，Flex(Wrap) 整行重排，用户看到"标签跳行"。
-      Text('✓')
-        .fontSize(11)
-        .fontColor(Color.White)
-        .width(13)
-        .textAlign(TextAlign.Center)
-        .opacity(this.selectedIngredients.indexOf(item) >= 0 ? 1 : 0)
-        .margin({ right: 1 })
+      // U2：待选/已选占用同一个 14vp 槽位，用 opacity 切换，尺寸不变 → 不会重排。
+      // 未选中：空心圆圈（一眼看出可点）；选中：白色对勾（更有确认感）。
+      Stack() {
+        Circle()
+          .width(12)
+          .height(12)
+          .fill(Color.Transparent)
+          .stroke($r('app.color.text_light'))
+          .strokeWidth(1)
+          .opacity(this.selectedIngredients.indexOf(item) >= 0 ? 0 : 1)
+
+        Text('✓')
+          .fontSize(11)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(Color.White)
+          .opacity(this.selectedIngredients.indexOf(item) >= 0 ? 1 : 0)
+      }
+      .width(14)
+      .height(14)
+      .margin({ right: 5 })
 
       Text(item)
         .fontSize(13)
         .fontColor(this.selectedIngredients.indexOf(item) >= 0 ? Color.White : $r('app.color.text_secondary'))
     }
-    .padding({ top: 6, bottom: 6, left: 12, right: 12 })
+    .padding({ top: 6, bottom: 6, left: 8, right: 12 })
     .backgroundColor(this.selectedIngredients.indexOf(item) >= 0 ?
       $r('app.color.app_primary') : $r('app.color.card_bg'))
     .borderRadius(16)
