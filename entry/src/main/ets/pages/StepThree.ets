@@ -169,6 +169,14 @@ struct StepThree {
             .fontSize(13)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.app_primary'))
+          // U2：那一排是可横向滑动的，右端被裁属于正常截断；超过 6 个时给出提示，
+          // 避免用户以为界面坏了。
+          if (this.selectedIngredients.length > 6) {
+            Text('· 左右滑动查看全部')
+              .fontSize(11)
+              .fontColor($r('app.color.text_light'))
+              .margin({ left: 6 })
+          }
           Blank()
           Text('清空')
             .fontSize(12)
@@ -531,9 +539,14 @@ struct StepThree {
   @Builder
   ingredientTag(item: string) {
     Row() {
-      Text(this.selectedIngredients.indexOf(item) >= 0 ? '✓ ' : '')
+      // U2：✓ 的槽位**固定宽度且始终占位**（未选中时透明），
+      // 否则选中后标签会变宽约 13vp，Flex(Wrap) 整行重排，用户看到"标签跳行"。
+      Text('✓')
         .fontSize(11)
         .fontColor(Color.White)
+        .width(13)
+        .textAlign(TextAlign.Center)
+        .opacity(this.selectedIngredients.indexOf(item) >= 0 ? 1 : 0)
         .margin({ right: 1 })
 
       Text(item)
