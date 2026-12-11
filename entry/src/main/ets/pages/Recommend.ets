@@ -49,6 +49,8 @@ struct Recommend {
   @State userNote: string = '';
   /** 补充说明输入区是否展开 */
   @State noteExpanded: boolean = false;
+  /** U3：是否处于「决策详情」视图 */
+  @State showDetail: boolean = false;
 
   // ====== AI 决策过程可视化（三阶段 + 流式输出） ======
   /** 当前阶段：1 本地检索 / 2 云端重排 / 3 结构校验；0 表示尚未开始 */
@@ -677,6 +679,7 @@ struct Recommend {
   build() {
     Column() {
       // 顶部
+      if (!this.showDetail) {
       Row() {
         this.stepDot(true)
         this.stepLine(true)
@@ -719,7 +722,38 @@ struct Recommend {
         .margin({ bottom: 20 })
         .textAlign(TextAlign.Center)
         .padding({ left: 16, right: 16 })
+      }
 
+      // U3：详情视图（默认收起）。点摘要行进入，有返回，内容全在这里
+      if (this.showDetail) {
+        Scroll() {
+          Column() {
+            // 详情视图顶部栏（顶部留 40vp 避开状态栏）
+            Row() {
+              Text('‹ 返回')
+                .fontSize(15)
+                .fontColor('#1A1A1A')
+                .width(64)
+                .textAlign(TextAlign.Start)
+                .onClick(() => {
+                  this.showDetail = false;
+                })
+              Column() {
+                Text('决策详情')
+                  .fontSize(17)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor('#1A1A1A')
+              }
+              .layoutWeight(1)
+              .alignItems(HorizontalAlign.Center)
+              Text('  ')
+                .fontSize(15)
+                .width(64)
+            }
+            .width('100%')
+            .margin({ top: 40, bottom: 8 })
+            .padding({ left: 12, right: 12 })
+            .alignItems(VerticalAlign.Center)
       // ===== 补充说明输入（喂给云端重排的软信息）=====
       if (!this.isLoading && this.dishes.length > 0) {
         Column() {
@@ -1055,8 +1089,49 @@ struct Recommend {
         .borderRadius(12)
         .margin({ left: 16, right: 16, bottom: 12 })
       }
+          }
+          .width('100%')
+          .padding({ bottom: 24 })
+          .alignItems(HorizontalAlign.Start)
+        }
+        .width('100%')
+        .layoutWeight(1)
+        .align(Alignment.Top)
+        .scrollBar(BarState.Off)
+      }
 
 
+      // U3：默认视图 —— 先给一行摘要入口，其余空间全部留给菜品
+      if (!this.showDetail) {
+        if (!this.isLoading && this.dishes.length > 0) {
+          Row() {
+            Text('🧭')
+              .fontSize(14)
+            Text('决策详情')
+              .fontSize(13)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.app_primary'))
+              .margin({ left: 6 })
+            Text(this.detailSummary())
+              .fontSize(12)
+              .fontColor($r('app.color.text_light'))
+              .margin({ left: 6 })
+              .layoutWeight(1)
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+            Text('›')
+              .fontSize(16)
+              .fontColor($r('app.color.text_disabled'))
+          }
+          .width('100%')
+          .padding({ left: 16, right: 16, top: 10, bottom: 10 })
+          .margin({ left: 16, right: 16, bottom: 12 })
+          .backgroundColor($r('app.color.card_bg'))
+          .borderRadius(12)
+          .onClick(() => {
+            this.showDetail = true;
+          })
+        }
       // ===== 推荐优先级切换按钮 =====
       if (!this.isLoading && this.dishes.length > 0) {
         Row() {
@@ -1337,6 +1412,7 @@ struct Recommend {
         })
         .enabled(!this.isLoading)
       }
+      }
     }
     .width('100%')
     .height('100%')
@@ -1596,6 +1672,21 @@ struct Recommend {
       .stroke(active ? $r('app.color.app_primary') : $r('app.color.step_inactive'))
       .strokeWidth(2)
       .margin({ left: 6, right: 6 })
+  }
+
+  /** U3：摘要行文字，过长由 UI 省略 */
+  detailSummary(): string {
+    const parts: string[] = [];
+    if (this.toolTraces.length > 0) {
+      parts.push(this.toolTraces.length + ' 步工具调用');
+    }
+    if (this.prefSummary !== null) {
+      parts.push('已学习 ' + this.prefSummary.learned + ' 次决策');
+    }
+    if (this.userNote.length > 0) {
+      parts.push('含补充说明');
+    }
+    return parts.length === 0 ? '' : '· ' + parts.join(' · ');
   }
 
   // 导航到菜品详情页
