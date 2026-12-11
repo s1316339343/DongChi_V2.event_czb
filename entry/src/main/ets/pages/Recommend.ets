@@ -822,7 +822,7 @@ struct Recommend {
         .padding({ left: 16, right: 16, top: 10, bottom: 10 })
         .backgroundColor($r('app.color.card_bg'))
         .borderRadius(12)
-        .margin({ left: 20, right: 20, bottom: 12 })
+        .margin({ bottom: 12 })
       }
 
       // 本地推荐提示条（降级模式时显示）
