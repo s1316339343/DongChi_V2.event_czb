@@ -1,0 +1,129 @@
+{
+  "generatedAt": "2026-12-11T13:45:10.166Z",
+  "scenario": "S07",
+  "candidates": [
+    "可乐鸡翅",
+    "酸辣土豆丝",
+    "宫保鸡丁",
+    "蚂蚁上树",
+    "麻婆豆腐",
+    "小炒肉",
+    "干煸四季豆",
+    "红烧茄子",
+    "蒜苗回锅肉",
+    "上汤娃娃菜",
+    "蒜蓉豆角",
+    "冬瓜薏米汤"
+  ],
+  "note": "mock 注入演练；D1 为代码路径，其余为实测。真机 UI 文案需人工确认。",
+  "results": [
+    {
+      "id": "D1",
+      "name": "未配置 Key（本地直连）",
+      "how": "代码路径：CloudAiService.isConfigured() → false → RecommendService 走 FALLBACK 阶段",
+      "expect": "不发请求，直接走本地引擎；界面提示\"未配置 Key，本次由本地引擎完成\"",
+      "mode": "",
+      "observed": "未发请求（App 侧判定无 Key 时直接走本地路径）",
+      "degraded": "是（本地引擎）",
+      "latencyMs": 0,
+      "userSees": "未配置 Key，本次由本地引擎完成",
+      "source": "代码路径（CloudAiService.isConfigured + RecommendService FALLBACK）"
+    },
+    {
+      "id": "D1b",
+      "name": "用户在设置中关闭 AI",
+      "how": "代码路径：CloudAiService.isConfigured() 里先判 aiEnabled → false → RecommendService 走 FALLBACK",
+      "expect": "不发请求，直接走本地引擎；界面提示\"已关闭云端 AI，本次由本地引擎完成\"",
+      "mode": "",
+      "observed": "未发请求（App 侧判定无 Key 时直接走本地路径）",
+      "degraded": "是（本地引擎）",
+      "latencyMs": 0,
+      "userSees": "未配置 Key，本次由本地引擎完成",
+      "source": "代码路径（CloudAiService.isConfigured + RecommendService FALLBACK）"
+    },
+    {
+      "id": "D8",
+      "name": "免费额度用尽（403）",
+      "how": "注入 403 AllocationQuota.FreeTierOnly",
+      "expect": "不重试，降级本地；提示\"额度已用尽\"并给出下一步（关开关或充值）",
+      "mode": "freetier",
+      "observed": "403 额度类错误（HTTP 403 {\"code\":\"AllocationQuota.FreeTi）",
+      "degraded": "是（本地兜底）",
+      "latencyMs": 19,
+      "userSees": "该模型的免费额度已用尽：请关闭「仅使用免费额度」或充值，也可改用 qwen-plus",
+      "source": "演练实测（mock 注入）"
+    },
+    {
+      "id": "D2",
+      "name": "Key 无效（401）",
+      "how": "注入 401 InvalidApiKey",
+      "expect": "不重试第二次（401 不可恢复），降级本地；提示 Key 无效",
+      "mode": "badkey",
+      "observed": "401 无效 Key（HTTP 401 {\"error\":{\"code\":\"InvalidApiKey）",
+      "degraded": "是（本地兜底）",
+      "latencyMs": 4,
+      "userSees": "API Key 无效，已回退本地排序",
+      "source": "演练实测（mock 注入）"
+    },
+    {
+      "id": "D3",
+      "name": "网络不通",
+      "how": "把 baseUrl 指向不可达端口",
+      "expect": "连接失败 → 降级本地；提示网络请求失败",
+      "mode": "unreachable",
+      "observed": "连接失败（fetch failed）",
+      "degraded": "是（本地兜底）",
+      "latencyMs": 1,
+      "userSees": "网络请求失败，已回退本地排序",
+      "source": "演练实测（mock 注入）"
+    },
+    {
+      "id": "D4",
+      "name": "请求超时",
+      "how": "注入永不响应的服务 + 800ms 客户端超时",
+      "expect": "超时（默认 60s；演练用 800ms）→ 降级本地；提示请求超时",
+      "mode": "slow",
+      "observed": "超时中止（This operation was aborted）",
+      "degraded": "是（本地兜底）",
+      "latencyMs": 810,
+      "userSees": "请求超时，已回退本地排序",
+      "source": "演练实测（mock 注入）"
+    },
+    {
+      "id": "D5",
+      "name": "429 限流",
+      "how": "注入 429 Throttling",
+      "expect": "可恢复错误 → 降温重试一次；仍失败则降级本地；提示请求过于频繁",
+      "mode": "ratelimit",
+      "observed": "429 限流（HTTP 429 {\"error\":{\"code\":\"Throttling.Ra）",
+      "degraded": "是（本地兜底）",
+      "latencyMs": 4,
+      "userSees": "请求过于频繁，已回退本地排序",
+      "source": "演练实测（mock 注入）"
+    },
+    {
+      "id": "D6",
+      "name": "返回非法 JSON",
+      "how": "注入纯文本回复",
+      "expect": "解析失败 → 重试一次 → 仍失败降级本地；提示返回内容不是合法 JSON",
+      "mode": "nonjson",
+      "observed": "异常：Unexpected token '当', \"当然可以！我推荐几道\"... is not valid JSON",
+      "degraded": "是（本地兜底）",
+      "latencyMs": 2,
+      "userSees": "云端不可用，已回退本地排序",
+      "source": "演练实测（mock 注入）"
+    },
+    {
+      "id": "D7",
+      "name": "闸门全拒（幻觉菜名）",
+      "how": "注入三个清单外菜名",
+      "expect": "闸门丢弃全部候选外菜名 → 空结果 → 降级本地；幻觉不会被展示",
+      "mode": "hallucination",
+      "observed": "闸门丢弃全部：幻觉 3 / 忌口 0 / 重复 0",
+      "degraded": "是（本地兜底）",
+      "latencyMs": 2,
+      "userSees": "候选校验失败，已回退本地排序（不展示清单外的菜）",
+      "source": "演练实测（mock 注入）"
+    }
+  ]
+}
