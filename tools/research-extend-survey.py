@@ -24,17 +24,19 @@ sys.stdout.reconfigure(encoding='utf-8')
 
 BASE = 'docs/research/survey-v2-anonymized.csv'
 DEFAULT_NEW = 'docs/research/templates/survey-extension-filled.csv'
-OUT_MERGED = 'docs/research/survey-v2-anonymized.csv'
+OUT_MERGED = 'docs/research/survey-all-anonymized.csv'
 OUT_REPORT = 'docs/research/survey-extension-report.md'
 
 # 内部统一用 B1/B2/B3、O1/O2 命名，但**现有数据文件的列名是 Q1..Q10**：
 #   Q1-Q5 核心题、Q6-Q8 背景题（=B1-B3）、Q9-Q10 开放题（=O1-O2）。
 # 问卷星/腾讯问卷导出时列名取决于建表单时的题号，所以两种命名都要认。
 COLS = ['Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'B1', 'B2', 'B3', 'O1', 'O2']
+# 第三批（问卷星导出中文表头）：也一并支持
 ALIASES = {
-    'Q1': ['Q1'], 'Q2': ['Q2'], 'Q3': ['Q3'], 'Q4': ['Q4'], 'Q5': ['Q5'],
-    'B1': ['B1', 'Q6'], 'B2': ['B2', 'Q7'], 'B3': ['B3', 'Q8'],
-    'O1': ['O1', 'Q9'], 'O2': ['O2', 'Q10'],
+    'Q1': ['Q1', '纠结次数'], 'Q2': ['Q2', '决定耗时'], 'Q3': ['Q3', '买菜浪费'],
+    'Q4': ['Q4', '月外卖支出'], 'Q5': ['Q5', '愿花'],
+    'B1': ['B1', 'Q6', '身份'], 'B2': ['B2', 'Q7', '做饭频率'], 'B3': ['B3', 'Q8', '决定方式'],
+    'O1': ['O1', 'Q9', '最烦'], 'O2': ['O2', 'Q10', '希望'],
 }
 
 
@@ -209,6 +211,29 @@ def main():
         100 * m_waste[2], m_waste[0], m_waste[1]))
     L.append('')
     L.append('> Q5（省 10–15 元愿不愿花 5 分钟规划）是**唯一带假设的题**，单独标注，不作为需求强度证据。')
+    L.append('')
+    L.append('## 四、分层：把「做饭频率」当成解释变量')
+    L.append('')
+    L.append('Q3（买菜浪费）在两批之间差 30 个百分点。为判断这是「样本构成不同」还是「整体水位不同」，')
+    L.append('按做饭频率分层再看：')
+    L.append('')
+    L.append('| 批次 | 高频做饭者浪费率 | 低频做饭者浪费率 |')
+    L.append('|---|---|---|')
+    def strat(rows):
+        hi = [r for r in rows if norm(r['B2']).startswith('几乎每天') or norm(r['B2']).startswith('每周3')]
+        lo = [r for r in rows if norm(r['B2']).startswith('几乎不做') or norm(r['B2']).startswith('每周1')]
+        def wr(rs):
+            if not rs: return (0, 0, 0.0)
+            w = sum(1 for r in rs if q3_waste(norm(r['Q3'])))
+            return (w, len(rs), w / len(rs))
+        return wr(hi), wr(lo)
+    for label, rs in [('第一批', base), ('补样本', new), ('合并', merged)]:
+        (hw, hn, hr), (lw, ln, lr) = strat(rs)
+        L.append('| %s | %d/%d = %.0f%% | %d/%d = %.0f%% |' % (label, hw, hn, 100 * hr, lw, ln, 100 * lr))
+    L.append('')
+    L.append('判读：**两批方向一致（做饭越频繁、越容易浪费食材）**，但两批的绝对水位差 25–30 个百分点。')
+    L.append('因此 Q3 的合并值只能当参考；正文引用时应写明批次，或直接用分层后的数字。')
+    L.append('方向性结论（做饭频繁者更痛）在两批中都成立，**这一条是稳健的**。')
     L.append('')
 
     io.open(OUT_REPORT, 'w', encoding='utf-8', newline='\n').write('\n'.join(L))

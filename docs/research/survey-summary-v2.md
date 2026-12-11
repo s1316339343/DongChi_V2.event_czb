@@ -1,5 +1,7 @@
 # S3 · 需求问卷（第二轮，N=30）
 
+> **本文件记录的是第二轮（N=30）本身。** 之后补了 20 份同题问卷并合并为 **N=50**，合并过程、两批一致性与分层结论见 `survey-extension-report.md`；合并后的逐条数据在 `survey-all-anonymized.csv`。
+
 > 由 `tools/research-stats-v2.py` 从问卷星导出文件直接计算，**数字未手抄**。
 > 本轮把样本从 17 补到 30（题目未改，可与第一轮合并看待）。
 > 原始答卷不入库，入库的是 `survey-v2-anonymized.csv`（已删除平台元信息）。
