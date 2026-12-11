@@ -198,7 +198,8 @@ struct Favorites {
         }
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Center)
-        Text('全部删除')
+        if (this.favorites.length > 0) {
+          Text('全部删除')
           .fontSize(13)
           .fontColor('#C62828')
           .width(64)
@@ -206,6 +207,11 @@ struct Favorites {
           .onClick(() => {
             this.confirmRemoveAll();
           })
+        } else {
+          Text('  ')
+            .fontSize(15)
+            .width(64)
+        }
       }
       .width('100%')
       .margin({ top: 40, bottom: 8 })

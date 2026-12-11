@@ -266,6 +266,7 @@ struct DecisionRecords {
         }
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Center)
+        if (this.records.length > 0) {
         Text('全部删除')
           .fontSize(13)
           .fontColor('#C62828')
@@ -274,6 +275,11 @@ struct DecisionRecords {
           .onClick(() => {
             this.confirmDeleteAll();
           })
+        } else {
+          Text('  ')
+            .fontSize(15)
+            .width(64)
+        }
       }
       .width('100%')
       .margin({ top: 40, bottom: 8 })

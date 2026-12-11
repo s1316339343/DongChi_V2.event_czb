@@ -297,6 +297,8 @@ struct StepThree {
           }, (item: IngredientCategory) => item.name)
         }
         .width('100%')
+        // U6：底部留白，避免最后一行食材贴住（或被下方按钮压住）看起来被遮
+        .padding({ bottom: 20 })
       }
       .edgeEffect(EdgeEffect.Spring)
       .layoutWeight(1)
