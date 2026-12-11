@@ -1025,7 +1025,7 @@ struct Recommend {
         .padding({ left: 16, right: 16, top: 12, bottom: 12 })
         .backgroundColor($r('app.color.card_bg'))
         .borderRadius(12)
-        .margin({ left: 16, right: 16, bottom: 12 })
+        .margin({ bottom: 12 })
       }
 
       // ===== F6：为什么是这 3 道（漏斗，与复现台同口径） =====
@@ -1087,11 +1087,11 @@ struct Recommend {
         .padding({ left: 16, right: 16, top: 12, bottom: 12 })
         .backgroundColor($r('app.color.card_bg'))
         .borderRadius(12)
-        .margin({ left: 16, right: 16, bottom: 12 })
+        .margin({ bottom: 12 })
       }
           }
           .width('100%')
-          .padding({ bottom: 24 })
+          .padding({ left: 16, right: 16, bottom: 24 })
           .alignItems(HorizontalAlign.Start)
         }
         .width('100%')
@@ -1123,7 +1123,7 @@ struct Recommend {
               .fontSize(16)
               .fontColor($r('app.color.text_disabled'))
           }
-          .width('100%')
+          .width('calc(100% - 32vp)')
           .padding({ left: 16, right: 16, top: 10, bottom: 10 })
           .margin({ left: 16, right: 16, bottom: 12 })
           .backgroundColor($r('app.color.card_bg'))
