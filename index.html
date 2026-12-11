@@ -158,6 +158,16 @@
 <h2><span class="n">2</span>60 秒验证路径（按顺序点，每步都有预期结果）</h2>
 <ol class="steps">
   <li>
+    <div class="what">🔓 零依赖复现：不需要网络 / API Key / 鸿蒙设备，看完整链路重演</div>
+    <div class="expect">
+      预期：能看到一次<b>真实模型调用</b>的检索候选、模型原始输出、闸门判定与最终三道菜；
+      检索层用当前代码重新计算并与夹具逐项比对，不一致会直接标红。
+      <b>页面会写明这是回放、不是实时调用</b>——它证明"给定该次输出链路可确定性重演"，不证明"模型每次都这么答"。
+    </div>
+    <div class="link">→ <a href="tools/replay/replay-report.html">tools/replay/replay-report.html</a>（双击即开）<br>
+      或命令行：<code>node tools/replay/replay.mjs</code>　·　重新抓取：<code>node tools/replay/capture.mjs --scenario S07</code></div>
+  </li>
+  <li>
     <div class="what">双击打开复现台，走一遍三问</div>
     <div class="expect">预期：不联网也能出结果；能打开浏览器就说明"本地引擎是完整可用的推荐器"，云端只是增量。</div>
     <div class="link">→ <a href="demo/index.html">demo/index.html</a>（或下载
@@ -175,7 +185,7 @@
   </li>
   <li>
     <div class="what">跑一次仓库自检（有 Node 的话，2 分钟）</div>
-    <div class="expect">预期：10 项全绿，包括"无死代码""文档数字与代码一致"。这些是 CI 里也在跑的同一套门禁。</div>
+    <div class="expect">预期：12 项全绿，包括"无死代码""文档数字与代码一致""零依赖回放一致"。这些是 CI 里也在跑的同一套门禁。</div>
     <div class="link">→ <code>node scripts/verify.mjs</code></div>
   </li>
   <li>

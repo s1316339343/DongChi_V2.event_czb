@@ -380,6 +380,32 @@ if (fs.existsSync(demoFile)) {
   }
 }
 
+// ---------- 门禁 12：零依赖回放可复现 ----------
+// 「可复现」原先要求设备 + 账号 + 额度，评委做不到，只能靠信任。
+// 现在用夹具做离线回放：不需要网络、不需要 Key，检索层重算 + 模型输出重过闸门，
+// 与夹具不一致就报红。这条门禁保证回放通路不会因为后续改动悄悄失效。
+{
+  const fixtureDir = path.join(ROOT, 'tools/replay/data');
+  const replayScript = path.join(ROOT, 'tools/replay/replay.mjs');
+  if (!fs.existsSync(fixtureDir) || !fs.existsSync(replayScript)) {
+    fail('零依赖回放：缺少 tools/replay/ 或夹具目录');
+  } else {
+    const fixtures = fs.readdirSync(fixtureDir).filter((f) => f.endsWith('.json'));
+    if (fixtures.length === 0) {
+      fail('零依赖回放：夹具目录为空（先跑 capture.mjs）');
+    } else {
+      const r = spawnSync(process.execPath, [replayScript, '--check'], {
+        cwd: ROOT, encoding: 'utf8', env: { ...process.env, DASHSCOPE_API_KEY: '' }
+      });
+      if (r.status !== 0) {
+        fail('零依赖回放不一致（' + fixtures.length + ' 个夹具）：' + ((r.stdout || '') + (r.stderr || '')).trim().slice(0, 200));
+      } else {
+        ok('零依赖回放一致（' + fixtures.length + ' 个夹具，无需网络与 API Key）');
+      }
+    }
+  }
+}
+
 // ---------- 输出 ----------
 console.log('=== 仓库自检 ===');
 for (const n of notes) console.log(`  ✅ ${n}`);

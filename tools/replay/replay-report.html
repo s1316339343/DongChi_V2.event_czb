@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>懂吃 · 零依赖复现报告</title>
+<style>
+ body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;max-width:920px;margin:0 auto;padding:32px 20px;color:#1a1a1a;background:#fafafa;line-height:1.65}
+ h1{font-size:26px;margin:0 0 6px} .sub{color:#666;margin:0 0 20px}
+ .banner{background:#FFF4EC;border-left:4px solid #FF6B35;padding:12px 16px;border-radius:6px;margin:0 0 24px}
+ .banner b{color:#C2410C}
+ section{background:#fff;border:1px solid #eee;border-radius:12px;padding:20px 22px;margin:0 0 18px}
+ h2{font-size:19px;margin:0 0 6px} h3{font-size:14px;margin:18px 0 8px;color:#333}
+ .meta{color:#777;font-size:12px;margin:0}
+ pre{background:#f6f6f6;padding:12px;border-radius:8px;overflow:auto;font-size:12px;white-space:pre-wrap}
+ table{border-collapse:collapse;width:100%;font-size:13px} th{background:#f6f6f6;text-align:left;border-bottom:1px solid #eee}
+ td{border-bottom:1px solid #f2f2f2}
+ .cand{font-size:13px;columns:2;margin:6px 0 0 18px}
+ .ok{color:#2E7D32;font-weight:600} .bad{color:#C62828;font-weight:600}
+ code{background:#f2f2f2;padding:1px 4px;border-radius:3px;font-size:12px}
+ .foot{color:#777;font-size:12px;margin-top:24px}
+</style></head>
+<body>
+<h1>懂吃 · 零依赖复现报告</h1>
+<p class="sub">回放 2 次真实运行　·　一致 <b class="ok">2</b> / 2</p>
+
+<div class="banner">
+  <b>这是回放，不是实时调用。</b><br>
+  本页不需要网络、不需要 API Key、不需要鸿蒙设备。数据来自一次真实模型调用（时间与模型见每节标注），
+  回放时：检索层用当前代码重新计算并与夹具逐项比对，模型输出直接取夹具原始文本重新过闸门，
+  最终结果与夹具不一致会直接标红。<br>
+  <b>它证明的是</b>「给定这次模型输出，检索→闸门→理由这条链路可以确定性重演」；<br>
+  <b>它不证明</b>「模型每次都会这么答」——生成有随机性，这也是为什么只做回放、不改写成"实时"。
+</div>
+
+
+<section>
+  <h2>S07　忌口 · 不吃海鲜</h2>
+  <p class="meta">抓取时间 2026-12-11T12:36:22.503Z　模型 <code>qwen-plus</code>　
+     temperature 0.3　tokens 1174　延迟 2974ms</p>
+  <p><span class="ok">✓ 与夹具一致</span></p>
+
+  <h3>① 本地检索（确定性）</h3>
+  <p>499 道菜 → 硬约束过滤 → 打分 → 取候选 <b>12</b> 道：</p>
+  <ol class="cand"><li>1. 可乐鸡翅</li><li>2. 酸辣土豆丝</li><li>3. 宫保鸡丁</li><li>4. 蚂蚁上树</li><li>5. 麻婆豆腐</li><li>6. 小炒肉</li><li>7. 干煸四季豆</li><li>8. 红烧茄子</li><li>9. 蒜苗回锅肉</li><li>10. 上汤娃娃菜</li><li>11. 蒜蓉豆角</li><li>12. 冬瓜薏米汤</li></ol>
+
+  <h3>② 模型原始输出（夹具内的真实响应，不重新调用）</h3>
+  <pre>{"items":[{"name":"酸辣土豆丝","score":96,"reason":"15分钟/5元，食材最基础易购，全程快手无炖煮"},{"name":"麻婆豆腐","score":92,"reason":"15分钟/6元，4样食材中豆瓣酱可选简易版替代"},{"name":"冬瓜薏米汤","score":88,"reason":"30分钟卡上限，但清润解腻，适合清淡需求"}]}</pre>
+
+  <h3>③ 闸门判定</h3>
+  <p>丢弃：幻觉 0　忌口 0　重复 0</p>
+  <table cellspacing="0" cellpadding="6">
+    <tr><th>#</th><th>菜名</th><th>理由（模型写的，未经改写）</th></tr>
+    <tr><td>1</td><td>酸辣土豆丝</td><td>15分钟/5元，食材最基础易购，全程快手无炖煮</td></tr><tr><td>2</td><td>麻婆豆腐</td><td>15分钟/6元，4样食材中豆瓣酱可选简易版替代</td></tr><tr><td>3</td><td>冬瓜薏米汤</td><td>30分钟卡上限，但清润解腻，适合清淡需求</td></tr>
+  </table>
+
+  <h3>④ 与纯规则的差异</h3>
+  <p>规则臂（不调模型）给出：可乐鸡翅、酸辣土豆丝、宫保鸡丁</p>
+</section>
+
+<section>
+  <h2>S23　食材基本齐全 · 10 种家常食材 / 家常清淡</h2>
+  <p class="meta">抓取时间 2026-12-11T12:36:27.695Z　模型 <code>qwen-plus</code>　
+     temperature 0.3　tokens 1180　延迟 2552ms</p>
+  <p><span class="ok">✓ 与夹具一致</span></p>
+
+  <h3>① 本地检索（确定性）</h3>
+  <p>499 道菜 → 硬约束过滤 → 打分 → 取候选 <b>12</b> 道：</p>
+  <ol class="cand"><li>1. 鸡蛋羹</li><li>2. 番茄炒蛋</li><li>3. 干煸四季豆</li><li>4. 蒜蓉豆角</li><li>5. 虾仁蒸蛋</li><li>6. 清蒸排骨</li><li>7. 白切鸡</li><li>8. 盐焗鸡</li><li>9. 梅菜扣肉</li><li>10. 红烧肉</li><li>11. 番茄牛腩</li><li>12. 土豆烧牛肉</li></ol>
+
+  <h3>② 模型原始输出（夹具内的真实响应，不重新调用）</h3>
+  <pre>{"items":[{"name":"番茄炒蛋","score":98,"reason":"全程10分钟，食材全齐，成本6元，清淡下饭"},{"name":"鸡蛋羹","score":95,"reason":"仅需鸡蛋，10分钟蒸好，成本4元，最省时省力"},{"name":"蒜蓉豆角","score":82,"reason":"已有蒜，豆角可替代青菜，15分钟完成，成本6元"}]}</pre>
+
+  <h3>③ 闸门判定</h3>
+  <p>丢弃：幻觉 0　忌口 0　重复 0</p>
+  <table cellspacing="0" cellpadding="6">
+    <tr><th>#</th><th>菜名</th><th>理由（模型写的，未经改写）</th></tr>
+    <tr><td>1</td><td>番茄炒蛋</td><td>全程10分钟，食材全齐，成本6元，清淡下饭</td></tr><tr><td>2</td><td>鸡蛋羹</td><td>仅需鸡蛋，10分钟蒸好，成本4元，最省时省力</td></tr><tr><td>3</td><td>蒜蓉豆角</td><td>已有蒜，豆角可替代青菜，15分钟完成，成本6元</td></tr>
+  </table>
+
+  <h3>④ 与纯规则的差异</h3>
+  <p>规则臂（不调模型）给出：鸡蛋羹、番茄炒蛋、干煸四季豆</p>
+</section>
+
+<p class="foot">
+  重新抓取：<code>node tools/replay/capture.mjs --scenario S07</code>　·　
+  回放校验：<code>node tools/replay/replay.mjs</code>（<code>--check</code> 供自检调用）<br>
+  夹具目录：<code>tools/replay/data/</code>
+</p>
+</body></html>
