@@ -3,16 +3,10 @@
   "_how": "生成：node tools/export-prompts.mjs --manifest ｜ 校验：node tools/export-prompts.mjs --verify",
   "sessions": [
     {
-      "id": "session-a0009cf5-ec34-4766-bd5e-357d23bf600f",
-      "span": "2026-10-13 14:09:17  ~ 2026-10-22 16:33:12",
-      "turns": 17,
-      "tools": 537
-    },
-    {
       "id": "session-f27223bd-74f1-48bc-8a92-cee4f7bd265c",
-      "span": "2026-12-04 16:12:03  ~ 2026-12-06 15:28:12",
-      "turns": 30,
-      "tools": 397
+      "span": "2026-12-04 16:12:03  ~ 2026-12-11 21:54:38",
+      "turns": 102,
+      "tools": 1514
     }
   ],
   "files": [
@@ -62,9 +56,44 @@
       "sha256": "2ba171fe4ced9d177f1567b65ce25eea6ab2e23934358576058a2dded66d67c4"
     },
     {
+      "path": "09b-功能组落地A到F.md",
+      "bytes": 89621,
+      "sha256": "3ec3e1ffb0a11ab6e6fad6de67d9a3361c567ddaa8119ed288a6ef9b99908f1d"
+    },
+    {
+      "path": "09c-冲刺清单S1到S12.md",
+      "bytes": 63481,
+      "sha256": "8c013a8a64d0c18a07bdcbf68c78cd110b33aab0d4e5710b9e78ef41ed4b3b30"
+    },
+    {
+      "path": "10-真机走查与返回栏根因.md",
+      "bytes": 40171,
+      "sha256": "11b4add816df4cc075f542bb9dfecb78aefdc62a446f3b26c97bee3aa02728ec"
+    },
+    {
+      "path": "11-模型额度故障与降级处置.md",
+      "bytes": 7769,
+      "sha256": "96b3e4e0862554f2ae1aac9690842aae59ff1f5aa828bddf475c8d9c20f94ccf"
+    },
+    {
+      "path": "12-界面细节收敛U2到U11.md",
+      "bytes": 33492,
+      "sha256": "b41c6a142e5f585d63c5669f4e57f9cfcbe174527334e91710333de650ce7a2b"
+    },
+    {
+      "path": "13-证据工程零依赖回放与提示词对照.md",
+      "bytes": 18292,
+      "sha256": "1ea37038814a279b5618e93912293f52166aea692853d1dc3cbce26c09d11df8"
+    },
+    {
+      "path": "14-降级路径注入实测.md",
+      "bytes": 4846,
+      "sha256": "46eb32bfd2b95aa2aba5ad14feb56a4d53c4cba8a977ee66176306640f867428"
+    },
+    {
       "path": "README.md",
-      "bytes": 4652,
-      "sha256": "9f6c648e3efe5781a499af50bc4d7551de7361b8c34abbfad15a372e5f48a251"
+      "bytes": 8032,
+      "sha256": "f819dfdf2601d34cce6d88e9d1058fc55a4c0dff12394df81abe77f23b9feaa5"
     }
   ]
 }

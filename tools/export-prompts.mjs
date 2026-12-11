@@ -156,6 +156,7 @@ function readTurns(file) {
 // ---------------------------------------------------------------- 工具动作摘要
 
 const PROJECT_ROOTS = [
+  'D:\\Work\\chuanzhibei-working\\DongChi_V2.event_czb\\',
   'D:\\codeProject\\DongChi_D2.0.1\\',
   'D:\\codeProject\\dongchi\\',
   'C:\\Users\\13163\\Documents\\deepseek-harness\\default-workspace\\DongChi_D2.0.1\\',
@@ -330,6 +331,100 @@ const CHAINS = [
       '- 门禁会抓到作者自己：举例里写了 498 道 / 12 个用例，被文档数字检查判为漂移\n' +
       '- 排期不写日期：只定先后，并把「改代码就要重录视频」写成硬约束',
   },
+  {
+    file: '09b-功能组落地A到F.md',
+    title: '⑨b 功能组落地：A/B/C/D/E/F 组逐批实施（2026-12-10）',
+    turns: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50],
+    sessionHint: 'uphase',
+    intent:
+      '把国赛冲刺清单里的 A–F 组按优先级逐批落地：首次启动引导、空状态、错误翻译、真实数据回流、' +
+      '性能与工作量核实、表单校验等。每一轮都是"做完一批 → 立即勾选清单 → 再推下一批"的节奏。',
+    takeaway:
+      '- **清单驱动开发**：每批完成即更新清单条目，避免"做过又忘记"\n' +
+      '- 用真实数据替换推演值：问卷/任务测试/7 天日志都是这一阶段接入的\n' +
+      '- 反复出现的一句话是"先做能验收的，再谈好看的"',
+  },
+  {
+    file: '09c-冲刺清单S1到S12.md',
+    title: '⑨c 冲刺清单 S1–S12：目标校准到同口径复跑（2026-12-10）',
+    turns: [52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66],
+    sessionHint: 'uphase',
+    intent:
+      '围绕"把分数做上去"列出的 S 系列待办逐条执行：真实数据接入、工具调用闸门、偏好画像、' +
+      '形态口径修复与全臂复跑。中间有一次关键的方法论提问——"用推演记录并标注模拟数据行不行"，' +
+      '结论是不行，必须拿真实数据。',
+    takeaway:
+      '- **口径比数字重要**：形态判定从"后缀"改为"有序规则"后，规则臂形态数 1.67→2.30，但覆盖率降 14%，这是取舍\n' +
+      '- 一次真实的翻车被记进文档：llm 臂统计代码变量名写错，整臂被记成"0% 解析"，修完回到 97%\n' +
+      '- 结论：**任何"异常差"的数字，先怀疑测量工具**',
+  },
+  {
+    file: '10-真机走查与返回栏根因.md',
+    title: '⑩ 真机走查 → 返回栏"消失"的根因（2026-12-10）',
+    turns: [67, 69, 70, 72, 73, 74, 75, 76, 77, 78],
+    sessionHint: 'uphase',
+    intent:
+      '用 16 张真机截图做验收，而不是凭"编译通过"下结论。第一轮我判断是"组件不渲染"，' +
+      '连改四版都没解决；转折点是开发者换了台设备再截一张图，顶部露出半截「返回」——' +
+      '真因是**页面头部没有避让状态栏**（缺 margin top 40），不是渲染失败。',
+    takeaway:
+      '- **先要对照证据，再改代码**：同一页面在两台设备上的截图差异，比四次代码猜测值钱\n' +
+      '- 我在这条链里犯了三次同类错误：只看编译、武断认为组件失效、一次改 9 页；都记录在原话里\n' +
+      '- 最终做法：一次只改一页、改完等一张真机截图，再推下一个',
+  },
+  {
+    file: '11-模型额度故障与降级处置.md',
+    title: '⑪ 运行期故障：模型额度耗尽与降级（2026-12-10）',
+    turns: [80, 82],
+    sessionHint: 'uphase',
+    intent:
+      '演示前额度耗尽，App 直接不可用。没有"重启一下试试"，而是用同一把 Key 逐模型探测，' +
+      '拿到确切错误码（403 AllocationQuota.FreeTierOnly），据此把默认模型切到实测可用的 qwen-plus，' +
+      '并把该错误翻译成"告诉用户下一步做什么"。',
+    takeaway:
+      '- 用**错误码**定性，而不是用现象猜：403/429/404 三条路径含义完全不同\n' +
+      '- 产品化动作：把"无权访问"改写成"关闭「仅使用免费额度」或充值，也可改用 qwen-plus"\n' +
+      '- 这条故障后来直接催生了 U18 的降级注入演练',
+  },
+  {
+    file: '12-界面细节收敛U2到U11.md',
+    title: '⑫ 界面细节收敛：U2–U11（2026-12-10 ~ 12-11）',
+    turns: [86, 87, 88, 89, 90, 91, 92, 93, 94, 96],
+    sessionHint: 'uphase',
+    intent:
+      '把真机走查列出的 12 条缺陷逐条修掉：食材标签选中后换行跳动、推荐页顶部四块挤占首屏、' +
+      '图表文字过小、补充说明排布、按钮配色与禁用态等。每次只动一个点，改完由开发者截图验收。',
+    takeaway:
+      '- **"点一下标签换行"的根因是缺位宽度**：未选中时 ✓ 宽度为 0，选中后多 13vp → 整行重排\n' +
+      '- **"图表字太小"的根因是单位用错**：Canvas 里写 `17px` 是设备像素，约等于 5vp\n' +
+      '- 两次返工教训：改布局要扫全区域同类写法（我只改了 margin=16 的卡片，漏了 20 的）',
+  },
+  {
+    file: '13-证据工程零依赖回放与提示词对照.md',
+    title: '⑬ 证据工程：零依赖回放 + 提示词 A/B + 扩样本（2026-12-11）',
+    turns: [98, 99, 100, 101],
+    sessionHint: 'uphase',
+    intent:
+      '把"评委无法复现"这件事真正解决：录一次真实模型响应做回放夹具（无网络、无 Key、无设备即可重演整条链路）；' +
+      '再做提示词 A/B（60 场景配对、双侧符号检验）；最后把问卷从 N=30 扩到 50，并做两批一致性与分层检验。',
+    takeaway:
+      '- **可复现 = 不依赖作者环境**：回放而非"再跑一次"，并把它接进自检门禁\n' +
+      '- **提示词 A/B 的结论是负结果**：加料版无收益且贵 30%，说明 v1 已饱和、瓶颈在检索层\n' +
+      '- **样本扩了就要查一致性**：两批"买菜浪费"差 30 个百分点，如实分两批报，不合并掩盖',
+  },
+  {
+    file: '14-降级路径注入实测.md',
+    title: '⑭ 降级路径注入实测：9 条故障（2026-12-11）',
+    turns: [102],
+    sessionHint: 'uphase',
+    intent:
+      '"有降级代码"和"降级真的走过"是两件事。用本地 mock 服务把 401/403/429/非 JSON/幻觉菜名/超时/不可达 ' +
+      '逐条注入，观测是否降级、耗时、以及用户会看到什么，产出实测表。',
+    takeaway:
+      '- **降级路径必须被触发过**，否则只是注释\n' +
+      '- 最关键一条：模型编的菜名被闸门全部丢弃，**幻觉不会出现在界面上**\n' +
+      '- 演练台只覆盖共享层；UI 文案是否如实出现仍由真机确认（已在链内写明）',
+  },
 ];
 
 // ---------------------------------------------------------------- 渲染
@@ -427,9 +522,78 @@ function renderChain(chain, turns) {
   return lines.join('\n');
 }
 
+/** U 阶段被省略的轮次与理由（必须公开：这是"逐字摘录"，不是"完整逐字"） */
+const OMITTED_REASON = {
+  51: '分数询问（评分请求）',
+  68: '纯状态确认（"设好了"）',
+  79: '纯审批 + 计划推进',
+  95: '纯审批（"可以了，继续"）',
+  97: '验收确认 + 计划推进',
+  83: '分数询问与预测',
+  84: '分数询问/情绪表达',
+  85: '分数目标与情绪表达',
+  103: '最终评分询问',
+  104: '本次导出请求（元指令）',
+};
+
+function curationBlock() {
+  if (!uSession) return '';
+  const included = new Set();
+  let first = Infinity;
+  for (const c of CHAINS) {
+    if (c.sessionHint !== 'uphase') continue;
+    for (const n of c.turns) {
+      included.add(n);
+      if (n < first) first = n;
+    }
+  }
+  // 只统计 U 阶段窗口（≥ 第一条 U 链的首轮）：更早的轮次属国赛早期阶段，
+  // 已由链 05–09 覆盖，不算"省略"，否则会让人误以为丢了 66 轮实质内容。
+  const all = turnsOf(uSession).filter((t) => t.user.length > 0 && t.turn >= first);
+  const omitted = all.filter((t) => !included.has(t.turn));
+  const earlier = turnsOf(uSession).filter((t) => t.user.length > 0 && t.turn < first).length;
+  const withUser = turnsOf(uSession).filter((t) => t.user.length > 0);
+  const last = withUser.length > 0 ? withUser[withUser.length - 1].turn : first;
+  const byReason = new Map();
+  for (const t of omitted) {
+    const r = OMITTED_REASON[t.turn] || '未归类';
+    if (!byReason.has(r)) byReason.set(r, []);
+    byReason.get(r).push(t.turn);
+  }
+  const rows = [...byReason.entries()]
+    .map(([r, ts]) => `| ${r} | ${ts.join('、')} | ${ts.length} |`)
+    .join('\n');
+  return `
+## 六、收录规则（国赛续阶段：逐字摘录 + 公开筛选）
+
+国赛续阶段窗口（第 ${first}–${last} 轮）内共 **${all.length} 轮**含开发者发言，其中：
+**收录 ${all.length - omitted.length} 轮，省略 ${omitted.length} 轮**。
+
+> 会话更早的 ${earlier} 轮属国赛早期阶段（目标校准 / 评测体系 / 首跑失败 / 复现台 / 文档重出），
+> 已由链 05–09 覆盖，本表不重复统计，也不据此声称"已收录全部历史"。
+
+**筛选原则**：只保留与产物直接相关的轮次——需求提出、方案决策、缺陷诊断、纠错迭代、验收结论。
+省掉的是**不含技术信息**的往来，逐条列在下面，任何人可对照会话日志核对：
+
+| 省略类别 | 轮次 | 条数 |
+|---|---|---|
+${rows}
+
+**三条必须说清的边界**：
+
+1. **收录的轮次是逐字的，未做改写**（含口语、含我后来推翻的判断、含被批评的记录）；
+2. **被省略的轮次并未删除事实**：它们仍在 DSH 会话日志里，可用
+   \`node tools/export-prompts.mjs --u-session <日志> --only u\` 重出，也可把轮次号加回 \`CHAINS\` 直接导出；
+3. 因此本目录的性质是**「逐字摘录 + 公开筛选规则」**，不是「完整逐字、无一遗漏」。
+   如果评审需要后者，可按命令导出全部轮次——我们不把筛选结果称作"完整"。
+`;
+}
+
 function renderIndex(metas) {
   const rows = CHAINS.map((c) => {
-    const stage = c.sessionHint === 'national' ? '国赛' : '省赛';
+    const stage = c.sessionHint === 'uphase'
+    ? '国赛（续）'
+    : (c.sessionHint === 'national' ? '国赛' : '省赛');
     const name = c.title.replace(/^[①②③④⑤⑥⑦⑧⑨]\s*/, '');
     return `| [${c.file}](${c.file}) | ${stage} | ${name} | ${c.turns.length} |`;
   }).join('\n');
@@ -452,7 +616,7 @@ ${sessionLines}
 > - 合计：${totalTurns} 轮对话、${totalTools} 次工具调用、${CHAINS.length} 条链
 > - 唯一改写：API Key、邮箱、本机用户名已打码
 
-## 一、九条链（省赛 4 条 + 国赛 5 条）
+## 一、十六条链（省赛 4 条 + 国赛 5 条 + 国赛续 7 条）
 
 | 快照 | 阶段 | 迭代 | 轮次 |
 |---|---|---|---|
@@ -460,6 +624,11 @@ ${rows}
 
 > 省赛阶段的四条链记录的是"把这个项目做出来"，国赛阶段的五条链记录的是"用评测把结论钉住"：
 > 目标校准 → 评测体系 → 首跑失败与三处修复 → 复现台与双仓 → 文档重出与优先级冻结。
+> 国赛续的七条链记录的是"功能收尾 + 证据补强"：A–F 组落地 → S 系列冲刺 → 真机走查 →
+> 运行期故障 → 界面收敛 → 证据工程 → 降级注入实测。
+
+> **一处已知边界**：链 05–09 导出自另一份会话日志（国赛早期的独立会话，轮次编号从那 份日志算起）；
+> 本份日志的 30–66 轮与它们覆盖同一阶段的不同工作，因此单独成链（09b/09c），不做轮次对照。
 
 ## 二、为什么这几条算"完整 Prompt 链"
 
@@ -491,10 +660,12 @@ ${rows}
 - **省赛阶段（01–04）的提交序列是按会话时间重建的**：项目进入可用状态后才建仓，
   早期轮次无法逐次留痕。重建说明见 [HISTORY.md](../HISTORY.md)。
 
-## 五、可复现性
+${curationBlock()}
+## 七、可复现性
 
 - 省赛链：\`node tools/export-prompts.mjs --session <省赛会话日志> --only sec\`
 - 国赛链：\`node tools/export-prompts.mjs --national-session <国赛会话日志> --only nat\`
+- U 阶段链：\`node tools/export-prompts.mjs --u-session <U 阶段会话日志> --only u\`
 - 完整性校验：\`node tools/export-prompts.mjs --verify\`（逐文件 sha256，证明导出后未被手改）
 - 会话日志为 DSH 本地文件，不在仓库内（含运行环境信息）；如需核对，可按上述命令对同一日志重跑。
 `;
@@ -618,7 +789,8 @@ const argOf = (name) => {
 
 const sessionPath = argOf('--session');
 const nationalSession = argOf('--national-session');
-const only = argOf('--only'); // sec | nat | 空（全部）
+const uSession = argOf('--u-session');
+const only = argOf('--only'); // sec | nat | u | 空（全部）
 const outDir = argOf('--out') || 'AI-PROMPTS';
 
 // --manifest / --verify 不需要会话日志：这两个模式只处理"仓库里已有的快照文件"
@@ -631,9 +803,9 @@ if (argv.includes('--manifest')) {
   process.exit(0);
 }
 
-if (!sessionPath && !nationalSession) {
+if (!sessionPath && !nationalSession && !uSession) {
   console.error('用法: node tools/export-prompts.mjs --session <省赛会话日志> [--national-session <国赛会话日志>] [--out AI-PROMPTS]');
-  console.error('     可选 --only sec|nat：只重出某个阶段的链（另一阶段的文件保持不动）');
+  console.error('     可选 --only sec|nat|u：只重出某个阶段的链（其余阶段的文件保持不动）');
   console.error('      node tools/export-prompts.mjs --manifest   生成快照清单（不需要会话日志）');
   console.error('      node tools/export-prompts.mjs --verify     校验快照是否被手改');
   process.exit(1);
@@ -661,12 +833,15 @@ function turnsOf(file) {
 // 选择要重出的链：--only sec|nat 用于分阶段重出（另一阶段的文件保持不动）
 const wanted = CHAINS.filter((c) => {
   if (!only) return true;
-  const isNat = c.sessionHint === 'national';
-  return only === 'nat' ? isNat : !isNat;
+  if (only === 'u') return c.sessionHint === 'uphase';
+  if (only === 'nat') return c.sessionHint === 'national';
+  // sec：既不是 national 也不是 uphase
+  return c.sessionHint !== 'national' && c.sessionHint !== 'uphase';
 });
 const runnable = [];
 for (const c of wanted) {
-  const file = c.sessionHint === 'national' ? nationalSession : sessionPath;
+  const file = c.sessionHint === 'uphase' ? uSession
+    : (c.sessionHint === 'national' ? nationalSession : sessionPath);
   if (!file) {
     console.log(`  跳过 ${c.file}（未提供对应阶段的会话日志）`);
     continue;
@@ -696,6 +871,7 @@ for (const item of runnable) {
 const metas = [];
 if (sessionPath) metas.push(sessionMetaOf(turnsOf(sessionPath), sessionPath));
 if (nationalSession) metas.push(sessionMetaOf(turnsOf(nationalSession), nationalSession));
+if (uSession) metas.push(sessionMetaOf(turnsOf(uSession), uSession));
 fs.writeFileSync(path.join(outDir, 'README.md'), renderIndex(metas), 'utf8');
 console.log(`  写出 ${path.join(outDir, 'README.md')}`);
 const manifest = writeManifest(outDir);
