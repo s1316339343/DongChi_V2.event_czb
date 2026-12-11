@@ -13,30 +13,39 @@ struct StepOne {
 
   build() {
     Column() {
-      // 顶部进度条（U5：外层 Stack，返回按钮叠在左侧）
-      Stack({ alignContent: Alignment.Start }) {
-              // U5：返回入口（叠在标题行左侧，标题仍居中）
+      // 顶部进度条行（U5b：左返回 + 中进度点居中，左右等宽保证不偏）
+      Row() {
         Text('‹ 返回')
           .fontSize(15)
           .fontColor('#1A1A1A')
-          .padding({ left: 4, right: 12, top: 8, bottom: 8 })
+          .width(72)
+          .textAlign(TextAlign.Start)
           .onClick(() => {
             this.getUIContext().getRouter().back();
           })
 
-      Row() {
-        this.stepDot(0, true)
-        this.stepLine(true)
-        this.stepDot(1, false)
-        this.stepLine(false)
-        this.stepDot(2, false)
-      }
-      .width('60%')
-      .margin({ top: 40, bottom: 20 })
-      .alignItems(VerticalAlign.Center)
-      .justifyContent(FlexAlign.Center)
+        Column() {
+          Row() {
+            this.stepDot(0, true)
+            this.stepLine(true)
+            this.stepDot(1, false)
+            this.stepLine(false)
+            this.stepDot(2, false)
+          }
+          .alignItems(VerticalAlign.Center)
+          .justifyContent(FlexAlign.Center)
+        }
+        .layoutWeight(1)
+        .alignItems(HorizontalAlign.Center)
+
+        Text('  ')
+          .fontSize(15)
+          .width(72)
       }
       .width('100%')
+      .margin({ top: 40, bottom: 20 })
+      .padding({ left: 12, right: 12 })
+      .alignItems(VerticalAlign.Center)
 
       // 标题
       Text('第一问')

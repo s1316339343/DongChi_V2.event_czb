@@ -180,11 +180,13 @@ struct FridgePage {
 
   build() {
     Column() {
-      // ===== 顶部导航栏 =====
+      // ===== 顶部导航栏（U5b：与收藏页同一套样式）=====
       Row() {
-        Text('←')
-          .fontSize(22)
-          .fontColor($r('app.color.text_primary'))
+        Text('‹ 返回')
+          .fontSize(15)
+          .fontColor('#1A1A1A')
+          .width(72)
+          .textAlign(TextAlign.Start)
           .onClick(() => {
             if (FridgeState.triggerMode) {
               FridgeState.triggerMode = false;
@@ -192,46 +194,40 @@ struct FridgePage {
             this.getUIContext().getRouter().back();
           })
 
-        Blank()
-
         Column() {
           Text(FridgeState.triggerMode ? '选择冰箱' : '我的冰箱')
-            .fontSize(18)
-            .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.text_primary'))
-          if (FridgeState.triggerMode) {
-            Text('选择冰箱自动加载食材到 StepThree')
-              .fontSize(11)
-              .fontColor($r('app.color.text_light'))
-          } else {
-            Text('管理家里的冰箱')
-              .fontSize(11)
-              .fontColor($r('app.color.text_light'))
-          }
+            .fontSize(17)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#1A1A1A')
         }
+        .layoutWeight(1)
         .alignItems(HorizontalAlign.Center)
 
-        Blank()
-
         if (this.savedName && this.showSavedTip) {
-          Text('✓ 已保存至' + this.savedName)
-            .fontSize(12)
+          Text('已保存')
+            .fontSize(13)
+            .width(72)
+            .textAlign(TextAlign.End)
             .fontColor($r('app.color.app_primary'))
-            .fontWeight(FontWeight.Medium)
         } else if (this.fridges.length > 0) {
           Text('全部删除')
             .fontSize(13)
-            .fontColor($r('app.color.state_danger'))
+            .width(72)
+            .textAlign(TextAlign.End)
+            .fontColor('#C62828')
             .onClick(() => {
               this.confirmDeleteAll();
             })
         } else {
           Text('  ')
-            .fontSize(13)
-            .fontColor($r('app.color.text_light'))
+            .fontSize(15)
+            .width(72)
         }
       }
       .width('100%')
+      .margin({ top: 40 })
+      .padding({ left: 12, right: 12 })
+      .alignItems(VerticalAlign.Center)
       // U4：与其它页一致 —— 顶部留 40vp 避开状态栏（此前没有，返回箭头与标题被状态栏压住）
       .margin({ top: 40 })
       .padding({ left: 20, right: 20, top: 16, bottom: 16 })

@@ -692,40 +692,43 @@ struct Recommend {
       .alignItems(VerticalAlign.Center)
       .justifyContent(FlexAlign.Center)
 
-      // 标题 + 语音播报按钮（U5：整体包进 Stack，返回按钮叠在左侧，标题保持居中）
-      Stack({ alignContent: Alignment.Start }) {
-              // U5：返回入口（叠在标题行左侧，标题仍居中）
+      // 标题行（U5b：左返回 + 中标题居中 + 右语音按钮，左右等宽保证标题不偏）
+      Row() {
         Text('‹ 返回')
           .fontSize(15)
           .fontColor('#1A1A1A')
-          .padding({ left: 4, right: 12, top: 8, bottom: 8 })
+          .width(72)
+          .textAlign(TextAlign.Start)
           .onClick(() => {
             this.getUIContext().getRouter().back();
           })
 
-      Row() {
-        Text('AI 为你精选推荐')
-          .fontSize(24)
-          .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
+        Column() {
+          Text('AI 为你精选推荐')
+            .fontSize(24)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.text_primary'))
+        }
+        .layoutWeight(1)
+        .alignItems(HorizontalAlign.Center)
 
-        // 语音播报按钮
         if (!this.isLoading && this.dishes.length > 0) {
           Text(this.ttsSpeaking ? '🔊' : '🔈')
             .fontSize(24)
-            .margin({ left: 8, right: 4 })
+            .width(72)
+            .textAlign(TextAlign.End)
             .onClick(async () => {
               await this.toggleTts();
             })
+        } else {
+          Text('  ')
+            .fontSize(15)
+            .width(72)
         }
       }
       .width('100%')
-      .justifyContent(FlexAlign.Center)
-      .margin({ top: 4, bottom: 4 })
-      .padding({ left: 20, right: 20 })
+      .padding({ left: 12, right: 12 })
       .alignItems(VerticalAlign.Center)
-      }
-      .width('100%')
 
       // 条件回显
       Text(this.conditionSummary)
