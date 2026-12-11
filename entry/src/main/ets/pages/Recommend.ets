@@ -692,7 +692,17 @@ struct Recommend {
       .alignItems(VerticalAlign.Center)
       .justifyContent(FlexAlign.Center)
 
-      // 标题 + 语音播报按钮
+      // 标题 + 语音播报按钮（U5：整体包进 Stack，返回按钮叠在左侧，标题保持居中）
+      Stack({ alignContent: Alignment.Start }) {
+              // U5：返回入口（叠在标题行左侧，标题仍居中）
+        Text('‹ 返回')
+          .fontSize(15)
+          .fontColor('#1A1A1A')
+          .padding({ left: 4, right: 12, top: 8, bottom: 8 })
+          .onClick(() => {
+            this.getUIContext().getRouter().back();
+          })
+
       Row() {
         Text('AI 为你精选推荐')
           .fontSize(24)
@@ -714,6 +724,8 @@ struct Recommend {
       .margin({ top: 4, bottom: 4 })
       .padding({ left: 20, right: 20 })
       .alignItems(VerticalAlign.Center)
+      }
+      .width('100%')
 
       // 条件回显
       Text(this.conditionSummary)

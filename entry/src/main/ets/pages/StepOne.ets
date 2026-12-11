@@ -13,7 +13,17 @@ struct StepOne {
 
   build() {
     Column() {
-      // 顶部进度条
+      // 顶部进度条（U5：外层 Stack，返回按钮叠在左侧）
+      Stack({ alignContent: Alignment.Start }) {
+              // U5：返回入口（叠在标题行左侧，标题仍居中）
+        Text('‹ 返回')
+          .fontSize(15)
+          .fontColor('#1A1A1A')
+          .padding({ left: 4, right: 12, top: 8, bottom: 8 })
+          .onClick(() => {
+            this.getUIContext().getRouter().back();
+          })
+
       Row() {
         this.stepDot(0, true)
         this.stepLine(true)
@@ -25,6 +35,8 @@ struct StepOne {
       .margin({ top: 40, bottom: 20 })
       .alignItems(VerticalAlign.Center)
       .justifyContent(FlexAlign.Center)
+      }
+      .width('100%')
 
       // 标题
       Text('第一问')
