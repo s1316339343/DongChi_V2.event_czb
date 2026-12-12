@@ -44,9 +44,9 @@ struct Index {
 
       // 特色介绍
       Column() {
-        this.featureItem('🎯', 'AI三问决策', '口味→条件→食材，精准推荐')
-        this.featureItem('🍳', '自己做 vs 外卖', '智能对比，帮你决策')
-        this.featureItem('🚀', '一键去搜', '复制菜名，跳到外卖 / 菜谱搜索')
+        this.featureItem($r('app.media.ic_qa'), 'AI三问决策', '口味→条件→食材，精准推荐')
+        this.featureItem($r('app.media.ic_compare'), '自己做 vs 外卖', '智能对比，帮你决策')
+        this.featureItem($r('app.media.ic_search'), '一键去搜', '复制菜名，跳到外卖 / 菜谱搜索')
       }
       .width('100%')
       .padding({ left: 40, right: 40 })
@@ -116,11 +116,14 @@ struct Index {
   }
 
   @Builder
-  featureItem(icon: string, title: string, desc: string) {
+  featureItem(icon: Resource, title: string, desc: string) {
     Row() {
-      Text(icon)
-        .fontSize(28)
-        .margin({ right: 16 })
+      // 设计资源：代码绘制的线性图标（tools/make-icons.py 生成），替代原 emoji
+      Image(icon)
+        .width(30)
+        .height(30)
+        .objectFit(ImageFit.Contain)
+        .margin({ right: 14 })
 
       Column() {
         Text(title)
