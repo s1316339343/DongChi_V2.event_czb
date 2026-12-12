@@ -46,6 +46,8 @@ node tools/replay/replay.mjs      # 离线回放全部夹具，生成报告
 
 重新抓取夹具（需要 Key，仅此一步需要）：`node tools/replay/capture.mjs --scenario S07`
 
+检索层上限实验（**不需要 Key**）：`node tools/candidate-experiment.mjs`；结论见 `docs/research/retrieval-ceiling.md`（覆盖率上限 0.283，目标 0.35 不成立）。
+
 提示词 A/B 对照（需要 Key）：`node tools/eval/ab.mjs --only v1,v3`；结论与局限见 `docs/research/prompt-ab.md`。
 
 ## 复现矩阵：不同身份的评委能验证什么
