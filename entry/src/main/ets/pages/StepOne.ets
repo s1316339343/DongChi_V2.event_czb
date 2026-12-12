@@ -17,7 +17,7 @@ struct StepOne {
       Row() {
         Text('‹ 返回')
           .fontSize(15)
-          .fontColor('#1A1A1A')
+          .fontColor($r('app.color.text_primary'))
           .width(72)
           .textAlign(TextAlign.Start)
           .onClick(() => {

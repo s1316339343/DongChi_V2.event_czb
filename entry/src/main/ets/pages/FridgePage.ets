@@ -184,7 +184,7 @@ struct FridgePage {
       Row() {
         Text('‹ 返回')
           .fontSize(15)
-          .fontColor('#1A1A1A')
+          .fontColor($r('app.color.text_primary'))
           .width(72)
           .textAlign(TextAlign.Start)
           .onClick(() => {
@@ -198,7 +198,7 @@ struct FridgePage {
           Text(FridgeState.triggerMode ? '选择冰箱' : '我的冰箱')
             .fontSize(17)
             .fontWeight(FontWeight.Medium)
-            .fontColor('#1A1A1A')
+            .fontColor($r('app.color.text_primary'))
         }
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Center)

@@ -231,7 +231,10 @@ node tools/replay/replay.mjs      # 离线回放全部夹具，生成报告
 > **签名已验**：包内签名块版本 3、profile 类型 release，用官方 `hap-sign-tool verify-app` 验签通过
 > （证书链 `CN=Huawei CBG Root CA G2`）。
 >
-> ⚠️ **一处需要知道的差异**：该演示包的 `bundleName` 是 `com.example.dongchi`，
+> ✅ **已决定（U13）：国赛提交包统一使用 `com.example.dongchi`**（签名证书与该包名绑定）。
+> 源码 `AppScope/app.json5` 默认仍是 `cn.dongchi.app`；打提交包时用
+> `node scripts/build-signed.mjs --buildMode release --bundle com.example.dongchi`。
+> 历史备注：
 > 而源码里的 `bundleName` 是 `cn.dongchi.app`。原因是 `.p7b` 描述文件与 bundleName 绑定，
 > 现有签名材料是早期用 `com.example.dongchi` 生成的；重新生成 profile 需要华为账号 / AGC。
 > **两者界面与功能完全一致，只有包标识不同**，详见技术文档「已知局限」。

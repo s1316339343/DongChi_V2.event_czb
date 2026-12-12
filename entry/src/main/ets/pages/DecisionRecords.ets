@@ -252,7 +252,7 @@ struct DecisionRecords {
       Row() {
         Text('‹ 返回')
           .fontSize(15)
-          .fontColor('#1A1A1A')
+          .fontColor($r('app.color.text_primary'))
           .width(64)
           .textAlign(TextAlign.Start)
           .onClick(() => {
@@ -262,7 +262,7 @@ struct DecisionRecords {
           Text('我的决策记录')
             .fontSize(17)
             .fontWeight(FontWeight.Medium)
-            .fontColor('#1A1A1A')
+            .fontColor($r('app.color.text_primary'))
         }
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Center)

@@ -26,7 +26,7 @@ struct Profile {
         Row() {
           Text('‹ 返回')
             .fontSize(15)
-            .fontColor('#1A1A1A')
+            .fontColor($r('app.color.text_primary'))
             .width(64)
             .textAlign(TextAlign.Start)
             .onClick(() => {
@@ -36,7 +36,7 @@ struct Profile {
             Text('我的')
               .fontSize(17)
               .fontWeight(FontWeight.Medium)
-              .fontColor('#1A1A1A')
+              .fontColor($r('app.color.text_primary'))
           }
           .layoutWeight(1)
           .alignItems(HorizontalAlign.Center)
@@ -117,7 +117,7 @@ struct Profile {
               buttons: [{ text: '确定', color: $r('app.color.app_primary') }]
             });
           })
-          this.menuItem('📖', '关于懂吃', 'v2.0.1 · 构建 U1g', () => {
+          this.menuItem('📖', '关于懂吃', 'v2.1.0 · 国赛提交版', () => {
             this.getUIContext().getPromptAction().showDialog({
               message: '懂吃 v2.0.0\n检索增强的饮食决策系统：本地确定性检索负责硬约束，云端大模型只做候选内排序与理由生成；' +
                 '未配置 Key 或断网时自动降级本地引擎，功能不中断。',
