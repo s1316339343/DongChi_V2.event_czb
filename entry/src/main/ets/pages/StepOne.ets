@@ -204,8 +204,9 @@ struct StepOne {
       .alignItems(VerticalAlign.Center)
       .padding(16)
       .width('100%')
+      // 选中底色用主题资源：浅色为白、深色为暖灰（原先写死 Color.White，深色下白底白字看不见）
       .backgroundColor(this.selectedCategory === index ?
-        Color.White : (index % 2 === 0 ? $r('app.color.surface_stripe') : $r('app.color.card_bg')))
+        $r('app.color.select_bg') : (index % 2 === 0 ? $r('app.color.surface_stripe') : $r('app.color.card_bg')))
       .borderRadius(16)
       .shadow({
         radius: this.selectedCategory === index ? 8 : 4,

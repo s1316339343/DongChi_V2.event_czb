@@ -277,7 +277,7 @@ struct FridgeEditPage {
           }, (category: IngredientCategory) => category.name)
         }
         .width('100%')
-        .padding({ bottom: 100 })
+        .padding({ left: 16, right: 16, bottom: 100 })
       }
       .edgeEffect(EdgeEffect.Spring)
       .layoutWeight(1)
@@ -367,16 +367,32 @@ struct FridgeEditPage {
   @Builder
   ingredientTag(item: string) {
     Row() {
-      Text(this.selectedIngredients.indexOf(item) >= 0 ? '✓ ' : '')
-        .fontSize(11)
-        .fontColor(Color.White)
-        .margin({ right: 1 })
+      // 与第三问一致：待选/已选共用 14vp 槽位（未选中空心圈、选中白色对勾），
+      // 宽度恒定 → 选中后不会重排换行。
+      Stack() {
+        Circle()
+          .width(12)
+          .height(12)
+          .fill(Color.Transparent)
+          .stroke($r('app.color.text_light'))
+          .strokeWidth(1)
+          .opacity(this.selectedIngredients.indexOf(item) >= 0 ? 0 : 1)
+
+        Text('✓')
+          .fontSize(11)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(Color.White)
+          .opacity(this.selectedIngredients.indexOf(item) >= 0 ? 1 : 0)
+      }
+      .width(14)
+      .height(14)
+      .margin({ right: 5 })
 
       Text(item)
         .fontSize(13)
         .fontColor(this.selectedIngredients.indexOf(item) >= 0 ? Color.White : $r('app.color.text_secondary'))
     }
-    .padding({ top: 6, bottom: 6, left: 12, right: 12 })
+    .padding({ top: 6, bottom: 6, left: 8, right: 12 })
     .backgroundColor(this.selectedIngredients.indexOf(item) >= 0 ?
       $r('app.color.app_primary') : $r('app.color.card_bg'))
     .borderRadius(16)

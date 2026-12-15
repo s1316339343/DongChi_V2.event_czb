@@ -4,6 +4,7 @@
 
     { "name": "app_bg", "value": "#FFF5F0" },
     { "name": "card_bg", "value": "#FFFFFF" },
+    { "name": "select_bg", "value": "#FFFFFF" },
     { "name": "surface_subtle", "value": "#F7F7F7" },
     { "name": "surface_muted", "value": "#F5F5F5" },
     { "name": "surface_soft", "value": "#FAFAFA" },

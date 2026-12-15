@@ -36,8 +36,15 @@ struct StepTwo {
     Column() {
       // 顶部进度条 + 返回按钮
       Row() {
-        Row()
-          .width(40)
+        Text('‹ 返回')
+          .fontSize(15)
+          .fontColor($r('app.color.text_primary'))
+          .width(72)
+          .textAlign(TextAlign.Start)
+          .onClick(() => {
+            this.getUIContext().getRouter().back();
+          })
+
         Column() {
           Row() {
             this.stepDot(0, true)
@@ -51,17 +58,13 @@ struct StepTwo {
           .justifyContent(FlexAlign.Center)
         }
         .layoutWeight(1)
-        Text('返回')
-          .fontSize(13)
-          .fontColor($r('app.color.app_primary'))
-          .width(40)
-          .onClick(() => {
-            this.getUIContext().getRouter().back();
-          })
+        Text('  ')
+          .fontSize(15)
+          .width(72)
       }
       .width('100%')
       .margin({ top: 40, bottom: 20 })
-      .padding({ left: 20, right: 20 })
+      .padding({ left: 12, right: 12 })
       .alignItems(VerticalAlign.Center)
 
       Scroll() {
