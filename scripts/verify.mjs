@@ -95,7 +95,9 @@ const forbidden = [
   { re: /(^|\/)build\//, why: '构建目录' },
   { re: /(^|\/)local\.properties$/, why: '本机 SDK 路径' },
   { re: /(^|\/)env\.local\./, why: '本机环境变量' },
-  { re: /(^|\/)技术文档\.(pdf|docx)$/, why: '可生成的文档导出产物' },
+  // B5：技术文档.pdf 是提交物本体（index.html 有 5 处链接指向它），已改为入库；
+  // 这里只拦 .docx 这个可重生成的中间产物。
+  { re: /(^|\/)技术文档\.docx$/, why: '可重生成的文档导出中间产物' },
 ];
 const tracked = trackedFiles();
 for (const f of tracked) {

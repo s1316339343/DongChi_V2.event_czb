@@ -37,9 +37,9 @@ __pycache__/
 # 本地环境变量文件（由 env.example.* 复制而来，含本机路径）
 env.local.*
 
-# 技术文档导出产物（由 tools/build-doc.py 从 技术文档.md 生成，勿入库）
+# 技术文档：.docx 中间产物不入库；.pdf 是提交物本体，必须入库
+#   （否则 index.html 里 5 处「技术文档.pdf」链接在网页上会 404 —— B5 复核踩过）
 /技术文档.docx
-/技术文档.pdf
 
 # 评测工作纸与评测输出（生成物，一条命令可重建，勿入库）
 /tools/eval/worksheet.md
